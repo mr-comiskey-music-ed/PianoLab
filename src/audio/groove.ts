@@ -22,6 +22,8 @@ export interface GrooveStyle {
   hat: number[];
   /** [16th, which note, length in 16ths (default 1.6; long for an 808)]. */
   bass: [number, 'R' | '5' | 'O', number?][];
+  /** Snare hits played soft (ghost notes, e.g. the Funky Drummer's). */
+  ghost?: number[];
   /** Open hi-hat hits (disco's off-beat "tss"). */
   open?: number[];
   /** Push every second 8th note late (0 = straight, 0.33 = a lazy lo-fi swing), in parts of a 16th. */
@@ -41,24 +43,34 @@ export const padChords = (symbols: string[]): number[][] =>
     return chordPcs(c).map((p) => root + ((p - c.root + 12) % 12));
   });
 
+// His rule: the bass lines up with the kick. Exceptions, where the bass IS the style: House (off-beat bass), Disco
+// (octaves on every 8th), Reggae (the bass sings over a kick on 3) and Reggaeton (his tresillo bass over four on the floor).
 export const GROOVES: GrooveStyle[] = [
-  { id: 'pop', name: 'Pop', bpm: 96, kick: [0, 6, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R'], [6, 'R'], [8, 'R'], [14, '5']] },
-  { id: 'rock', name: 'Rock', bpm: 110, kick: [0, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R'], [2, 'R'], [4, 'R'], [6, 'R'], [8, 'R'], [10, 'R'], [12, 'R'], [14, 'R']] },
-  { id: 'ballad', name: 'Ballad', bpm: 70, kick: [0, 10], snare: [8], hat: [0, 4, 8, 12], bass: [[0, 'R'], [8, '5']] },
-  { id: 'funk', name: 'Funk', bpm: 100, kick: [0, 3, 10], snare: [4, 12], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bass: [[0, 'R'], [3, 'O'], [6, 'R'], [10, '5'], [14, 'R']] },
-  { id: 'lofi', name: 'Lo-fi', bpm: 80, kick: [0, 7, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R'], [10, 'R']], swing: 0.33 },
+  { id: 'pop', name: 'Pop', bpm: 96, kick: [0, 6, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R'], [6, 'R'], [8, 'R']] },
+  // Drum parts marked "Launcher" come from his Project Launcher pattern library (his request); the bass lines are ours.
+  // Rock: Launcher Rock Groove 03 (kick on 1, the + of 2, 3 and the + of 3; open hat at the end of the bar).
+  { id: 'rock', name: 'Rock', bpm: 110, kick: [0, 7, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12], open: [14], bass: [[0, 'R', 2], [7, 'R'], [8, 'R', 2], [10, 'R', 2]] },
+  { id: 'ballad', name: 'Ballad', bpm: 70, kick: [0, 10], snare: [8], hat: [0, 4, 8, 12], bass: [[0, 'R', 8], [10, '5', 5]] },
+  // Funk: Launcher "Funky Drummer" (ghost notes on the snare played soft), the bass locked to the kick.
+  { id: 'funk', name: 'Funk', bpm: 100, kick: [0, 2, 6, 10, 13], snare: [4, 7, 9, 11, 12, 15], ghost: [7, 9, 11, 15], hat: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15], open: [7, 13], bass: [[0, 'R'], [2, 'O'], [6, 'R'], [10, '5'], [13, 'R']] },
+  // Lo-fi: Launcher Hip-Hop Groove 10, swung.
+  { id: 'lofi', name: 'Lo-fi', bpm: 80, kick: [0, 2, 10, 11, 15], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 2], [2, 'R', 4], [10, 'R'], [11, 'R', 3], [15, '5']], swing: 0.33 },
   // His additions: reggaeton (the dembow: its bass is the tresillo), trap (half-time snare, fast hats, long 808s),
   // boom-bap (swung 90s hip hop) and bossa nova.
   { id: 'reggaeton', name: 'Reggaeton', bpm: 94, kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 5], [6, 'R', 5], [12, 'R', 3]] },
   { id: 'trap', name: 'Trap', bpm: 140, kick: [0, 6, 10], snare: [8], hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15], bass: [[0, 'R', 6], [6, 'R', 4], [10, 'O', 6]] }, // his rule: the kick and the 808 always hit together (= the lesson's 808 line)
-  { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 3], [7, 'R'], [10, '5', 3]], swing: 0.25 },
-  { id: 'bossa', name: 'Bossa nova', bpm: 120, kick: [0, 3, 4, 7, 8, 11, 12, 15], snare: [0, 3, 6, 10, 13], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 3], [3, '5'], [4, '5', 3], [8, 'R', 3], [11, '5'], [12, '5', 3]] },
+  // Boom-bap: Launcher "Impeach the President", swung, the bass on the kicks.
+  { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 7, 8, 12, 14], open: [10], bass: [[0, 'R', 3], [7, 'R'], [8, '5', 3], [14, 'R']], swing: 0.25 },
+  // Bossa nova: Launcher Afro-Cuban Groove 03 (16th-note hats).
+  { id: 'bossa', name: 'Bossa nova', bpm: 120, kick: [0, 3, 4, 7, 8, 11, 12, 15], snare: [0, 3, 6, 10, 13], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bass: [[0, 'R', 3], [3, '5'], [4, '5', 3], [8, 'R', 3], [11, '5'], [12, '5', 3]] },
   // Reggae one drop (his request for the off-beat chords): no kick on 1, kick and rim together on 3, a laid-back bass.
-  { id: 'reggae', name: 'Reggae', bpm: 76, kick: [8], snare: [8], hat: [2, 6, 10, 14], bass: [[0, 'R', 3], [3, '5', 1], [6, 'O', 2], [10, 'R', 2], [14, '5', 2]] },
+  // One drop: Launcher Dub Groove 02 (8th-note hats) with our laid-back bass.
+  { id: 'reggae', name: 'Reggae', bpm: 76, kick: [8], snare: [8], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 3], [3, '5', 1], [6, 'O', 2], [10, 'R', 2], [14, '5', 2]] },
   // Disco (his note: the octaves level needs a real disco beat): four on the floor, snare on 2 and 4, closed 16th hats
   // with the open hat on every off-beat, octave bass.
   { id: 'disco', name: 'Disco', bpm: 116, kick: [0, 4, 8, 12], snare: [4, 12], hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], open: [2, 6, 10, 14], bass: [[0, 'R'], [2, 'O'], [4, 'R'], [6, 'O'], [8, 'R'], [10, 'O'], [12, 'R'], [14, 'O']] },
-  { id: 'house', name: 'House / EDM', bpm: 124, kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], bass: [[2, 'R'], [6, 'R'], [10, 'R'], [14, 'R']] },
+  // House: Launcher Deep House (open hats on the off-beats).
+  { id: 'house', name: 'House / EDM', bpm: 124, kick: [0, 4, 8, 12], snare: [4, 12], hat: [1, 7, 9], open: [2, 6, 10, 14], bass: [[2, 'R'], [6, 'R'], [10, 'R'], [14, 'R']] },
   { id: 'click', name: 'Just the beat (clicks)', bpm: 80, kick: [], snare: [], hat: [], bass: [] },
 ];
 
@@ -205,7 +217,7 @@ export class Groove {
               this.kick.triggerAttackRelease('C1', '8n', t, 0.9);
               (window as unknown as { __trace?: { kick: number[] } }).__trace?.kick.push(t);
             }
-            if (style.snare.includes(s)) this.snare.triggerAttackRelease('16n', t, 0.8);
+            if (style.snare.includes(s)) this.snare.triggerAttackRelease('16n', t, style.ghost?.includes(s) ? 0.22 : 0.8);
             if (style.open?.includes(s)) this.openHat.triggerAttackRelease('8n', t, 0.7);
             if (style.hat.includes(s)) this.hat.triggerAttackRelease('32n', t, s % 4 === 0 ? 0.7 : 0.45);
             const b = style.bass.find(([at]) => at === s);

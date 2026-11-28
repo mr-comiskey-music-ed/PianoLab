@@ -534,6 +534,12 @@ About page; no composition rubric):
   scroll-back): notes come down and land on their keys as they sound; it waits 2 s of the file before the first note
   (`FALL_LEAD`, so `pausedAt` can be negative) and returns there after the end. Nothing the student plays is recorded
   while a file is loaded, and playing while paused keeps the paused spot; Clear goes back to recording. `e79`.
+- **Grooves from his Project Launcher library** (repo `mr-comiskey-music-ed/Launcher`, `public/patterns.json`, 73 one-bar
+  patterns; read only): Rock = Rock Groove 03, Funk = Funky Drummer (soft snare ghost notes: `ghost` in GrooveStyle),
+  Boom-bap = Impeach the President, Lo-fi = Hip-Hop Groove 10, House = Deep House, Reggae = One Drop hats, Bossa = 16th
+  hats. Pop, Ballad, Disco, Trap (kick = 808 rule) and Reggaeton (already identical) kept. **His rule: the bass lines up
+  with the kick**; exceptions House (off-beat bass), Disco (octave 8ths), Reggae (bass over a kick on 3), Reggaeton
+  (his tresillo bass). `e80` plays every groove.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
