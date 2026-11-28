@@ -39,6 +39,8 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
   const speedRef = useRef(1);
   speedRef.current = speed;
   const [mute, setMute] = useState(false);
+  /** A MIDI file was imported: only then are Speed and Mute shown (they're for playing along with a song file). */
+  const [fromFile, setFromFile] = useState(false);
   const muteRef = useRef(false);
   muteRef.current = mute;
   // A Jam Room performance's backing (from a link): played along with the notes. While there is one, speed stays 100%.
@@ -285,6 +287,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       setNotes(got.notes);
       setBacking([]);
       setImported(got.tracks.length > 1 ? { all: got.notes, trackOf: got.trackOf, tracks: got.tracks } : null);
+      setFromFile(true);
       setTrackPick(-1);
       // Wait at the very start, so Play back (or the space bar) brings the notes up out of the keys from the beginning.
       pausedAt.current = 0;
@@ -300,6 +303,9 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
     setAsking(null);
     stop();
     setImported(null);
+    setFromFile(false);
+    setSpeed(1);
+    setMute(false);
     setBacking([]);
     setNotes([]);
     held.current.clear();
@@ -337,12 +343,13 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       <button className="btn py-1.5" onClick={toggle} disabled={!finished.length} data-testid="perf-play" title="Space bar: play / pause">
         {playing ? '❚❚ Pause' : paused ? '▶ Resume' : '▶ Play back'}
       </button>
-      {finished.length > 0 && (
+      {fromFile && finished.length > 0 && (
+        // Only after a MIDI import (his question): slow the song down, or mute it and play the part yourself.
         <div className="flex items-center gap-1 text-[13px]" data-testid="perf-speed">
-          <span className="h w-12 shrink-0 text-wal3">Speed</span>
+          <span className="h shrink-0 text-wal3">Speed %</span>
           {[0.5, 0.75, 1].map((v) => (
             <button key={v} disabled={backing.length > 0 && v !== 1} title={backing.length ? 'A performance with a backing plays at 100%' : undefined} className={`btn min-w-0 flex-1 px-1 py-0.5 text-[13px] ${(backing.length ? 1 : speed) === v ? 'btn-brass' : ''}`} aria-pressed={speed === v} data-testid={`perf-speed-${v * 100}`} onClick={() => { if (playRef.current) pause(); setSpeed(v); }}>
-              {v * 100}%
+              {v * 100}
             </button>
           ))}
           <button className={`btn shrink-0 px-1.5 py-0.5 text-[13px] ${mute ? 'btn-brass' : ''}`} aria-pressed={mute} data-testid="perf-mute" title="Mute the play back and play the part yourself" onClick={() => setMute((m) => !m)}>

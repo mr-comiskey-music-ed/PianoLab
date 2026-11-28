@@ -527,6 +527,7 @@ About page; no composition rubric):
   chords -> a plain-text chart to copy and send in (nothing saved). `e76`.
 - **Teacher tools** are folded behind one "Teacher tools" button on the Grade Report (his call): Batch grade codes, Make an
   assignment link, Chart a song. Not a lock (no logins in this app); open for this visit only.
+- Practice Room Speed % (50 / 75 / 100) and Mute show only after a MIDI import (his question; `fromFile`), gone after Clear. `e77`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
