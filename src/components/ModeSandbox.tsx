@@ -483,26 +483,39 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       // Practice tips from each lesson (the old Practice tab's one job, his call), under Note Names.
       <div className="mt-3 flex flex-col gap-2 rounded-lg border-2 border-brass bg-[#fbeecb] p-2.5 shadow-sm" data-testid="practice-tips">
         <div className="h text-[18px] leading-none text-wal3">Practice tips</div>
-        <select
-          className="w-full rounded-md border border-brass2 bg-panel px-2 py-1 text-[15px] font-semibold text-wal3"
-          value={TIP_LESSONS.some((l) => l.id === tipLesson) ? tipLesson : TIP_LESSONS[0]?.id}
-          data-testid="tips-select"
-          aria-label="Practice tips for a lesson"
-          onChange={(e) => {
-            setTipLesson(e.target.value);
-            e.currentTarget.blur(); // the typing keyboard goes back to the piano
-          }}
-        >
-          {TIP_LESSONS.map((l) => (
-            <option key={l.id} value={l.id}>
-              Lesson {l.number}: {l.title}
-            </option>
-          ))}
-        </select>
-        {/* One sentence per line, big and dark, so it reads at a glance. */}
-        <p className="whitespace-pre-line text-[16px] leading-snug text-wal3" data-testid="tips-text">
-          {(TIP_LESSONS.find((l) => l.id === tipLesson) ?? TIP_LESSONS[0])?.practice?.replace(/([.!?]) +/g, '$1\n')}
-        </p>
+        {/* The lesson picker: a wrapping title (a plain dropdown cuts long titles off) with the real dropdown laid
+            invisibly over it, so a click still opens the normal list. */}
+        <label className="relative flex items-start justify-between gap-2 rounded-md border border-brass2 bg-panel px-2 py-1.5 text-[15px] font-semibold leading-snug text-wal3 focus-within:ring-2 focus-within:ring-brass2" data-testid="tips-picker">
+          <span data-testid="tips-title">
+            Lesson {(TIP_LESSONS.find((l) => l.id === tipLesson) ?? TIP_LESSONS[0])?.number}: {(TIP_LESSONS.find((l) => l.id === tipLesson) ?? TIP_LESSONS[0])?.title}
+          </span>
+          <span aria-hidden className="shrink-0 text-[13px] text-muted">▾</span>
+          <select
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            value={TIP_LESSONS.some((l) => l.id === tipLesson) ? tipLesson : TIP_LESSONS[0]?.id}
+            data-testid="tips-select"
+            aria-label="Practice tips for a lesson"
+            onChange={(e) => {
+              setTipLesson(e.target.value);
+              e.currentTarget.blur(); // the typing keyboard goes back to the piano
+            }}
+          >
+            {TIP_LESSONS.map((l) => (
+              <option key={l.id} value={l.id}>
+                Lesson {l.number}: {l.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        {/* One bullet per sentence, big and dark, so it reads at a glance. */}
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-[16px] leading-snug text-wal3 marker:text-brass2" data-testid="tips-text">
+          {((TIP_LESSONS.find((l) => l.id === tipLesson) ?? TIP_LESSONS[0])?.practice ?? '')
+            .split(/([.!?]) +/)
+            .reduce<string[]>((out, part, k, all) => (k % 2 === 0 && part ? [...out, part + (all[k + 1] ?? '')] : out), [])
+            .map((t, k) => (
+              <li key={k}>{t}</li>
+            ))}
+        </ul>
       </div>
     ),
     lit: playLit.size ? playLit : undefined,

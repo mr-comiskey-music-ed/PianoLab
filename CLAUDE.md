@@ -528,6 +528,7 @@ About page; no composition rubric):
 - **Teacher tools** are folded behind one "Teacher tools" button on the Grade Report (his call): Batch grade codes, Make an
   assignment link, Chart a song. Not a lock (no logins in this app); open for this visit only.
 - Practice Room Speed % (50 / 75 / 100) and Mute show only after a MIDI import (his question; `fromFile`), gone after Clear. `e77`.
+- Practice tips card: the lesson title wraps (a see-through dropdown sits over a wrapping title; a plain one cut titles off); one bullet per sentence. Fits without scrolling unless a MIDI file is imported (then the panel scrolls a little on long tips). `e78`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
