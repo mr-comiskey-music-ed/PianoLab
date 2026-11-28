@@ -5,6 +5,8 @@ import { pitchColor, withAlpha } from '../utils/colors';
 
 /** Pixels per second the notes rise. */
 export const ROLL_SPEED = 110;
+/** Pixels per second imported notes fall (a little faster, so there's room to read ahead). */
+export const FALL_SPEED = 140;
 /** After the last key is let go, the roll keeps moving this long at full speed… */
 const TAIL = 1200;
 /** …then glides to a stop over this long (like Chrome Music Lab's Shared Piano), so silence doesn't scroll forever. */
@@ -73,10 +75,13 @@ export const PianoRoll: React.FC<{
   canScroll: boolean;
   /** While you scroll: the notes sitting on the keyboard line right now (midi -> velocity), so they can sound. */
   onScrub?: (under: Map<number, number>, passed: Map<number, number>) => void;
-}> = ({ notes, start, now, offset, canScroll, onScrub }) => {
+  /** Falling notes (an imported MIDI file, his request): notes come down from the top and land on their keys as they
+   *  play, so you can see what's coming and play along. Real time, no gliding, no scrolling back. */
+  falling?: boolean;
+}> = ({ notes, start, now, offset, canScroll, onScrub, falling }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ notes, start, now, canScroll });
-  live.current = { notes, start, now, canScroll };
+  const live = useRef({ notes, start, now, canScroll, falling });
+  live.current = { notes, start, now, canScroll: canScroll && !falling, falling };
   const map = useRef<{ notes: PerfNote[] | null; rollAt: (t: number) => number }>({ notes: null, rollAt: () => 0 });
   const rollNow = useRef(0);
   const [atLive, setAtLive] = useState(true);
@@ -145,6 +150,30 @@ export const PianoRoll: React.FC<{
       }
       const t = clock();
       if (t === null) return;
+      if (live.current.falling) {
+        // Future notes above, falling: a note's start reaches the keys (the bottom edge) at its own time.
+        for (const n of list) {
+          if (n.d <= 0) continue;
+          const yBottom = H - ((n.t - t) * FALL_SPEED) / 1000;
+          const yTop = H - ((n.t + n.d - t) * FALL_SPEED) / 1000;
+          if (yTop > H || yBottom < 0) continue;
+          const top = Math.max(0, yTop);
+          const h = Math.max(3, Math.min(H, yBottom) - top);
+          const k = keyBox(n.m, s);
+          if (!k) {
+            g.fillStyle = withAlpha(pitchColor(n.m), 0.85);
+            g.beginPath();
+            g.roundRect(n.m < s ? 0 : W - 5, top, 5, h, 2);
+            g.fill();
+            continue;
+          }
+          g.fillStyle = withAlpha(pitchColor(n.m), 0.6 + (n.v / 127) * 0.4);
+          g.beginPath();
+          g.roundRect(k.x * W + 1.5, top, Math.max(3, k.w * W - 3), h, 4);
+          g.fill();
+        }
+        return;
+      }
       if (map.current.notes !== list) map.current = { notes: list, ...makeRollMap(list) };
       const { rollAt } = map.current;
       rollNow.current = rollAt(t);

@@ -16,6 +16,8 @@ const TIP_LESSONS = ([...(lessonsData as { lessons: Lesson[] }).lessons] as Less
 /** A pause longer than this is shortened to SHORT_GAP, so stepping away doesn't fill the recording with silence. */
 const LONG_GAP = 8000;
 const SHORT_GAP = 2000;
+/** An imported file starts this long (ms of the file) before its first note, so the first notes can fall in. */
+const FALL_LEAD = 2000;
 
 /**
  * Sandbox: play anything. Everything is recorded as you go and shown on a scrolling piano roll. Save performance turns
@@ -40,7 +42,12 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
   speedRef.current = speed;
   const [mute, setMute] = useState(false);
   /** A MIDI file was imported: only then are Speed and Mute shown (they're for playing along with a song file). */
-  const [fromFile, setFromFile] = useState(false);
+  const [fromFile, setFromFileState] = useState(false);
+  const fromFileRef = useRef(false);
+  const setFromFile = (v: boolean) => {
+    fromFileRef.current = v;
+    setFromFileState(v);
+  };
   const muteRef = useRef(false);
   muteRef.current = mute;
   // A Jam Room performance's backing (from a link): played along with the notes. While there is one, speed stays 100%.
@@ -82,6 +89,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
   useEffect(() => {
     return ctx.subscribeNotes((e) => {
       if (playRef.current) return; // don't record while playing back
+      if (fromFileRef.current) return; // an imported file is for playing along (falling notes): nothing is recorded
       if (e.on && activeRef.current && pausedAt.current !== null) stop(); // playing again ends a paused play back
       if (e.on && !activeRef.current) return; // (a note-off still finishes a note started in the Sandbox)
       const now = performance.now();
@@ -134,9 +142,10 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
   /** Stop play back for good (finished, cleared, or you started playing again). */
   const stop = useCallback(() => {
     halt();
-    pausedAt.current = null;
+    // An imported file goes back to the start, a moment before its first note, ready to fall again.
+    pausedAt.current = fromFileRef.current ? -FALL_LEAD : null;
     setPaused(false);
-    setAtStart(false);
+    setAtStart(fromFileRef.current);
     t0.current = null; // the next note you play continues after the recording
   }, [halt]);
 
@@ -148,7 +157,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
     if (!p) return;
     const at = (performance.now() - p.start) * speedRef.current;
     halt();
-    pausedAt.current = Math.max(0, at);
+    pausedAt.current = fromFileRef.current ? at : Math.max(0, at);
     setPaused(true);
   }, [halt]);
 
@@ -289,18 +298,20 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       setImported(got.tracks.length > 1 ? { all: got.notes, trackOf: got.trackOf, tracks: got.tracks } : null);
       setFromFile(true);
       setTrackPick(-1);
-      // Wait at the very start, so Play back (or the space bar) brings the notes up out of the keys from the beginning.
-      pausedAt.current = 0;
+      // Wait a moment before the first note, so Play back (or the space bar) lets the notes fall in from the top.
+      pausedAt.current = -FALL_LEAD;
       setAtStart(true);
       setLoadedMsg(
         `Imported “${name}”.` +
           (got.skippedDrums ? ' Drums were left out.' : '') +
-          (got.cutOff ? ` Only the first ${formatLength(MAX_PERF_MS)} came in.` : ''),
+          (got.cutOff ? ` Only the first ${formatLength(MAX_PERF_MS)} came in.` : '') +
+          ' Your own playing isn\'t recorded; Clear to record again.',
       );
   };
 
   const clear = () => {
     setAsking(null);
+    fromFileRef.current = false;
     stop();
     setImported(null);
     setFromFile(false);
@@ -331,7 +342,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
   const left = (
     <div className="flex flex-col gap-2">
       <h2 className="h text-[22px] leading-tight text-wal3">Practice Room</h2>
-      <p className="text-[14px] leading-snug text-wal1">Play anything. It records as you go.</p>
+      <p className="text-[14px] leading-snug text-wal1">{fromFile ? 'Play along with the falling notes.' : 'Play anything. It records as you go.'}</p>
       <div className="card px-2.5 py-1.5 text-[14px]" data-testid="perf-stats">
         <div className="flex items-baseline justify-between">
           <span className="h text-[11px] uppercase text-muted">Your performance</span>
@@ -448,7 +459,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       )}
       {/* Matches the piano below: the stage's wood border is 10px, the piano's cheeks 12px. */}
       <div className="absolute inset-y-0 left-[2px] right-[2px]">
-        <PianoRoll notes={notes} start={ctx.viewStart} now={now} offset={rollOffset} canScroll={!playing} onScrub={onScrub} />
+        <PianoRoll notes={notes} start={ctx.viewStart} now={now} offset={rollOffset} canScroll={!playing} onScrub={onScrub} falling={fromFile} />
       </div>
       {ctx.phone && finished.length > 0 && (
         // Phones: Save and Play back on the Stage too (the Options drawer is closed while playing).
@@ -463,7 +474,17 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       )}
       {atStart && !playing && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
-          <div className="h text-[22px] text-line2/80">Ready. Press Play back or the space bar.</div>
+          <div className="h rounded-lg bg-[#1e1710]/80 px-4 py-2 text-[20px] leading-snug text-line2">
+            {fromFile ? (
+              <>
+                Ready. Press Play back or the space bar.
+                <br />
+                The notes fall onto the keys: play them as they land.
+              </>
+            ) : (
+              'Ready. Press Play back or the space bar.'
+            )}
+          </div>
         </div>
       )}
       {!notes.length && (

@@ -529,6 +529,11 @@ About page; no composition rubric):
   assignment link, Chart a song. Not a lock (no logins in this app); open for this visit only.
 - Practice Room Speed % (50 / 75 / 100) and Mute show only after a MIDI import (his question; `fromFile`), gone after Clear. `e77`.
 - Practice tips card: the lesson title wraps (a see-through dropdown sits over a wrapping title; a plain one cut titles off); one bullet per sentence. Fits without scrolling unless a MIDI file is imported (then the panel scrolls a little on long tips). `e78`.
+- **Imported MIDI = falling notes** (his request: the rising roll only showed what WAS played): with a file loaded
+  (`fromFile`), the Practice Room roll switches to falling notes (`PianoRoll falling`, `FALL_SPEED` 140 px/s, real time, no
+  scroll-back): notes come down and land on their keys as they sound; it waits 2 s of the file before the first note
+  (`FALL_LEAD`, so `pausedAt` can be negative) and returns there after the end. Nothing the student plays is recorded
+  while a file is loaded, and playing while paused keeps the paused spot; Clear goes back to recording. `e79`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
