@@ -7872,6 +7872,7 @@
       "id": "lesson-songs",
       "number": 12,
       "title": "Songs",
+      "soon": true,
       "key": "C",
       "numerals": true,
       "blackKeys": true,

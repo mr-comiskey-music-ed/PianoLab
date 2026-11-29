@@ -569,6 +569,11 @@ About page; no composition rubric):
   the Jam Room (Groove and Tracks; YouTube already had it; not while typing or while Save is open); the Practice Room's
   Space bar play back was already there. **Start Fresh asks once more** ("Yes, erase it" / "Restore instead") after he hit
   it by accident and lost his progress (the save is erased right away; nothing can bring it back). `e87`.
+- **Lesson 12 (Songs) is "coming soon"** (his call, until real song charts/tracks arrive): `soon: true` on the lesson
+  (`tools/lessons.py` writes it); the picker shows the tile greyed and dashed with a "Soon" pill and it can't be opened;
+  a restored save never lands on it; the assignment builder leaves it out. Remove `soon` to open it. `e88`.
+- Fourth merge to `main` on 2026-11-29 (his say-so, a Sunday): Launcher-style grooves, drum kits, MIDI tracks, Songs
+  (closed as Soon), Teacher tools, falling MIDI notes, Trap two-bar chords, Space bar in the Jam Room, Start Fresh check.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

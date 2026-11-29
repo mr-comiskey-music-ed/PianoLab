@@ -160,7 +160,7 @@ export default function App() {
     // Drop results for levels that no longer exist (e.g. the removed octave level), so they don't go into new codes.
     setResults(snap.results.filter((r) => levelInfo(r.levelId)));
     setLearnMap(snap.learn);
-    if (applyAssignment(LESSONS, assignRef.current).some((l) => l.id === snap.lessonId)) setLessonId(snap.lessonId);
+    if (applyAssignment(LESSONS, assignRef.current).some((l) => l.id === snap.lessonId && !l.soon)) setLessonId(snap.lessonId);
     // An assignment's sound wins over the saved one.
     if (snap.soundId && !assignRef.current?.sound) void pickSound(snap.soundId);
   };
@@ -697,7 +697,7 @@ export default function App() {
       {welcome && <Welcome phone={phone} onClose={() => setWelcome(false)} />}
       {modal === 'latency' && <LatencyModal engine={engine} subscribe={subscribe} onDone={setLatency} onClose={() => setModal(null)} pauseMetro={() => onMetro({ ...metro, on: false })} />}
       {modal === 'batch' && <BatchModal engine={engine} onClose={() => setModal(null)} />}
-      {modal === 'assign' && <AssignModal lessons={LESSONS} onClose={() => setModal(null)} />}
+      {modal === 'assign' && <AssignModal lessons={LESSONS.filter((l) => !l.soon)} onClose={() => setModal(null)} />}
       {modal === 'chart' && <ChartSongModal engine={engine} onClose={() => setModal(null)} />}
     </div>
   );

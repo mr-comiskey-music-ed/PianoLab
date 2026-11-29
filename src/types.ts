@@ -195,6 +195,8 @@ export interface Lesson {
   blackKeys?: boolean;
   /** Practice: what to try, in a sentence or two. */
   practice?: string;
+  /** Not ready yet: the picker shows it greyed with "Soon" and it can't be opened (Lesson 12 Songs, his call). */
+  soon?: boolean;
   /** A sound the lesson plays with (Bass lines: Analog Bass); App switches to it in Learn and Challenges, and back after. */
   sound?: string;
   learn: LearnStep[];
