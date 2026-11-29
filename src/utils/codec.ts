@@ -77,7 +77,9 @@ export function extractParam(text: string, name: string): string {
 export async function encodeSubmission(sub: Submission): Promise<string> {
   const k: Record<string, number[]> = {};
   // [raw, note labels] and, if the chord shape helper was showing, a third number 1 (older apps ignore it).
-  for (const r of sub.results) k[r.levelId] = r.shapes ? [Math.round(r.raw), LABEL_CODES[r.labels], 1] : [Math.round(r.raw), LABEL_CODES[r.labels]];
+  for (const r of sub.results)
+    // A third number 1 = played with the chord shapes showing; a fourth = the speed (%) of a slowed-down MIDI song.
+    k[r.levelId] = r.speed ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed] : r.shapes ? [Math.round(r.raw), LABEL_CODES[r.labels], 1] : [Math.round(r.raw), LABEL_CODES[r.labels]];
   const packed: Record<string, unknown> = {
     t: Math.floor(sub.timestamp / 1000),
     k,
@@ -114,7 +116,8 @@ async function decodeV1(body: string, sum: string): Promise<Submission | null> {
       if (!Array.isArray(v)) return [];
       const rawScore = Math.max(0, Math.min(100, Number(v[0]) || 0));
       const labels = LABEL_NAMES[Number(v[1])] ?? 'all';
-      return [{ levelId, raw: rawScore, labels, at, ...(v[2] === 1 ? { shapes: true } : {}) }];
+      const speed = Number(v[3]);
+      return [{ levelId, raw: rawScore, labels, at, ...(v[2] === 1 ? { shapes: true } : {}), ...(speed > 0 && speed < 100 ? { speed: Math.round(speed) } : {}) }];
     });
     return {
       ...(typeof d.n === 'string' && d.n.trim() ? { name: d.n.trim().slice(0, 60) } : {}),

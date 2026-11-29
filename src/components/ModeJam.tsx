@@ -5,6 +5,8 @@ import { KEY_COUNT, pc, pcOf } from '../utils/music';
 import { MAJOR_SCALE } from '../utils/scales';
 import { textOn } from './ChordStrip';
 import { PianoRoll } from './PianoRoll';
+import { MidiSong, loadMidiSong } from '../utils/midiSong';
+import { playMidiBand, preloadBand } from '../audio/midiBand';
 import { YouTubeBox, YTControl, youTubeId, youTubeStart } from './YouTubeBox';
 import { BackingSeg, CustomPattern, MAX_PERF_MS, MAX_PERF_NOTES, PerfNote, formatLength, perfLength } from '../utils/performance';
 import { SavePerformance } from './ModeSandbox';
@@ -255,6 +257,13 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
   const [pianoVol, setPianoVol] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
+  // A MIDI track (his): the student's part falls onto the keys while the rest of the file plays as the band (ungraded
+  // here; the Songs lesson grades it). Speed can go down to the track's own floor.
+  const [midiSong, setMidiSong] = useState<MidiSong | null>(null);
+  const [midiSpeed, setMidiSpeed] = useState(1);
+  const midiSongFor = useRef('');
+  const midiRun = useRef<{ bar1At: number; speed: number; stop: () => void; end: number } | null>(null);
+  const [midiOn, setMidiOn] = useState(false);
   const [beat, setBeat] = useState(-Infinity);
   const [meters, setMeters] = useState({ back: 0, piano: 0 });
   const [held, setHeld] = useState<number[]>([]);
@@ -301,7 +310,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
   const scaleSteps = source === 'track' ? (key.mode === 'major' ? JAM_MODES[0].steps : JAM_MODES[1].steps) : jamMode.steps;
   const chords: Diatonic[] = useMemo(() => {
     if (source === 'youtube') return [];
-    if (source === 'track') return track ? readNumerals(key, track.progression.join(' ')) : [];
+    if (source === 'track') return track && track.progression?.length ? readNumerals(key, track.progression.join(' ')) : [];
     const p = PROGRESSIONS.find((x) => x.id === progId);
     return readNumerals(key, p ? presetNumerals(p, key).join(' ') : custom);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -323,6 +332,9 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
   };
   const stop = () => {
     if (Groove.isMade()) Groove.get().stop();
+    midiRun.current?.stop();
+    midiRun.current = null;
+    setMidiOn(false);
     closeSeg();
     setPlaying(false);
     setBeat(-Infinity);
@@ -376,6 +388,31 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
     });
   }, [active, ctx]);
 
+  // A MIDI track: load it when picked (its part shows waiting), and stop at the end of the song.
+  useEffect(() => {
+    if (!active || source !== 'track' || !track?.midi || midiSongFor.current === track.id) return;
+    let gone = false;
+    loadMidiSong(track)
+      .then((s) => {
+        if (gone) return;
+        midiSongFor.current = track.id;
+        setMidiSong(s);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, source, track?.id]);
+  useEffect(() => {
+    if (!midiOn) return;
+    const id = window.setInterval(() => {
+      if (midiRun.current && performance.now() > midiRun.current.end) stop();
+    }, 250);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [midiOn]);
+
   // While playing: where the music is, and the meters.
   useEffect(() => {
     if (!active) return;
@@ -402,6 +439,27 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
       closeSeg();
       segs.current.push({ k: 'g', at: Math.round(pos + heard - performance.now()), g: style.id, key: key.id, n: chords.map((d) => d.numeral), bpm, ...(style.id === 'custom' ? { cp: { ...beatPat } } : {}) });
       setPlaying(true);
+    } else if (source === 'track' && track?.midi) {
+      setLoading(true);
+      try {
+        const song = midiSong && midiSong.partName && midiSongFor.current === track.id ? midiSong : await loadMidiSong(track);
+        midiSongFor.current = track.id;
+        setMidiSong(song);
+        await preloadBand(ctx.engine);
+        // A bar of clicks to count in, then the band. Not saved as a backing (performances keep the piano only here).
+        const spb = 60000 / song.bpm / midiSpeed;
+        const clicks = ctx.engine.scheduleBeatClicks(300, 4, song.bpm * midiSpeed);
+        const bar1At = clicks.firstHeardAt + 4 * spb;
+        const stopBand = playMidiBand(ctx.engine, song, bar1At, midiSpeed);
+        const last = Math.max(0, ...song.part.map((n) => n.t + n.d), ...song.band.map((n) => n.t + n.d));
+        midiRun.current = { bar1At, speed: midiSpeed, end: bar1At + last / midiSpeed + 1500, stop: () => { clicks.cancel(); stopBand(); } };
+        setMidiOn(true);
+        setPlaying(true);
+      } catch {
+        setMidiOn(false);
+      } finally {
+        setLoading(false);
+      }
     } else if (source === 'track' && track) {
       setLoading(true);
       try {
@@ -580,16 +638,33 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
       )}
       {source === 'track' &&
         (TRACKS.length ? (
+          <>
           <label className="flex items-center gap-2">
             <span className="h w-14 shrink-0 text-wal3">Track</span>
             <select className={sel} value={trackId} data-testid="jam-track" onChange={pick((v) => changeSetting(() => setTrackId(v)))}>
               {TRACKS.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title}
+                  {t.midi ? ' (falling notes)' : ''}
                 </option>
               ))}
             </select>
           </label>
+          {track?.midi && (
+            <label className="flex items-center gap-2">
+              <span className="h w-14 shrink-0 text-wal3">Speed</span>
+              <select className={sel} value={midiSpeed} data-testid="jam-midi-speed" onChange={pick((v) => changeSetting(() => setMidiSpeed(Number(v))))}>
+                {[0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1]
+                  .filter((v) => v >= (track.minSpeed ?? 0.5) - 1e-6)
+                  .map((v) => (
+                    <option key={v} value={v}>
+                      {Math.round(v * 100)}%
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
+          </>
         ) : (
           <div className="rounded-md border border-line bg-panel px-2 py-1.5 text-wal1" data-testid="jam-no-tracks">
             No tracks yet. Mr. Comiskey's backing tracks will show up here.
@@ -676,8 +751,33 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
       <PianoRoll notes={rollNotes} start={ctx.viewStart} now={() => (rollT0.current === null ? null : performance.now() - rollT0.current)} offset={rollOffset} canScroll={false} />
     </div>
   );
+  // A MIDI track: the student's part falls onto the keys (2 s of the song shown waiting before Play).
+  const midiOffset = useRef(0);
+  const midiInner = (
+    <div className="relative h-full w-full" data-testid="jam-midi">
+      <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px]">
+        {midiSong && midiSongFor.current === track?.id ? (
+          <PianoRoll
+            notes={midiSong.part}
+            start={ctx.viewStart}
+            now={() => (midiRun.current ? (performance.now() - midiRun.current.bar1At) * midiRun.current.speed : -2000)}
+            offset={midiOffset}
+            canScroll={false}
+            falling
+          />
+        ) : null}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-2 flex flex-col items-center gap-1 text-center">
+        <div className="h text-[13px] uppercase tracking-wider text-brass">
+          {track?.title} · {keyLabel}
+          {midiSong && midiSongFor.current === track?.id ? ` · you play: ${midiSong.partName}` : ''}
+        </div>
+        {!midiOn && <div className="h rounded-lg bg-[#1e1710]/80 px-4 py-2 text-[20px] text-line2">Press Play. Your part falls onto the keys; the band plays the rest.</div>}
+      </div>
+    </div>
+  );
   const inner =
-    source === 'youtube' ? (
+    source === 'track' && track?.midi ? midiInner : source === 'youtube' ? (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-3">
         {videoId ? (
           // Half see-through, so the notes rising up the Stage show on top of it.
@@ -825,7 +925,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
         </>
       ) : (
         <>
-          {roll}
+          {!(source === 'track' && track?.midi) && roll}
           <div className="relative z-10 h-full">{inner}</div>
         </>
       )}

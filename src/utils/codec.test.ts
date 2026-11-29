@@ -202,3 +202,12 @@ describe('Jam Room backing in codes and links', () => {
     expect(back?.results.find((r) => r.levelId === 'l2-play-cfg')?.shapes).toBeUndefined();
   });
 });
+
+describe('MIDI song speed in the code', () => {
+  it('keeps the speed of a slowed-down song, and leaves full speed out', async () => {
+    const code = await encodeSubmission({ assignment: 'x', timestamp: 1700000000000, learnDone: false, results: [{ levelId: 'ls-midi-sample', raw: 90, labels: 'c', at: 0, speed: 75 }, { levelId: 'l1-find-fc', raw: 80, labels: 'off', at: 0 }] });
+    const back = await decodeSubmission(code);
+    expect(back?.results.find((r) => r.levelId === 'ls-midi-sample')?.speed).toBe(75);
+    expect(back?.results.find((r) => r.levelId === 'l1-find-fc')?.speed).toBeUndefined();
+  });
+});

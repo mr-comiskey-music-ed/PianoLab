@@ -1,4 +1,15 @@
 {
-  "about": "Mr. Comiskey's backing tracks for the Jam Room. Put each audio file in public/tracks/ and add a line here: id (never change it), title, url (/tracks/<file>), bpm, key (C, G, F#, Bb...), mode (major or minor), progression (Roman numerals, one per bar, repeating), offset (seconds from the start of the file to beat 1). Files load only when a student picks them.",
-  "tracks": []
+  "about": "Mr. Comiskey's backing tracks for the Jam Room. Put each audio file in public/tracks/ and add a line here: id (never change it), title, url (/tracks/<file>), bpm, key (C, G, F#, Bb...), mode (major or minor), progression (Roman numerals, one per bar, repeating), offset (seconds from the start of the file to beat 1). Files load only when a student picks them. MIDI tracks (.mid) work too: add \"midi\": true and \"part\" (the name of the track in the file the student plays, e.g. \"Melody\"; every other track, drums included, is the band), plus \"minSpeed\" (slowest speed allowed, e.g. 0.75). bpm can be left out (the file's own tempo is used); progression isn't needed.",
+  "tracks": [
+    {
+      "id": "sample-pop-c",
+      "title": "Sample: pop in C (MIDI)",
+      "url": "/tracks/sample-pop-c.mid",
+      "key": "C",
+      "mode": "major",
+      "midi": true,
+      "part": "Melody",
+      "minSpeed": 0.5
+    }
+  ]
 }

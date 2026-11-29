@@ -3,7 +3,9 @@ import { Level, ScreenHelp } from '../types';
 import { Timeline, beatMs, buildTimeline, chordSummary, hitAlt } from '../utils/patternEngine';
 import { HitResult, NotesCheck, TimingJudge, TimingSummary, pitchClassCheck, steadyOffset, summarize } from '../utils/timing';
 import { chordPcs, moveDistance, moveSizes, parseChord } from '../utils/chords';
-import { GROOVES, Groove, kickFollows, padChords } from '../audio/groove';
+import { GROOVES, Groove, TRACKS, kickFollows, padChords } from '../audio/groove';
+import { MidiSong, loadMidiSong, midiTimeline } from '../utils/midiSong';
+import { playMidiBand, preloadBand } from '../audio/midiBand';
 import { pc } from '../utils/music';
 import { ModeCtx } from './modeTypes';
 import { Waterfall } from './Waterfall';
@@ -34,10 +36,33 @@ type Phase = 'idle' | 'count' | 'run' | 'listen';
 export function usePlayLevel(
   ctx: ModeCtx,
   level: Level,
-  opts: { minTempo?: number; onFinish: (raw: number, summary: TimingSummary, settings: { tempo: number; screen: ScreenHelp; shapes: boolean }) => void },
+  opts: { minTempo?: number; onFinish: (raw: number, summary: TimingSummary, settings: { tempo: number; screen: ScreenHelp; shapes: boolean; speed?: number }) => void },
 ) {
   const pattern = level.pattern;
-  const floorTempo = Math.max(pattern?.tempo ?? 80, opts.minTempo ?? 0);
+  // A MIDI song (his tracks): its part falls and is graded; the rest of the file plays as the band. Loaded when opened.
+  const midiTrack = level.midiTrack ? TRACKS.find((t) => t.id === level.midiTrack) : undefined;
+  const [song, setSong] = useState<MidiSong | null>(null);
+  const [songErr, setSongErr] = useState('');
+  useEffect(() => {
+    setSong(null);
+    setSongErr('');
+    if (!midiTrack) return;
+    let gone = false;
+    void preloadBand(ctx.engine);
+    loadMidiSong(midiTrack)
+      .then((s) => !gone && setSong(s))
+      .catch(() => !gone && setSongErr('This song could not be loaded. Check the connection and try again.'));
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level.id]);
+  /** A MIDI song: its own tempo is full speed; students may slow it down to the track's `minSpeed` (default 50%). */
+  const songBpm = song?.bpm ?? 0;
+  const floorTempo = midiTrack ? Math.max(Math.round(songBpm * (midiTrack.minSpeed ?? 0.5)), opts.minTempo ?? 0) : Math.max(pattern?.tempo ?? 80, opts.minTempo ?? 0);
+  const maxTempo = midiTrack ? Math.max(floorTempo, songBpm) : floorTempo + MAX_TEMPO_UP;
+  /** − / +: 5 BPM, or for a MIDI song 5% of its speed (96 BPM -> 91, 86, 82, 77, 72 = 75%...). */
+  const stepTempo = (t: number, dir: 1 | -1) => (midiTrack && songBpm ? Math.round(songBpm * (Math.round((t / songBpm) * 20) + dir) / 20) : t + 5 * dir);
   const [tempo, setTempo] = useState(floorTempo);
   const [screen, setScreen] = useState<ScreenHelp>(level.screen ?? 'blocks');
   const [phase, setPhase] = useState<Phase>('idle');
@@ -73,16 +98,16 @@ export function usePlayLevel(
 
   // A new level: back to its own starting settings.
   useEffect(() => {
-    setTempo(floorTempo);
+    setTempo(midiTrack ? Math.max(floorTempo, songBpm) : floorTempo);
     setScreen(level.screen ?? 'blocks');
     setGroovePick(level.groove);
     // Backing chords on another sound (the Electric Piano under the bass): load it now, while the start screen shows.
     if (level.keys) void ctx.engine.preload(level.keys);
     stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level.id, floorTempo]);
+  }, [level.id, floorTempo, songBpm]);
 
-  const timeline: Timeline | null = useMemo(() => (pattern ? buildTimeline(pattern, tempo) : null), [pattern, tempo]);
+  const timeline: Timeline | null = useMemo(() => (pattern ? buildTimeline(pattern, tempo) : song ? midiTimeline(song, tempo) : null), [pattern, song, tempo]);
 
   const stop = () => {
     stopClicks.current();
@@ -106,7 +131,16 @@ export function usePlayLevel(
     // the line with the click and a key played with the click is on time.
     let firstHeardAt: number;
     const backing = grooveStyle && withGroove ? grooveStyle : level.pad ? GROOVES.find((g) => g.id === 'click') : undefined;
-    if (backing) {
+    if (song) {
+      // A MIDI song: a bar of clicks to count in, then the band (every other part of the file, drums too) carries the beat.
+      const clicks = ctx.engine.scheduleBeatClicks(LEAD_MS, COUNT_IN, tempo);
+      firstHeardAt = clicks.firstHeardAt;
+      const stopBand = playMidiBand(ctx.engine, song, firstHeardAt + COUNT_IN * bm, tempo / song.bpm);
+      stopClicks.current = () => {
+        clicks.cancel();
+        stopBand();
+      };
+    } else if (backing) {
       // A groove (drums + bass on each bar's root) with its own bar of clicks to count in. It loops; Stop ends it.
       const g = Groove.get();
       g.setLevel(grooveLevel(backing.id));
@@ -232,7 +266,7 @@ export function usePlayLevel(
           s.fill = [filled, bars.length];
           s.raw = Math.round(s.raw / 2 + (50 * filled) / Math.max(1, bars.length));
         }
-        const settings = { tempo, screen, shapes };
+        const settings = { tempo, screen, shapes, ...(song && tempo < song.bpm ? { speed: Math.round((tempo / song.bpm) * 100) } : {}) };
         stop();
         if (s && !listenOnly) opts.onFinish(s.raw, s, settings);
       }, t0 - performance.now() + (timeline.beats + 1) * bm + 300),
@@ -274,20 +308,21 @@ export function usePlayLevel(
 
   const running = phase !== 'idle';
   // Scales (Lesson 7) and arpeggios fall as note blocks only: "Chord Names Only" has nothing to show for a scale.
-  const shownScreens: ScreenHelp[] = pattern && ['scale', 'arpeggio', 'arp3', 'line'].includes(pattern.texture) ? ['blocks'] : SCREEN_ORDER;
+  const shownScreens: ScreenHelp[] = !pattern || ['scale', 'arpeggio', 'arp3', 'line'].includes(pattern.texture) ? ['blocks'] : SCREEN_ORDER;
   const allowedScreens = shownScreens.filter((s) => SCREEN_ORDER.indexOf(s) >= SCREEN_ORDER.indexOf(level.screen ?? 'blocks'));
 
   const settingsUI = (
     <div className="flex flex-wrap items-center justify-center gap-3 text-[14px] text-line">
       <span className="flex items-center gap-1.5" data-testid="tempo-setting">
         <span className="h text-[12px] uppercase tracking-wider text-brass">Tempo</span>
-        <button className="btn btn-dark px-2 py-0.5" disabled={tempo <= floorTempo} onClick={() => setTempo((t) => Math.max(floorTempo, t - 5))} aria-label="Slower">
+        <button className="btn btn-dark px-2 py-0.5" disabled={tempo <= floorTempo} onClick={() => setTempo((t) => Math.max(floorTempo, stepTempo(t, -1)))} aria-label="Slower">
           −
         </button>
         <span className="h w-16 text-center text-[16px]" data-testid="tempo-value">
           {tempo} BPM
         </span>
-        <button className="btn btn-dark px-2 py-0.5" disabled={tempo >= floorTempo + MAX_TEMPO_UP} onClick={() => setTempo((t) => Math.min(floorTempo + MAX_TEMPO_UP, t + 5))} aria-label="Faster">
+        {song && <span className="text-[13px] text-line2" data-testid="song-speed">({Math.round((tempo / song.bpm) * 100)}% speed)</span>}
+        <button className="btn btn-dark px-2 py-0.5" disabled={tempo >= maxTempo} onClick={() => setTempo((t) => Math.min(maxTempo, stepTempo(t, 1)))} aria-label="Faster">
           +
         </button>
       </span>
@@ -352,7 +387,7 @@ export function usePlayLevel(
           <div className="h max-w-[680px] text-[26px] leading-tight text-panel">{level.blurb}</div>
           <div className="flex flex-col gap-0.5 text-[14px] text-line2">
             <span data-testid="play-summary">
-              {pattern?.texture === 'scale' ? `${timeline.key.label} scale, up and down` : chordSummary(timeline.bars.map((b) => b.symbol))} · {timeline.bars.length} bars
+              {song ? `You play: ${song.partName} · the band plays the rest` : pattern?.texture === 'scale' ? `${timeline.key.label} scale, up and down` : chordSummary(timeline.bars.map((b) => b.symbol))} · {timeline.bars.length} bars
             </span>
             <span>{level.pass}% to pass, half on timing, half on correct notes</span>
           </div>
@@ -424,7 +459,7 @@ export function usePlayLevel(
       )}
     </div>
   ) : (
-    <div className="flex h-full items-center justify-center text-line2">This level has no pattern.</div>
+    <div className="flex h-full items-center justify-center px-6 text-center text-[18px] text-line2" data-testid="song-loading">{midiTrack ? songErr || 'Loading the song…' : 'This level has no pattern.'}</div>
   );
 
   return { stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen };

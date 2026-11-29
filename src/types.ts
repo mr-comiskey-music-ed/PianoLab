@@ -118,6 +118,9 @@ export interface Level {
   grooveBass?: boolean;
   /** nameChord: also play the chord out loud (with "Hear it again"). */
   playChord?: boolean;
+  /** play: a MIDI backing track (tracks.json id) instead of a pattern: its student part falls and is graded note by
+   *  note, the other parts play as the band. */
+  midiTrack?: string;
   /** song: the video and its chart (where bar 1 is, tempo, chords bar by bar, what the student plays). */
   song?: SongChart;
   /** smooth: the first chord's keys, e.g. ["C4","E4","G4"]. */
@@ -209,6 +212,8 @@ export interface LevelResult {
   at: number;
   /** A timed level played with the chord shape helper showing (code: a 1 after the label setting). */
   shapes?: boolean;
+  /** A MIDI song played slowed down: the speed in percent (code: a fourth number). Left out at full speed. */
+  speed?: number;
 }
 
 export interface Submission {

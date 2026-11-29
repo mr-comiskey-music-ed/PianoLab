@@ -18,6 +18,12 @@ export interface MidiImport {
   /** Notes left out: drums (channel 10) and anything past the length limit. */
   skippedDrums: number;
   cutOff: boolean;
+  /** Drum hits (channel 10), on the same clock as `notes`: a MIDI backing track's band plays them. */
+  drums: { t: number; m: number; v: number }[];
+  /** How much silence was trimmed from the start (ms): the file's own time 0 (bar 1) is at -lead on the notes' clock. */
+  lead: number;
+  /** The file's first tempo (BPM; 120 if it sets none). */
+  bpm: number;
 }
 
 /**
@@ -124,11 +130,15 @@ export function readMidiFile(buf: ArrayBuffer): MidiImport {
   const pedal = new Set<number>();
   const sustained = new Map<number, PerfNote[]>(); // ch -> released while the pedal was down
   let skippedDrums = 0;
+  const drums: { t: number; m: number; v: number }[] = [];
   const end = (n: PerfNote, at: number) => (n.d = Math.max(20, at - n.t));
   for (const e of timed) {
     if (e.kind === 'tempo') continue;
     if (e.ch === 9) {
-      if (e.kind === 'on') skippedDrums++;
+      if (e.kind === 'on') {
+        skippedDrums++;
+        drums.push({ t: e.ms, m: e.a, v: e.b });
+      }
       continue;
     }
     const key = `${e.tr}:${e.ch}:${e.a}`;
@@ -162,11 +172,13 @@ export function readMidiFile(buf: ArrayBuffer): MidiImport {
   notes.sort((a, b) => a.t - b.t);
   const first = notes.length ? notes[0].t : 0;
   notes.forEach((n) => (n.t -= first));
+  drums.forEach((x) => (x.t -= first));
+  const firstTempo = events.find((e) => e.kind === 'tempo' && e.tick === 0)?.a ?? events.find((e) => e.kind === 'tempo')?.a;
   const kept = notes.filter((n) => n.t < MAX_PERF_MS).slice(0, MAX_PERF_NOTES);
   kept.forEach((n) => (n.d = Math.min(n.d, MAX_PERF_MS - n.t)));
   const trackOf = kept.map((n) => noteTrack.get(n) ?? 0);
   const counts = new Map<number, number>();
   trackOf.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1));
   const tracks: MidiTrack[] = [...counts.keys()].sort((a, b) => a - b).map((i, k) => ({ index: i, name: trackNames[i] || `Track ${k + 1}`, count: counts.get(i)! }));
-  return { notes: kept, trackOf, tracks, title, skippedDrums, cutOff: kept.length < notes.length };
+  return { notes: kept, trackOf, tracks, title, skippedDrums, cutOff: kept.length < notes.length, drums, lead: first, bpm: firstTempo ? Math.round(60000000 / firstTempo) : 120 };
 }

@@ -1,3 +1,4 @@
+import tracksData from './tracks.json';
 import { describe, expect, it } from 'vitest';
 import lessons from './lessons.json';
 import { Lesson } from '../types';
@@ -76,7 +77,11 @@ describe('lesson content', () => {
   it('timed levels are well formed', () => {
     for (const l of LESSONS)
       for (const v of l.levels) {
-        if (v.type === 'play') {
+        if (v.type === 'play' && v.midiTrack) {
+          // A MIDI song: its track must exist and be a MIDI file.
+          const t = (tracksData as { tracks: { id: string; midi?: boolean }[] }).tracks.find((x) => x.id === v.midiTrack);
+          expect(t?.midi, v.id).toBe(true);
+        } else if (v.type === 'play') {
           expect(v.pattern, v.id).toBeDefined();
           expect(validatePattern(v.pattern!), v.id).toEqual([]);
           const t = buildTimeline(v.pattern!);

@@ -397,7 +397,7 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           <div key={l.levelId} className="flex justify-between">
             <span>{l.title}</span>
             <span>
-              {l.grade}% shown · raw {l.raw}% · {l.passed ? 'passed' : 'not passed'} · labels: {l.labels}{l.shapes ? ' · chord shapes on' : ''}
+              {l.grade}% shown · raw {l.raw}% · {l.passed ? 'passed' : 'not passed'} · labels: {l.labels}{l.shapes ? ' · chord shapes on' : ''}{l.speed ? ` · at ${l.speed}% speed` : ''}
             </span>
           </div>
         ))}

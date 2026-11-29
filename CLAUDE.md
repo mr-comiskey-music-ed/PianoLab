@@ -540,6 +540,19 @@ About page; no composition rubric):
   hats. Pop, Ballad, Disco, Trap (kick = 808 rule) and Reggaeton (already identical) kept. **His rule: the bass lines up
   with the kick**; exceptions House (off-beat bass), Disco (octave 8ths), Reggae (bass over a kick on 3), Reggaeton
   (his tresillo bass). `e80` plays every groove.
+- **MIDI backing tracks** (his request; his answers: one part is the student's, graded note by note, Songs levels + Jam
+  Room list, slow down to a floor): tracks.json entries with `midi: true`, `part` (track name or number), `minSpeed`
+  (default 0.5), `bpm` optional. `utils/midiSong.ts` (`splitMidi`: the part vs the band, back on the file clock: bar 1 =
+  file time 0, `lead` from the reader; `midiTimeline`: the part as a timed level's Timeline, notes within 40 ms = a chord
+  hit; melody-only = no bar labels, gold blocks) and `audio/midiBand.ts` (`playMidiBand`: band notes on Electric Piano,
+  below C3 on Analog Bass, drums via `Groove.drumHit` (GM 35/36 kick, 37-40 snare, 42/44 hat, 46 open); 0.2 s look-ahead
+  so Stop is quick). `readMidiFile` now also returns `drums`, `lead`, `bpm`. Songs level = `type: 'play'` with
+  `midiTrack` (no pattern; PlayLevel loads it, a bar of clicks to count in, then the band; Falling Note Blocks only;
+  − / + move 5% of the song's speed, floor = minSpeed, max = full speed). Results played slower carry `speed` (percent)
+  as a 4th number in the code (old codes unchanged); batch view says "at 75% speed". Jam Room: MIDI tracks say "(falling
+  notes)", a Speed picker (down to minSpeed), the part falls on the Stage (`PianoRoll falling`), the band plays, stops at
+  the end; no backing segment is saved for it. Sample: `public/tracks/sample-pop-c.mid` (made by `tools/sample_midi.py`,
+  8 bars C–G–Am–F, 96 BPM, Drums/Bass/Chords/Melody) + level `ls-midi-sample`. `midiSong.test.ts`, `e81`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

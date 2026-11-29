@@ -7904,6 +7904,18 @@
             "part": "chords",
             "chart": "(D A Bm G)x8"
           }
+        },
+        {
+          "id": "ls-midi-sample",
+          "title": "Sample: pop melody (MIDI)",
+          "blurb": "Play the melody with the band.",
+          "type": "play",
+          "octave": "any",
+          "pass": 80,
+          "labels": "c",
+          "prompts": [],
+          "midiTrack": "sample-pop-c",
+          "screen": "blocks"
         }
       ]
     }

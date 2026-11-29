@@ -19,6 +19,8 @@ export interface LevelLine {
   labels: string;
   /** Played with the chord shape helper showing. */
   shapes?: boolean;
+  /** A MIDI song played slowed down (percent). */
+  speed?: number;
 }
 
 export interface BatchEntry {
@@ -57,6 +59,7 @@ export function summarize(sub: Submission): { levels: LevelLine[]; headline: num
       passed: info ? passed(r.raw, info) : false,
       labels: r.labels,
       ...(r.shapes ? { shapes: true } : {}),
+      ...(r.speed ? { speed: r.speed } : {}),
     };
   });
   const headline = levels.length ? Math.round(levels.reduce((a, l) => a + l.grade, 0) / levels.length) : null;

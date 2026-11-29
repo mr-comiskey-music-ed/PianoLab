@@ -84,13 +84,20 @@ export interface BackingTrack {
   title: string;
   /** e.g. "/tracks/pop-in-c.mp3" */
   url: string;
-  bpm: number;
+  /** Audio tracks: needed. MIDI tracks: optional (the file's own tempo). */
+  bpm?: number;
   key: string;
   mode: 'major' | 'minor';
-  /** Numerals, one per bar, repeating (e.g. ["I","V","vi","IV"]). */
-  progression: string[];
+  /** Numerals, one per bar, repeating (e.g. ["I","V","vi","IV"]). Audio tracks only. */
+  progression?: string[];
   /** Seconds from the start of the file to the first downbeat. */
   offset?: number;
+  /** A MIDI file (.mid) instead of audio: one part is the student's (falling notes), the rest is the band. */
+  midi?: boolean;
+  /** MIDI: the student's part, by its track name in the file (e.g. "Melody") or number (1 = first part). */
+  part?: string | number;
+  /** MIDI: the slowest speed a student may choose (0.75 = 75%). Default 0.5. */
+  minSpeed?: number;
 }
 
 /** Mr. Comiskey's tracks (`src/data/tracks.json`). */
@@ -157,6 +164,18 @@ export class Groove {
     const s = new Tone.Sampler({ urls: { C1: '808-c1.wav' }, baseUrl: `${import.meta.env.BASE_URL}samples/808/`, release: 0.2, onload: () => (this.eight08 = s) });
     s.volume.value = -3;
     s.connect(this.out);
+  }
+
+  /** One drum hit from a MIDI file (General MIDI drum notes) at an audio-clock time: a MIDI track's band. */
+  drumHit(note: number, time: number, vel = 0.8) {
+    try {
+      if (note === 35 || note === 36) this.kick.triggerAttackRelease('C1', '8n', time, vel);
+      else if ([37, 38, 39, 40].includes(note)) this.snare.triggerAttackRelease('16n', time, vel);
+      else if (note === 46) this.openHat.triggerAttackRelease('8n', time, vel * 0.9);
+      else if ([42, 44, 49, 51, 52, 53, 55, 57, 59].includes(note)) this.hat.triggerAttackRelease('32n', time, vel * 0.7);
+    } catch {
+      /* two hits on the same drum at the same moment: skip one */
+    }
   }
 
   /** Backing fader, 0-1.5 (squared, like the metronome's volume). */
@@ -248,7 +267,7 @@ export class Groove {
       await this.player.load(track.url);
       this.playerUrl = track.url;
     }
-    this.spb = 60 / track.bpm;
+    this.spb = 60 / (track.bpm ?? 120);
     const start = Tone.getContext().currentTime + lead;
     this.player.start(start, Math.max(0, fileOffset));
     this.running = true;
