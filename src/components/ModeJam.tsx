@@ -485,6 +485,24 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
   const dim = active && keyLock ? new Set(view.filter((m) => !inKey.has(pc(m)))) : undefined;
   const silence = active && keyLock ? (m: number) => !inKey.has(pc(m)) : undefined;
 
+  // Space bar = Play / Stop (Groove and Tracks; YouTube's own Space bar is in YouTubeBox). Not while typing in a box.
+  const playKey = useRef(play);
+  playKey.current = play;
+  const canPlay = !loading && !saveOpen && source !== 'youtube' && !(source === 'track' && !track);
+  useEffect(() => {
+    if (!active || !canPlay) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes((t as HTMLInputElement).type)))) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void playKey.current();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [active, canPlay]);
+
   // The chord chart: which bar is playing.
   // A style can hold each chord for more than a bar (Trap: 2).
   const chordBars = source === 'groove' ? (GROOVES.find((x) => x.id === grooveId)?.chordBars ?? 1) : 1;
@@ -704,7 +722,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
         </>
       )}
       {source !== 'youtube' && (
-        <button className={`btn text-[16px] ${playing ? 'btn-dark' : 'btn-brass'}`} onClick={() => void play()} disabled={loading || (source === 'track' && !track)} data-testid="jam-play">
+        <button className={`btn text-[16px] ${playing ? 'btn-dark' : 'btn-brass'}`} onClick={() => void play()} disabled={loading || (source === 'track' && !track)} data-testid="jam-play" title="Space bar: play / stop">
           {loading ? 'Loading…' : playing ? '■ Stop' : '▶ Play'}
         </button>
       )}

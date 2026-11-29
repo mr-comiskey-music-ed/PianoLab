@@ -75,15 +75,15 @@ export const GROOVES: GrooveStyle[] = [
   // Funk: Launcher "Funky Drummer" (ghost notes on the snare played soft), the bass locked to the kick.
   { id: 'funk', name: 'Funk', bpm: 100, kick: [0, 2, 6, 10, 13], snare: [4, 7, 9, 11, 12, 15], ghost: [7, 9, 11, 15], hat: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15], open: [7, 13], kit: 'live', bass: [[0, 'R'], [2, 'O'], [6, 'R'], [10, '5'], [13, 'R']] },
   // Lo-fi: Launcher Hip-Hop Groove 10, swung.
-  { id: 'lofi', name: 'Lo-fi', bpm: 80, kick: [0, 2, 10, 11, 15], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], kit: 'live', bass: [[0, 'R', 2], [2, 'R', 4], [10, 'R'], [11, 'R', 3], [15, '5']], swing: 0.33 },
+  { id: 'lofi', name: 'Lo-fi', bpm: 80, kick: [0, 2, 10, 11, 15], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], kit: 'live', bass: [[0, 'R', 12]], swing: 0.33 }, // his call: the bass only on beat 1,
   // His additions: reggaeton (the dembow: its bass is the tresillo), trap (half-time snare, fast hats, long 808s),
   // boom-bap (swung 90s hip hop) and bossa nova.
   { id: 'reggaeton', name: 'Reggaeton', bpm: 94, kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 5], [6, 'R', 5], [12, 'R', 3]] },
   { id: 'trap', name: 'Trap', bpm: 140, chordBars: 2, kick: [0, 12, 20], snare: [8], hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15], kit: 'trap', bass: [[0, 'R', 12], [12, 'R', 8], [20, 'O', 12]] }, // his rules: the kick and the 808 always hit together; each chord two bars, the 808 line stretched to match (1, 4, 2 of bar 2 = the lesson's TRAP2)
   // Boom-bap: Launcher "Impeach the President", swung, the bass on the kicks.
-  { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 7, 8, 12, 14], open: [10], kit: 'live', bass: [[0, 'R', 3], [7, 'R'], [8, '5', 3], [14, 'R']], swing: 0.25 },
+  { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 7, 8, 12, 14], open: [10], kit: 'live', bass: [[0, 'R', 12]], swing: 0.25 }, // his call: the bass only on beat 1,
   // Bossa nova: Launcher Afro-Cuban Groove 03 (16th-note hats).
-  { id: 'bossa', name: 'Bossa nova', bpm: 120, kick: [0, 3, 4, 7, 8, 11, 12, 15], snare: [0, 3, 6, 10, 13], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], kit: 'soft', bass: [[0, 'R', 3], [3, '5'], [4, '5', 3], [8, 'R', 3], [11, '5'], [12, '5', 3]] },
+  { id: 'bossa', name: 'Bossa nova', bpm: 100, kick: [0, 3, 4, 7, 8, 11, 12, 15], snare: [0, 3, 6, 10, 13], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], kit: 'soft', bass: [[0, 'R', 3], [3, '5'], [4, '5', 3], [8, 'R', 3], [11, '5'], [12, '5', 3]] },
   // Reggae one drop (his request for the off-beat chords): no kick on 1, kick and rim together on 3, a laid-back bass.
   // One drop: Launcher Dub Groove 02 (8th-note hats) with our laid-back bass.
   { id: 'reggae', name: 'Reggae', bpm: 76, kick: [8], snare: [8], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 3], [3, '5', 1], [6, 'O', 2], [10, 'R', 2], [14, '5', 2]] },

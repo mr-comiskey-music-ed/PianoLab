@@ -565,6 +565,10 @@ About page; no composition rubric):
   these same four kits (copied to its `public/samples/drums/`), with a Kit picker (Auto by the pattern's style: rock/funk/
   soul/hip-hop/breakbeat = Live, house/electro/dance/EDM = 909, reggae/dub/latin/afro-cuban = Soft, Miami bass = Trap).
   Kit changes there must be copied by hand (both `index.html` and `public/index.html`).
+- His groove round: Lo-fi and Boom-bap bass only on beat 1 (held 3 beats); Bossa nova 100 BPM. Space bar = Play / Stop in
+  the Jam Room (Groove and Tracks; YouTube already had it; not while typing or while Save is open); the Practice Room's
+  Space bar play back was already there. **Start Fresh asks once more** ("Yes, erase it" / "Restore instead") after he hit
+  it by accident and lost his progress (the save is erased right away; nothing can bring it back). `e87`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
