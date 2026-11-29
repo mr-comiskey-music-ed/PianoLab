@@ -37,7 +37,7 @@ export interface GrooveStyle {
  * (`kit`); the default is his 909 kit. A kit loads the first time a groove needs it; until then the app's own synth
  * drums play, so nothing waits.
  */
-export const DRUM_KITS: Record<string, string> = { '909': 'drums/909' };
+export const DRUM_KITS: Record<string, string> = { '909': 'drums/909', trap: 'drums/trap' };
 export const DEFAULT_KIT = '909';
 type Drum = 'kick' | 'snare' | 'hat' | 'open';
 const DRUMS: Drum[] = ['kick', 'snare', 'hat', 'open'];
@@ -72,7 +72,7 @@ export const GROOVES: GrooveStyle[] = [
   // His additions: reggaeton (the dembow: its bass is the tresillo), trap (half-time snare, fast hats, long 808s),
   // boom-bap (swung 90s hip hop) and bossa nova.
   { id: 'reggaeton', name: 'Reggaeton', bpm: 94, kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 5], [6, 'R', 5], [12, 'R', 3]] },
-  { id: 'trap', name: 'Trap', bpm: 140, kick: [0, 6, 10], snare: [8], hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15], bass: [[0, 'R', 6], [6, 'R', 4], [10, 'O', 6]] }, // his rule: the kick and the 808 always hit together (= the lesson's 808 line)
+  { id: 'trap', name: 'Trap', bpm: 140, kick: [0, 6, 10], snare: [8], hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15], kit: 'trap', bass: [[0, 'R', 6], [6, 'R', 4], [10, 'O', 6]] }, // his rule: the kick and the 808 always hit together (= the lesson's 808 line)
   // Boom-bap: Launcher "Impeach the President", swung, the bass on the kicks.
   { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 7, 8, 12, 14], open: [10], bass: [[0, 'R', 3], [7, 'R'], [8, '5', 3], [14, 'R']], swing: 0.25 },
   // Bossa nova: Launcher Afro-Cuban Groove 03 (16th-note hats).

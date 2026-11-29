@@ -390,8 +390,8 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
 
   // The drum kit loads when the Jam Room first opens, so the first bar already has it.
   useEffect(() => {
-    if (active) Groove.preloadKit();
-  }, [active]);
+    if (active) Groove.preloadKit(GROOVES.find((g) => g.id === grooveId)?.kit);
+  }, [active, grooveId]);
   // A MIDI track: load it when picked (its part shows waiting), and stop at the end of the song.
   useEffect(() => {
     if (!active || source !== 'track' || !track?.midi || midiSongFor.current === track.id) return;
