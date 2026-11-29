@@ -26,6 +26,11 @@ export interface GrooveStyle {
   ghost?: number[];
   /** Open hi-hat hits (disco's off-beat "tss"). */
   open?: number[];
+  /**
+   * Each chord lasts this many bars (Trap: 2, his "twice as slow", like the Trap Challenges). The kick and bass steps
+   * then run over that many bars (16 steps a bar); snare and hats still repeat every bar.
+   */
+  chordBars?: number;
   /** Which drum kit (a DRUM_KITS id); default his 909 kit. */
   kit?: string;
   /** Push every second 8th note late (0 = straight, 0.33 = a lazy lo-fi swing), in parts of a 16th. */
@@ -74,7 +79,7 @@ export const GROOVES: GrooveStyle[] = [
   // His additions: reggaeton (the dembow: its bass is the tresillo), trap (half-time snare, fast hats, long 808s),
   // boom-bap (swung 90s hip hop) and bossa nova.
   { id: 'reggaeton', name: 'Reggaeton', bpm: 94, kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 5], [6, 'R', 5], [12, 'R', 3]] },
-  { id: 'trap', name: 'Trap', bpm: 140, kick: [0, 6, 10], snare: [8], hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15], kit: 'trap', bass: [[0, 'R', 6], [6, 'R', 4], [10, 'O', 6]] }, // his rule: the kick and the 808 always hit together (= the lesson's 808 line)
+  { id: 'trap', name: 'Trap', bpm: 140, chordBars: 2, kick: [0, 12, 20], snare: [8], hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15], kit: 'trap', bass: [[0, 'R', 12], [12, 'R', 8], [20, 'O', 12]] }, // his rules: the kick and the 808 always hit together; each chord two bars, the 808 line stretched to match (1, 4, 2 of bar 2 = the lesson's TRAP2)
   // Boom-bap: Launcher "Impeach the President", swung, the bass on the kicks.
   { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 7, 8, 12, 14], open: [10], kit: 'live', bass: [[0, 'R', 3], [7, 'R'], [8, '5', 3], [14, 'R']], swing: 0.25 },
   // Bossa nova: Launcher Afro-Cuban Groove 03 (16th-note hats).
@@ -278,6 +283,7 @@ export class Groove {
     for (let b = -4; b < 0; b++) if (b >= fromBeat - 0.01) engine.clickAt(this.t0 + b * this.spb, b + 4);
     this.running = true;
     const sixteenth = this.spb / 4;
+    const span = Math.max(1, style.chordBars ?? 1);
     let step = Math.max(0, Math.ceil(fromBeat * 4 - 0.01)); // the next 16th to schedule
     const pump = () => {
       if (!this.running) return;
@@ -297,16 +303,17 @@ export class Groove {
               const c = chords[bar % chords.length];
               this.pad.triggerAttackRelease(c.map((m) => Tone.Frequency(m, 'midi').toFrequency()), this.spb * 3.85, t, 0.6);
             }
-            if (kickLine ? kickLine.steps.includes(step % (kickLine.span * 16)) : style.kick.includes(s)) {
+            const ls = step % (16 * span); // the step in the kick / bass pattern
+            if (kickLine ? kickLine.steps.includes(step % (kickLine.span * 16)) : style.kick.includes(ls)) {
               this.hit('kick', t, 0.9);
               (window as unknown as { __trace?: { kick: number[] } }).__trace?.kick.push(t);
             }
             if (style.snare.includes(s)) this.hit('snare', t, style.ghost?.includes(s) ? 0.22 : 0.8);
             if (style.hat.includes(s)) this.hit('hat', t, s % 4 === 0 ? 0.7 : 0.45);
             if (style.open?.includes(s)) this.hit('open', t, 0.7);
-            const b = style.bass.find(([at]) => at === s);
+            const b = style.bass.find(([at]) => at === ls);
             if (b) {
-              const root = roots[bar % roots.length];
+              const root = roots[Math.floor(bar / span) % roots.length];
               const midi = 36 + root + (b[1] === '5' ? 7 : b[1] === 'O' ? 12 : 0);
               if (style.id === 'trap' && this.eight08?.loaded) this.eight08.triggerAttackRelease(Tone.Frequency(midi - 12, 'midi').toNote(), sixteenth * (b[2] ?? 1.6), t, 0.9);
               else this.bass.triggerAttackRelease(Tone.Frequency(midi, 'midi').toFrequency(), sixteenth * (b[2] ?? 1.6), t, 0.8);

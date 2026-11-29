@@ -554,10 +554,17 @@ About page; no composition rubric):
   the end; no backing segment is saved for it. Sample: `public/tracks/sample-pop-c.mid` (made by `tools/sample_midi.py`,
   8 bars C–G–Am–F, 96 BPM, Drums/Bass/Chords/Melody) + level `ls-midi-sample`. `midiSong.test.ts`, `e81`.
 - **Drum kits** (his samples): `public/samples/drums/<kit>/kick|snare|hat|open.wav`, listed in `DRUM_KITS` (groove.ts);
-  default `909` (his BD/SD/CH/OH 909, ~130 KB); `trap` (his LiquidTrap kick that sits with the 808, Trapaholic snare, Hihat 20 = closed, Hihat 13 = open) on the Trap groove; `live` (his FunkHouse kick, LiveFunk snare, Acoustic Natural Reserve closed/open hats) on Pop, Rock, Lo-fi, Boom-bap and Funk; `soft` (his Jupiter Punch kick, StudioSession sidestick as the snare, SofterGood closed hat, FragmentsOfTechno hat as the open one) on Ballad and Bossa nova. The sidestick came in ~27 dB too quiet with a 2 s noisy tail: boosted to -1.5 dB peak like the other snares, cut to 0.5 s with a fade (ffmpeg); still too quiet in his test, so the soft kit's snare plays 5 dB louder in the app (`KIT_DB` in groove.ts). The rest (Reggaeton, Reggae, Disco, House, Custom) use the 909. A style's `kit` picks one; the Jam Room preloads the picked style's kit (`e83`). Samplers per drum
+  default `909` (his BD/SD/CH/OH 909, ~130 KB); `trap` (his LiquidTrap kick that sits with the 808, Trapaholic snare, Hihat 20 = closed, Hihat 13 = open) on the Trap groove; `live` (his FunkHouse kick, LiveFunk snare, Acoustic Natural Reserve closed/open hats) on Pop, Rock, Lo-fi, Boom-bap and Funk; `soft` (his Jupiter Punch kick, his Modern Soul RnB side stick as the snare (replaced the StudioSession one), SofterGood closed hat, FragmentsOfTechno hat as the open one) on Ballad and Bossa nova. Side sticks are thin: the file is mono at -1.5 dB peak like the other snares, and the soft kit's snare plays 5 dB louder in the app (`KIT_DB` in groove.ts; he found the first one too quiet by ~5 dB). The rest (Reggaeton, Reggae, Disco, House, Custom) use the 909. A style's `kit` picks one; the Jam Room preloads the picked style's kit (`e83`). Samplers per drum
   (velocity works: ghost notes, hat accents); a closed hat chokes the open one; levels in `DRUM_DB`. Loaded when the
   Jam Room opens or a level / Learn step with a groove is picked (`Groove.preloadKit`), never at app start; until loaded
   the old synth drums play. MIDI bands use the same kit. `e82`.
+- **Trap groove = two bars per chord** (his request, like the Trap Challenges' TRAP2): `chordBars: 2` on the style; the
+  kick / 808 line is stretched over two bars (1, 4, 2 of bar 2; kick and 808 still together), snare and hats still every
+  bar; the Jam Room chord chart lights each chord for two bars. Levels with a `kickLine` are unchanged. `e86`.
+- **Project Launcher** (repo `mr-comiskey-music-ed/launcher`, his say-so straight to main): its Drum Pattern Database plays
+  these same four kits (copied to its `public/samples/drums/`), with a Kit picker (Auto by the pattern's style: rock/funk/
+  soul/hip-hop/breakbeat = Live, house/electro/dance/EDM = 909, reggae/dub/latin/afro-cuban = Soft, Miami bass = Trap).
+  Kit changes there must be copied by hand (both `index.html` and `public/index.html`).
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

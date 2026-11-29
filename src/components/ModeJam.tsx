@@ -486,7 +486,9 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
   const silence = active && keyLock ? (m: number) => !inKey.has(pc(m)) : undefined;
 
   // The chord chart: which bar is playing.
-  const barNow = chords.length && beat >= 0 ? Math.floor(beat / 4) % chords.length : -1;
+  // A style can hold each chord for more than a bar (Trap: 2).
+  const chordBars = source === 'groove' ? (GROOVES.find((x) => x.id === grooveId)?.chordBars ?? 1) : 1;
+  const barNow = chords.length && beat >= 0 ? Math.floor(beat / (4 * chordBars)) % chords.length : -1;
   const beatInBar = beat >= 0 ? Math.floor(beat % 4) : -1;
   const countIn = playing && beat < 0 && beat > -5 ? Math.min(4, Math.floor(beat + 5)) : 0;
   const det = held.length >= 2 ? detectChord(held, key) : null;
