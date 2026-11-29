@@ -43,6 +43,8 @@ type Drum = 'kick' | 'snare' | 'hat' | 'open';
 const DRUMS: Drum[] = ['kick', 'snare', 'hat', 'open'];
 /** Each drum's level (dB) in a kit, so the samples sit like the old synth drums. */
 const DRUM_DB: Record<Drum, number> = { kick: -3, snare: -7, hat: -13, open: -14 };
+/** Per-kit nudges on top of DRUM_DB (the soft kit's cross stick was still too quiet in his test: +5 dB). */
+const KIT_DB: Record<string, Partial<Record<Drum, number>>> = { soft: { snare: 5 } };
 
 /** Trap with a bass line to play: the kick follows the line's notes (kick and 808 always together, his rule). */
 export const kickFollows = (styleId: string, p: Pattern) =>
@@ -182,7 +184,7 @@ export class Groove {
           }
         },
       });
-      smp.volume.value = DRUM_DB[d];
+      smp.volume.value = DRUM_DB[d] + (KIT_DB[id]?.[d] ?? 0);
       smp.connect(this.out);
       made[d] = smp;
     }
