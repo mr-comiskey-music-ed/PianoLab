@@ -37,7 +37,7 @@ export interface GrooveStyle {
  * (`kit`); the default is his 909 kit. A kit loads the first time a groove needs it; until then the app's own synth
  * drums play, so nothing waits.
  */
-export const DRUM_KITS: Record<string, string> = { '909': 'drums/909', trap: 'drums/trap', live: 'drums/live' };
+export const DRUM_KITS: Record<string, string> = { '909': 'drums/909', trap: 'drums/trap', live: 'drums/live', soft: 'drums/soft' };
 export const DEFAULT_KIT = '909';
 type Drum = 'kick' | 'snare' | 'hat' | 'open';
 const DRUMS: Drum[] = ['kick', 'snare', 'hat', 'open'];
@@ -64,7 +64,7 @@ export const GROOVES: GrooveStyle[] = [
   // Drum parts marked "Launcher" come from his Project Launcher pattern library (his request); the bass lines are ours.
   // Rock: Launcher Rock Groove 03 (kick on 1, the + of 2, 3 and the + of 3; open hat at the end of the bar).
   { id: 'rock', name: 'Rock', bpm: 110, kick: [0, 7, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12], open: [14], kit: 'live', bass: [[0, 'R', 2], [7, 'R'], [8, 'R', 2], [10, 'R', 2]] },
-  { id: 'ballad', name: 'Ballad', bpm: 70, kick: [0, 10], snare: [8], hat: [0, 4, 8, 12], bass: [[0, 'R', 8], [10, '5', 5]] },
+  { id: 'ballad', name: 'Ballad', bpm: 70, kick: [0, 10], snare: [8], hat: [0, 4, 8, 12], kit: 'soft', bass: [[0, 'R', 8], [10, '5', 5]] },
   // Funk: Launcher "Funky Drummer" (ghost notes on the snare played soft), the bass locked to the kick.
   { id: 'funk', name: 'Funk', bpm: 100, kick: [0, 2, 6, 10, 13], snare: [4, 7, 9, 11, 12, 15], ghost: [7, 9, 11, 15], hat: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15], open: [7, 13], kit: 'live', bass: [[0, 'R'], [2, 'O'], [6, 'R'], [10, '5'], [13, 'R']] },
   // Lo-fi: Launcher Hip-Hop Groove 10, swung.
@@ -76,7 +76,7 @@ export const GROOVES: GrooveStyle[] = [
   // Boom-bap: Launcher "Impeach the President", swung, the bass on the kicks.
   { id: 'boombap', name: 'Boom-bap', bpm: 90, kick: [0, 7, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 7, 8, 12, 14], open: [10], kit: 'live', bass: [[0, 'R', 3], [7, 'R'], [8, '5', 3], [14, 'R']], swing: 0.25 },
   // Bossa nova: Launcher Afro-Cuban Groove 03 (16th-note hats).
-  { id: 'bossa', name: 'Bossa nova', bpm: 120, kick: [0, 3, 4, 7, 8, 11, 12, 15], snare: [0, 3, 6, 10, 13], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bass: [[0, 'R', 3], [3, '5'], [4, '5', 3], [8, 'R', 3], [11, '5'], [12, '5', 3]] },
+  { id: 'bossa', name: 'Bossa nova', bpm: 120, kick: [0, 3, 4, 7, 8, 11, 12, 15], snare: [0, 3, 6, 10, 13], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], kit: 'soft', bass: [[0, 'R', 3], [3, '5'], [4, '5', 3], [8, 'R', 3], [11, '5'], [12, '5', 3]] },
   // Reggae one drop (his request for the off-beat chords): no kick on 1, kick and rim together on 3, a laid-back bass.
   // One drop: Launcher Dub Groove 02 (8th-note hats) with our laid-back bass.
   { id: 'reggae', name: 'Reggae', bpm: 76, kick: [8], snare: [8], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [[0, 'R', 3], [3, '5', 1], [6, 'O', 2], [10, 'R', 2], [14, '5', 2]] },
