@@ -66,6 +66,10 @@ export const RhythmBox: React.FC<{
     onLit(null);
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // A step with a groove: load its drum kit now, so Listen's first bar already has it.
+  useEffect(() => {
+    if (groove) Groove.preloadKit(GROOVES.find((g) => g.id === groove)?.kit);
+  }, [groove]);
   useEffect(() => {
     stop();
     setResult(null);

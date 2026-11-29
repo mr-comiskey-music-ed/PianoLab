@@ -26,9 +26,23 @@ export interface GrooveStyle {
   ghost?: number[];
   /** Open hi-hat hits (disco's off-beat "tss"). */
   open?: number[];
+  /** Which drum kit (a DRUM_KITS id); default his 909 kit. */
+  kit?: string;
   /** Push every second 8th note late (0 = straight, 0.33 = a lazy lo-fi swing), in parts of a 16th. */
   swing?: number;
 }
+
+/**
+ * Drum kits (his samples, `public/samples/drums/<kit>/kick|snare|hat|open.wav`). A groove style can name its kit
+ * (`kit`); the default is his 909 kit. A kit loads the first time a groove needs it; until then the app's own synth
+ * drums play, so nothing waits.
+ */
+export const DRUM_KITS: Record<string, string> = { '909': 'drums/909' };
+export const DEFAULT_KIT = '909';
+type Drum = 'kick' | 'snare' | 'hat' | 'open';
+const DRUMS: Drum[] = ['kick', 'snare', 'hat', 'open'];
+/** Each drum's level (dB) in a kit, so the samples sit like the old synth drums. */
+const DRUM_DB: Record<Drum, number> = { kick: -3, snare: -7, hat: -13, open: -14 };
 
 /** Trap with a bass line to play: the kick follows the line's notes (kick and 808 always together, his rule). */
 export const kickFollows = (styleId: string, p: Pattern) =>
@@ -108,6 +122,10 @@ export class Groove {
   static get() {
     return (Groove.inst ??= new Groove());
   }
+  /** Load a drum kit ahead of time (the Jam Room opening, a level with a groove picked), so the first bar has it. */
+  static preloadKit(id = DEFAULT_KIT) {
+    Groove.get().loadKit(DRUM_KITS[id] ? id : DEFAULT_KIT);
+  }
   /** Made yet? (Only when the Jam Room first plays something.) */
   static isMade() {
     return Groove.inst !== null;
@@ -141,6 +159,48 @@ export class Groove {
   private t0 = 0;
   private spb = 0.75;
 
+  /** Loaded drum kits: one sampler per drum. */
+  private kits = new Map<string, Record<Drum, Tone.Sampler>>();
+  private kitLoading = new Set<string>();
+  /** The kit the running groove (or a MIDI song's band) uses. */
+  private kitId = DEFAULT_KIT;
+  private loadKit(id: string) {
+    const dir = DRUM_KITS[id];
+    if (!dir || this.kits.has(id) || this.kitLoading.has(id)) return;
+    this.kitLoading.add(id);
+    const made: Partial<Record<Drum, Tone.Sampler>> = {};
+    let left = DRUMS.length;
+    for (const d of DRUMS) {
+      const smp = new Tone.Sampler({
+        urls: { C3: `${d}.wav` },
+        baseUrl: `${import.meta.env.BASE_URL}samples/${dir}/`,
+        release: d === 'open' ? 0.06 : 0.3,
+        onload: () => {
+          if (--left === 0) {
+            this.kits.set(id, made as Record<Drum, Tone.Sampler>);
+            this.kitLoading.delete(id);
+          }
+        },
+      });
+      smp.volume.value = DRUM_DB[d];
+      smp.connect(this.out);
+      made[d] = smp;
+    }
+  }
+  /** One drum hit: the kit's sample once it has loaded, else the synth drum. A closed hat chokes the open one. */
+  private hit(d: Drum, time: number, vel: number) {
+    const kit = this.kits.get(this.kitId);
+    if (kit) {
+      if (d === 'hat') kit.open.triggerRelease('C3', time);
+      kit[d].triggerAttack('C3', time, vel);
+      return;
+    }
+    if (d === 'kick') this.kick.triggerAttackRelease('C1', '8n', time, vel);
+    else if (d === 'snare') this.snare.triggerAttackRelease('16n', time, vel);
+    else if (d === 'open') this.openHat.triggerAttackRelease('8n', time, vel);
+    else this.hat.triggerAttackRelease('32n', time, vel);
+  }
+
   private constructor() {
     this.kick.volume.value = -4;
     this.snare.volume.value = -12;
@@ -169,10 +229,11 @@ export class Groove {
   /** One drum hit from a MIDI file (General MIDI drum notes) at an audio-clock time: a MIDI track's band. */
   drumHit(note: number, time: number, vel = 0.8) {
     try {
-      if (note === 35 || note === 36) this.kick.triggerAttackRelease('C1', '8n', time, vel);
-      else if ([37, 38, 39, 40].includes(note)) this.snare.triggerAttackRelease('16n', time, vel);
-      else if (note === 46) this.openHat.triggerAttackRelease('8n', time, vel * 0.9);
-      else if ([42, 44, 49, 51, 52, 53, 55, 57, 59].includes(note)) this.hat.triggerAttackRelease('32n', time, vel * 0.7);
+      this.loadKit(this.kitId);
+      if (note === 35 || note === 36) this.hit('kick', time, vel);
+      else if ([37, 38, 39, 40].includes(note)) this.hit('snare', time, vel);
+      else if (note === 46) this.hit('open', time, vel * 0.9);
+      else if ([42, 44, 49, 51, 52, 53, 55, 57, 59].includes(note)) this.hit('hat', time, vel * 0.7);
     } catch {
       /* two hits on the same drum at the same moment: skip one */
     }
@@ -205,6 +266,8 @@ export class Groove {
     }
     const engine = AudioEngine.get();
     if (style.id === 'trap') this.load808();
+    this.kitId = style.kit && DRUM_KITS[style.kit] ? style.kit : DEFAULT_KIT;
+    this.loadKit(this.kitId);
     this.spb = 60 / bpm;
     const now = Tone.getContext().currentTime;
     // A bar of clicks to count in (beats -4 to -1), then the groove from beat 1 (beat 0). Play back of a saved
@@ -233,12 +296,12 @@ export class Groove {
               this.pad.triggerAttackRelease(c.map((m) => Tone.Frequency(m, 'midi').toFrequency()), this.spb * 3.85, t, 0.6);
             }
             if (kickLine ? kickLine.steps.includes(step % (kickLine.span * 16)) : style.kick.includes(s)) {
-              this.kick.triggerAttackRelease('C1', '8n', t, 0.9);
+              this.hit('kick', t, 0.9);
               (window as unknown as { __trace?: { kick: number[] } }).__trace?.kick.push(t);
             }
-            if (style.snare.includes(s)) this.snare.triggerAttackRelease('16n', t, style.ghost?.includes(s) ? 0.22 : 0.8);
-            if (style.open?.includes(s)) this.openHat.triggerAttackRelease('8n', t, 0.7);
-            if (style.hat.includes(s)) this.hat.triggerAttackRelease('32n', t, s % 4 === 0 ? 0.7 : 0.45);
+            if (style.snare.includes(s)) this.hit('snare', t, style.ghost?.includes(s) ? 0.22 : 0.8);
+            if (style.hat.includes(s)) this.hit('hat', t, s % 4 === 0 ? 0.7 : 0.45);
+            if (style.open?.includes(s)) this.hit('open', t, 0.7);
             const b = style.bass.find(([at]) => at === s);
             if (b) {
               const root = roots[bar % roots.length];

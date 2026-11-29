@@ -167,7 +167,7 @@ layer, low-pass 1.4 kHz, -5 dB at 550 Hz, own reverb, and generated tape hiss (d
 crackles, fading in while playing and out ~3 s after (`makeHissBuffer`). **Synth Keys**: Warm, Bright, Pad (his settings,
 `SYNTH_PAD`, swell softened to 0.35 s amp / 0.25 s filter attack), Custom Synth. All samples hosted with the app.
 Switching sounds: the old sound keeps playing until the new one has loaded; each note's release goes to the instrument
-that started it (`noteVoice`), so no stuck/mixed notes. Sounds still load only when picked (25 Chromebooks pulling ~12 MB
+that started it (`noteVoice`), so no stuck/mixed notes. Drum samples likewise load only when a groove is first needed. Sounds still load only when picked (25 Chromebooks pulling ~12 MB
 each at the start of class would choke school Wi-Fi).
 MIDI controllers: their octave buttons send nothing; the view follows the first out-of-view note by the fewest whole
 octaves (`startFor`), matching one press of the controller's octave button.
@@ -553,6 +553,11 @@ About page; no composition rubric):
   notes)", a Speed picker (down to minSpeed), the part falls on the Stage (`PianoRoll falling`), the band plays, stops at
   the end; no backing segment is saved for it. Sample: `public/tracks/sample-pop-c.mid` (made by `tools/sample_midi.py`,
   8 bars C–G–Am–F, 96 BPM, Drums/Bass/Chords/Melody) + level `ls-midi-sample`. `midiSong.test.ts`, `e81`.
+- **Drum kits** (his samples): `public/samples/drums/<kit>/kick|snare|hat|open.wav`, listed in `DRUM_KITS` (groove.ts);
+  default `909` (his BD/SD/CH/OH 909, ~130 KB). A style's `kit` picks one (genre kits to come). Samplers per drum
+  (velocity works: ghost notes, hat accents); a closed hat chokes the open one; levels in `DRUM_DB`. Loaded when the
+  Jam Room opens or a level / Learn step with a groove is picked (`Groove.preloadKit`), never at app start; until loaded
+  the old synth drums play. MIDI bands use the same kit. `e82`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

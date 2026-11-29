@@ -103,6 +103,8 @@ export function usePlayLevel(
     setGroovePick(level.groove);
     // Backing chords on another sound (the Electric Piano under the bass): load it now, while the start screen shows.
     if (level.keys) void ctx.engine.preload(level.keys);
+    // A groove or a MIDI band: load the drum kit now too.
+    if (level.groove || level.grooves?.length || level.midiTrack) Groove.preloadKit(GROOVES.find((g) => g.id === level.groove)?.kit);
     stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level.id, floorTempo, songBpm]);
