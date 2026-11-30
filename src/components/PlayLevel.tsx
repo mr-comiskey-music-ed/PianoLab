@@ -36,7 +36,16 @@ type Phase = 'idle' | 'count' | 'run' | 'listen';
 export function usePlayLevel(
   ctx: ModeCtx,
   level: Level,
-  opts: { minTempo?: number; onFinish: (raw: number, summary: TimingSummary, settings: { tempo: number; screen: ScreenHelp; shapes: boolean; speed?: number }) => void },
+  opts: {
+    minTempo?: number;
+    onFinish: (raw: number, summary: TimingSummary, settings: { tempo: number; screen: ScreenHelp; shapes: boolean; speed?: number }, detail: { results: (HitResult | undefined)[]; timeline: Timeline }) => void;
+    /** Each hit as it's judged (Reps counts clean loops as they go by). */
+    onResult?: (i: number, r: HitResult, timeline: Timeline) => void;
+    /** Shown on the start screen instead of the level's blurb (Reps: the last set's result). */
+    blurb?: React.ReactNode;
+    /** Shown instead of the chords-and-bars line (Reps: "C – F – G – C, looped"). */
+    summary?: string;
+  },
 ) {
   const pattern = level.pattern;
   // A MIDI song (his tracks): its part falls and is graded; the rest of the file plays as the band. Loaded when opened.
@@ -89,6 +98,8 @@ export function usePlayLevel(
   const [groovePick, setGroovePick] = useState(level.groove);
   const grooveStyle = groovePick ? GROOVES.find((g) => g.id === groovePick) : undefined;
   const judge = useRef<TimingJudge | null>(null);
+  /** Ends the run now and grades it (Reps: the goal was reached before the end of the timeline). */
+  const finishRef = useRef<() => void>(() => {});
   const stopClicks = useRef<() => void>(() => {});
   const timers = useRef<number[]>([]);
   /** Every key pressed in a run, for `fill` levels. */
@@ -235,6 +246,7 @@ export function usePlayLevel(
         (i, r) => {
           results[i] = r;
           setResults([...results]);
+          opts.onResult?.(i, r, timeline);
           if (r.status === 'miss' && r.dt === undefined) prev = null; // not played: the next chord starts fresh
           const when = r.status === 'perfect' ? 'Perfect!' : r.status === 'good' ? 'Good' : (r.dt ?? 0) < 0 ? 'Early' : 'Late';
           const text = !r.notesRight ? (r.dt === undefined ? 'Miss' : (r.why ?? 'Wrong notes')) : r.why ? `${when} · ${r.why}` : when;
@@ -244,8 +256,11 @@ export function usePlayLevel(
       );
     }
     // End: a beat after the last bar, then the result.
-    timers.current.push(
-      window.setTimeout(() => {
+    let ended = false;
+    const finish = () => {
+      if (ended) return;
+      ended = true;
+      {
         const j = judge.current;
         if (j) j.tick(Infinity);
         const s = j ? summarize(j.results) : null;
@@ -269,10 +284,13 @@ export function usePlayLevel(
           s.raw = Math.round(s.raw / 2 + (50 * filled) / Math.max(1, bars.length));
         }
         const settings = { tempo, screen, shapes, ...(song && tempo < song.bpm ? { speed: Math.round((tempo / song.bpm) * 100) } : {}) };
+        const detail = { results: j ? [...j.results] : [], timeline };
         stop();
-        if (s && !listenOnly) opts.onFinish(s.raw, s, settings);
-      }, t0 - performance.now() + (timeline.beats + 1) * bm + 300),
-    );
+        if (s && !listenOnly) opts.onFinish(s.raw, s, settings, detail);
+      }
+    };
+    finishRef.current = finish;
+    timers.current.push(window.setTimeout(finish, t0 - performance.now() + (timeline.beats + 1) * bm + 300));
   };
 
   // Key presses go to the judge (during the count-in too: an early first chord still counts if it's close enough).
@@ -386,12 +404,16 @@ export function usePlayLevel(
         <StageBox phone={ctx.phone} className="gap-3 px-6">
           <Col phone={ctx.phone} className="max-w-[40%]">
           <div className="h text-[14px] tracking-wide text-brass">{level.title}</div>
-          <div className="h max-w-[680px] text-[26px] leading-tight text-panel">{level.blurb}</div>
+          <div className="h max-w-[680px] text-[26px] leading-tight text-panel">{opts.blurb ?? level.blurb}</div>
           <div className="flex flex-col gap-0.5 text-[14px] text-line2">
             <span data-testid="play-summary">
-              {song ? `You play: ${song.partName} · the band plays the rest` : pattern?.texture === 'scale' ? `${timeline.key.label} scale, up and down` : chordSummary(timeline.bars.map((b) => b.symbol))} · {timeline.bars.length} bars
+              {opts.summary ?? (
+                <>
+                  {song ? `You play: ${song.partName} · the band plays the rest` : pattern?.texture === 'scale' ? `${timeline.key.label} scale, up and down` : chordSummary(timeline.bars.map((b) => b.symbol))} · {timeline.bars.length} bars
+                </>
+              )}
             </span>
-            <span>{level.pass}% to pass, half on timing, half on correct notes</span>
+            {!opts.blurb && <span>{level.pass}% to pass, half on timing, half on correct notes</span>}
           </div>
           </Col>
           {!ctx.latencySet && !ctx.latencySkipped ? (
@@ -464,5 +486,5 @@ export function usePlayLevel(
     <div className="flex h-full items-center justify-center px-6 text-center text-[18px] text-line2" data-testid="song-loading">{midiTrack ? songErr || 'Loading the song…' : 'This level has no pattern.'}</div>
   );
 
-  return { stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen };
+  return { stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen, setTempo, setScreen, finishNow: () => finishRef.current() };
 }

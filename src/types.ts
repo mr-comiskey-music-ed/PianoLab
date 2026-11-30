@@ -228,6 +228,8 @@ export interface Submission {
   /** Every lesson whose Learn is finished, by lesson id (code key `L`, Phase 2). */
   learned?: string[];
   results: LevelResult[];
+  /** The Reps practice log (code key `r`): days, drills, clean loops, time (see utils/reps.ts). */
+  reps?: import('./utils/reps').RepsLog;
   /** Compressed MIDI take (Play Along, later phases). Reserved so v1 codes can carry it. */
   take?: string;
   /** A Sandbox performance, packed by packPerf() in utils/performance.ts (code key `p`). */

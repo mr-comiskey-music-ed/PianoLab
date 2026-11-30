@@ -1,6 +1,7 @@
 import { Labels } from '../components/modeTypes';
 import { EchoHelp, Lesson, ScreenHelp } from '../types';
 import { checksum, compress, decompress, extractParam } from './codec';
+import { Drill, GOALS, KEY_SETS, REPS_PROGS } from './reps';
 
 /**
  * The teacher's assignment link (SPEC section 8, core version): `?a=<compressed>.<checksum>`.
@@ -14,6 +15,8 @@ import { checksum, compress, decompress, extractParam } from './codec';
  * (1 See First Note, 2 By Ear), w = timed levels show at most Chord Names Only (1), o = the tab it opens on
  * (l Learn, c Challenges, s Sandbox, j Jam Room), m = a note from the teacher, j = a Jam Room setup (see `JamSetup`),
  * h = the chord shape helper on timed levels (1 always on, 0 hidden; left out = the student chooses).
+ * r = a Reps drill (Practice Room): k kind c/s, p progression id, s shape r/c, y rhythm w/h/q, ks key set, g goal id,
+ *   b slowest tempo. The student can't change it (only go faster); opening the link goes to the Practice Room's Reps.
  */
 
 /** How a Jam Room switch is set: off, on, or the student chooses. */
@@ -63,6 +66,28 @@ export interface Assignment {
   jam?: JamSetup;
   /** The chord shape helper on timed levels: always on, or hidden (unset = the student chooses). */
   shapes?: 'on' | 'off';
+  /** A Reps drill set by the teacher (locked; tempo can only go up from `tempo`). */
+  reps?: RepsSetup;
+}
+export interface RepsSetup {
+  drill: Pick<Drill, 'kind' | 'prog' | 'shape' | 'rhythm' | 'keySet' | 'goal'>;
+  tempo?: number;
+}
+function readReps(v: unknown): RepsSetup | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const d = v as Record<string, unknown>;
+  const b = Number(d.b);
+  return {
+    drill: {
+      kind: d.k === 's' ? 'scale' : 'chords',
+      prog: REPS_PROGS.some((p) => p.id === d.p) ? String(d.p) : REPS_PROGS[0].id,
+      shape: d.s === 'c' ? 'close' : 'root',
+      rhythm: d.y === 'h' ? 'half' : d.y === 'q' ? 'quarter' : 'whole',
+      keySet: KEY_SETS.some((k) => k.id === d.ks) ? (d.ks as Drill['keySet']) : 'C',
+      goal: GOALS.some((g) => g.id === d.g) ? String(d.g) : 'l5',
+    },
+    ...(b >= 40 && b <= 200 ? { tempo: b } : {}),
+  };
 }
 
 const LABEL_CODES: Record<Labels, number> = { off: 0, c: 1, all: 2 };
@@ -79,6 +104,10 @@ export async function encodeAssignment(a: Assignment): Promise<string> {
   if (a.open) packed.o = TAB_CODE[a.open];
   if (a.note?.trim()) packed.m = a.note.trim().slice(0, 300);
   if (a.shapes) packed.h = a.shapes === 'on' ? 1 : 0;
+  if (a.reps) {
+    const r = a.reps.drill;
+    packed.r = { k: r.kind === 'scale' ? 's' : 'c', p: r.prog, s: r.shape === 'close' ? 'c' : 'r', y: r.rhythm[0], ks: r.keySet, g: r.goal, ...(a.reps.tempo ? { b: Math.round(a.reps.tempo) } : {}) };
+  }
   if (a.jam) {
     const j = a.jam;
     const pj: Record<string, unknown> = { s: j.source[0], kl: CHOICES.indexOf(j.keyLock), md: CHOICES.indexOf(j.melody) };
@@ -133,8 +162,9 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
     const levels = Array.isArray(d.v) ? (d.v as unknown[]).filter((x): x is string => typeof x === 'string' && known.includes(x)) : [];
     const learn = Array.isArray(d.l) ? (d.l as unknown[]).filter((x): x is string => typeof x === 'string' && knownLessons.includes(x)) : [];
     const jam = readJam(d.j);
-    const open = TABS[String(d.o)];
-    if (!levels.length && !learn.length && !jam && open !== 'sandbox') return null;
+    const reps = readReps(d.r);
+    const open = reps ? 'sandbox' : TABS[String(d.o)];
+    if (!levels.length && !learn.length && !jam && !reps && open !== 'sandbox') return null;
     return {
       title: typeof d.t === 'string' && d.t.trim() ? d.t.trim().slice(0, 60) : 'Assignment',
       levels,
@@ -148,6 +178,7 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
       ...(str(d.m, 300) ? { note: str(d.m, 300) } : {}),
       ...(jam ? { jam } : {}),
       ...(d.h === 1 ? { shapes: 'on' as const } : d.h === 0 ? { shapes: 'off' as const } : {}),
+      ...(reps ? { reps } : {}),
     };
   } catch {
     return null;

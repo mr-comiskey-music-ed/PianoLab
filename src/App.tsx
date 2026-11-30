@@ -16,6 +16,7 @@ import { LessonPicker } from './components/LessonPicker';
 import { ChordStrip } from './components/ChordStrip';
 import { INVERSION_NAMES, detectChord, diatonic, keyById, stripVoicing } from './utils/chords';
 import { useSandbox } from './components/ModeSandbox';
+import { useReps } from './components/ModeReps';
 import { RestorePrompt, SaveIndicator, SaveStatus } from './components/SaveUI';
 import { Welcome, welcomeSeen } from './components/Welcome';
 import { useLearn } from './components/ModeLearn';
@@ -47,6 +48,8 @@ export default function App() {
   const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(window.location.search).has('perf') ? 'sandbox' : 'learn'));
   const [viewStart, setViewStart] = useState(DEFAULT_START);
   const [pressed, setPressed] = useState<Set<number>>(new Set());
+  /** Practice Room: Reps (drills) instead of Free play. */
+  const [repsOn, setRepsOn] = useState(false);
   const [results, setResults] = useState<LevelResult[]>([]);
   // Lessons: the picker in the left panel. Learn progress is kept per lesson.
   const [lessonId, setLessonId] = useState(LESSONS[0].id);
@@ -219,6 +222,7 @@ export default function App() {
     void decodeAssignment(q, ALL_LEVELS.map((l) => l.id), LESSONS.map((l) => l.id)).then((a) => {
       if (!a) return;
       setAssignment(a);
+      if (a.reps) setRepsOn(true);
       const tab = openTab(a);
       const shown = applyAssignment(LESSONS, a);
       // Open on the first lesson that has what the link opens on (its levels, or its Learn).
@@ -336,9 +340,11 @@ export default function App() {
   };
   const learn = useLearn(ctx);
   const challenge = useChallenge(ctx, mode === 'challenge');
-  const sandbox = useSandbox(ctx, mode === 'sandbox');
+  // The Practice Room has two halves: Free play (record, import MIDI) and Reps (drills with a practice log).
+  const sandbox = useSandbox(ctx, mode === 'sandbox' && !repsOn);
+  const reps = useReps(ctx, mode === 'sandbox' && repsOn);
   const jam = useJam(ctx, mode === 'jam');
-  const parts = mode === 'learn' ? learn : mode === 'sandbox' ? sandbox : mode === 'jam' ? jam : challenge;
+  const parts = mode === 'learn' ? learn : mode === 'sandbox' ? (repsOn ? reps : sandbox) : mode === 'jam' ? jam : challenge;
   silenceRef.current = parts.silence;
 
   // A lesson, step or level can want its own sound (Bass lines: Analog Bass, the 808). Switch to it when it comes up, and
@@ -362,7 +368,7 @@ export default function App() {
   // Lessons 2 on (in Learn it would give the answers away too).
   const detectorOn = mode !== 'challenge' && mode !== 'report';
   const detected = detectorOn ? detectChord([...pressed], stripKey) : null;
-  const showStrip = mode === 'sandbox';
+  const showStrip = mode === 'sandbox' && !repsOn;
 
   // Number keys 1-7 play the strip's chords (only while the strip is showing; never while typing in a box).
   useEffect(() => {
@@ -566,6 +572,15 @@ export default function App() {
               ✕ Close
             </button>
           )}
+          {mode === 'sandbox' && (
+            <div className="mb-2 flex gap-1" role="radiogroup" aria-label="Practice Room">
+              {([false, true] as const).map((on) => (
+                <button key={String(on)} role="radio" aria-checked={repsOn === on} className={`btn flex-1 py-1 text-[14px] ${repsOn === on ? 'btn-brass' : ''}`} onClick={() => setRepsOn(on)} data-testid={on ? 'practice-reps' : 'practice-free'}>
+                  {on ? 'Reps' : 'Free play'}
+                </button>
+              ))}
+            </div>
+          )}
           {(mode === 'learn' || mode === 'challenge') && (
             <LessonPicker lessons={lessons} current={lesson.id} learned={learned} results={results} onPick={setLessonId} />
           )}
@@ -631,7 +646,7 @@ export default function App() {
                 {offBelow && offAbove ? '♪ Notes playing above and below: use Oct − / Oct +' : offAbove ? '♪ Notes playing higher up: press Oct +' : '♪ Notes playing lower down: press Oct −'}
               </span>
             )}
-            {mode === 'sandbox' && detected && (
+            {mode === 'sandbox' && !repsOn && detected && (
               // The Sandbox's centre is the piano roll, so the chord name goes here. (Practice shows it big in the centre.)
               <span className="h ml-3 text-[13px] text-line2" data-testid="detector">
                 Chord: <b className="text-brass">{detected.symbol}</b> ({detected.longName}

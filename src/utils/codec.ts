@@ -1,4 +1,5 @@
 import { LevelResult, Submission } from '../types';
+import { logFromCode, logToCode } from './reps';
 
 /**
  * PianoLab codes: the only way student work leaves the app (the student pastes it into Google Classroom).
@@ -16,6 +17,7 @@ import { LevelResult, Submission } from '../types';
  * Codes made before the name was added have no `n`; they still decode.
  * Key `p` (added later, still v1) carries a Sandbox performance; older codes simply don't have it.
  * Key `L` (Phase 2, still v1) lists the lessons whose Learn is finished; `l` still means Lesson 1's Learn.
+ * Key `r` (still v1) carries the Reps practice log: [[day number, drill key, sets, clean, loops, secs, tempo, best], ...].
  */
 export const FORMAT_VERSION = 1;
 export const DEFAULT_ASSIGNMENT = 'open';
@@ -91,6 +93,7 @@ export async function encodeSubmission(sub: Submission): Promise<string> {
   if (sub.take) packed.m = sub.take; // reserved for Play Along takes (later phase)
   if (sub.perf?.length) packed.p = sub.perf; // a Sandbox performance (packPerf)
   if (sub.jam?.length) packed.j = sub.jam; // its Jam Room backing (BackingSeg list)
+  if (sub.reps && Object.keys(sub.reps).length) packed.r = logToCode(sub.reps); // the Reps practice log
   const json = JSON.stringify(packed);
   return `v${FORMAT_VERSION}.${await compress(json)}.${checksum(json)}`;
 }
@@ -129,6 +132,7 @@ async function decodeV1(body: string, sum: string): Promise<Submission | null> {
       ...(typeof d.m === 'string' ? { take: d.m } : {}),
       ...(Array.isArray(d.p) ? { perf: (d.p as unknown[]).map(Number).filter(Number.isFinite) } : {}),
       ...(Array.isArray(d.j) ? { jam: d.j as unknown[] } : {}),
+      ...(Array.isArray(d.r) ? { reps: logFromCode(d.r) } : {}),
     };
   } catch {
     return null;

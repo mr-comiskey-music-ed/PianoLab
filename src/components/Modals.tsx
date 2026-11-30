@@ -9,6 +9,7 @@ import { youTubeId } from './YouTubeBox';
 import { SOUNDS } from '../audio/audioEngine';
 import { Labels } from './modeTypes';
 import { encodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
+import { loadLog } from '../utils/reps';
 import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS } from '../utils/batch';
 import { floored, passed, bestByLevel } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
@@ -43,7 +44,8 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
   useEffect(() => {
     if (!name.trim()) return setCode('');
     setCopied(false);
-    void encodeSubmission({ name, assignment: assignment?.title ?? DEFAULT_ASSIGNMENT, timestamp: Date.now(), learnDone: learned.includes('lesson-1'), learned, results }).then(setCode);
+    // The Reps practice log rides along (days and drills, no name), so the batch grader can show the practice calendar.
+    void encodeSubmission({ name, assignment: assignment?.title ?? DEFAULT_ASSIGNMENT, timestamp: Date.now(), learnDone: learned.includes('lesson-1'), learned, results, reps: loadLog() }).then(setCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allResults, learned, name, assignment]);
   const best = bestByLevel(results);
