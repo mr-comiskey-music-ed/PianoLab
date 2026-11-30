@@ -27,9 +27,11 @@ Drills are the means; students making music is the goal.
 - Inputs: Web MIDI, computer keyboard (A row = white, W row = black, Z/X = octave), touch/mouse (`src/input/`).
 
 ## Reused from other apps (copied, not shared packages)
-- `src/audio/synthEngine.ts` = SynthLab's engine. **Two local changes**: `setOutput()` so it feeds the Mix panel, and
-  notes start/stop at `Tone.immediate()` instead of `Tone.now()` (no 100 ms look-ahead on played keys). Re-copy and
-  re-apply both if SynthLab's engine improves.
+- `src/audio/synthEngine.ts` = SynthLab's engine. **Local changes**: `setOutput()` so it feeds the Mix panel; notes
+  start/stop at `Tone.immediate()` instead of `Tone.now()` (no 100 ms look-ahead on played keys); and `setPitch` sets the
+  new pitch at that same moment (`setValueAtTime`, not `.value`, which lands at Tone.now(): every synth note began 100 ms
+  at the voice's previous pitch, his "jumping back to a lower note" report on Lesson 1's alphabet demo). Optional `at` for
+  scheduled notes. Re-copy and re-apply all of these if SynthLab's engine improves.
 - `src/utils/codec.ts` = AudioPlot/SynthLab code compression (deflate-raw + base64url + checksum), new submission format.
 - `src/utils/autosave.ts`, `batch.ts`, `components/SaveUI.tsx`, `Modals.tsx` follow SynthLab's autosave and batch grader.
 

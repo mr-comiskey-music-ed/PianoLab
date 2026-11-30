@@ -317,19 +317,22 @@ class Voice {
     const f1 = freq * Math.pow(2, (p.vco1Octave * 12 + p.vco1Semi + p.vco1Fine / 100) / 12);
     const f2 = freq * Math.pow(2, (p.vco2Octave * 12 + p.vco2Semi + p.vco2Fine / 100) / 12);
     const cutoff = clampHz(p.filterCutoff * Math.pow(freq / 261.63, p.filterKeyTracking));
-    if (ramp <= 0 && at !== undefined) {
-      // A scheduled note: change pitch when it starts, not now.
-      this.osc1?.frequency.setValueAtTime(f1, at);
-      this.osc2?.frequency.setValueAtTime(f2, at);
-      this.sub.frequency.setValueAtTime(f1 / 2, at);
-      this.sine.frequency.setValueAtTime(f1, at);
-      this.filter.frequency.setValueAtTime(cutoff, at);
-    } else if (ramp <= 0) {
-      if (this.osc1) this.osc1.frequency.value = f1;
-      if (this.osc2) this.osc2.frequency.value = f2;
-      this.sub.frequency.value = f1 / 2;
-      this.sine.frequency.value = f1;
-      this.filter.frequency.value = cutoff;
+    if (ramp <= 0) {
+      // PianoLab change: jump at the moment the note starts (`at`, or Tone.immediate() like the envelopes). Setting
+      // `.value` changes it at Tone.now(), 100 ms later than the note starts, so every note began at the voice's OLD pitch
+      // (his "jumping back to a lower note" report on the Learn demos with the Warm synth).
+      const t = at ?? Tone.immediate();
+      for (const [param, v] of [
+        [this.osc1?.frequency, f1],
+        [this.osc2?.frequency, f2],
+        [this.sub.frequency, f1 / 2],
+        [this.sine.frequency, f1],
+        [this.filter.frequency, cutoff],
+      ] as const) {
+        if (!param) continue;
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(v, t);
+      }
     } else {
       this.osc1?.frequency.exponentialRampTo(f1, ramp);
       this.osc2?.frequency.exponentialRampTo(f2, ramp);
