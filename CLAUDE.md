@@ -579,6 +579,10 @@ About page; no composition rubric):
 - Phone Learn Stage strips (his "cramped" report): one strip = key name above, big buttons (`StripChips big`, 20px names)
   filling a fixed half-width column; two strips (Lesson 3 "Same numerals, new key") stay side by side with a short key
   name ("C", "G") so both fit the short Stage. Chromebooks unchanged. `e89b`.
+- **Default sound = Electric Piano** (`DEFAULT_SOUND = 'rhodes'`, his call). It's a ~1.8 MB download, so the app opens
+  on the Warm synth (`INSTANT_SOUND`, no download) and switches when the Rhodes has loaded (last pick wins; a restored or
+  assigned sound still wins); Warm is also the fallback if a sound fails to load. `e92`.
+- Fifth merge to `main` on 2026-11-30 (his say-so): synth pitch fix, Electric Piano default, phone Learn strips.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

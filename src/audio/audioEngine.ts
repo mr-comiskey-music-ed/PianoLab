@@ -39,7 +39,10 @@ export const SOUNDS: SoundDef[] = [
 
 export type MetroSound = 'wood' | 'windup' | 'click';
 
-export const DEFAULT_SOUND = 'synth-warm';
+/** Electric Piano (his call). It's a download (~1.8 MB), so the app opens on INSTANT_SOUND and switches once it's in. */
+export const DEFAULT_SOUND = 'rhodes';
+/** Needs no download: plays from the first key press, and is the fallback if a sound can't load. */
+export const INSTANT_SOUND = 'synth-warm';
 
 /** The Rhodes files live in /public/samples/jrhodes3d (a reduced copy of jRhodes3d, ~0.8 MB), so they load from our own site. */
 const RHODES_URL = `${import.meta.env.BASE_URL}samples/jrhodes3d/`;
@@ -181,13 +184,17 @@ export class AudioEngine {
     } catch (e) {
       this.setState(def.id, 'error', e instanceof Error ? e.message : 'could not load');
       if (!this.currentId) {
-        this.currentId = DEFAULT_SOUND;
-        await this.load(SOUNDS.find((s) => s.id === DEFAULT_SOUND)!);
+        await this.load(SOUNDS.find((s) => s.id === INSTANT_SOUND)!);
+        this.currentId = INSTANT_SOUND;
       }
       return;
     }
     // Another sound may have been picked while this one loaded; the last pick wins.
-    if (this.wantedId !== def.id) return;
+    if (this.wantedId !== def.id) {
+      // Nothing playable yet (the app just opened): use this one until the wanted sound arrives.
+      if (!this.currentId) this.currentId = def.id;
+      return;
+    }
     if (this.currentId !== def.id) {
       this.allOff();
       this.currentId = def.id;

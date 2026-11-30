@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AudioEngine, DEFAULT_SOUND, LoadState, SOUNDS } from './audio/audioEngine';
+import { AudioEngine, DEFAULT_SOUND, INSTANT_SOUND, LoadState, SOUNDS } from './audio/audioEngine';
 import { useInputs } from './input/useInputs';
 import { Piano } from './components/Piano';
 import { Metro, RightPanel } from './components/RightPanel';
@@ -177,6 +177,8 @@ export default function App() {
   // ---- Sounds ----
   useEffect(() => {
     engine.onState = (id, s) => setStates((p) => ({ ...p, [id]: s }));
+    // The Warm synth plays right away; the Electric Piano takes over once downloaded (the last pick wins).
+    void engine.select(INSTANT_SOUND);
     void engine.select(DEFAULT_SOUND);
   }, []);
 
