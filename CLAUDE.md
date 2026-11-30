@@ -9,7 +9,8 @@ Drills are the means; students making music is the goal.
   the code (like SynthLab); the app never stores it. Older codes with no name still work; the batch view then uses any text
   pasted next to the code.
 - Only things kept in the browser: autosave (`pianolab:v1:autosave`), latency (`pianolab:v1:latency`), personal bests
-  (`pianolab:v1:best`), Custom Synth patches (`pianolab:v1:synths`: sound settings + patch names), welcome seen (`pianolab:v1:welcomed` = "1"). Never a student name.
+  (`pianolab:v1:best`), Custom Synth patches (`pianolab:v1:synths`: sound settings + patch names), welcome seen (`pianolab:v1:welcomed` = "1"),
+  the Reps practice log (`pianolab:v1:reps`: dates, drill ids, loops, seconds, tempo; his OK). Never a student name.
   A Sandbox recording lives in memory only (gone on reload) unless saved as a code/link/.mid. "Restore your last session?" prompt first; autosave stays off until answered.
 - **Chromebooks first**: each student has a Chromebook, a **25-key USB MIDI keyboard** and headphones. Keep it light and
   fast. Sounds load only when picked. Mobile is nice-to-have only.
@@ -587,6 +588,22 @@ About page; no composition rubric):
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
   saved. Behind Teacher tools because a student could load a friend's code. `e93` (an all-passed code round trip).
+- **Reps** (his request and answers: a Practice Room switch, goals of clean loops OR time, a daily log in the code, the
+  student picks and a link can lock): Practice Room has **Free play / Reps** at the top of its left panel (`repsOn` in App;
+  Free play is the old Practice Room). `utils/reps.ts` + `components/ModeReps.tsx`. A drill = chord loop (`REPS_PROGS`:
+  I–IV–V–I, I–V–vi–IV, I–vi–IV–V, all six, ii7–V7–Imaj7, Imaj7–vi7–ii7–V7; ids saved, never rename) in root position or
+  inversions (`close`), whole/half/quarter, or a major scale; keys C / C·G·F / all 12 (with "next key after each finished
+  set"); goal 3/5/10 clean loops or 45 s / 90 s / 3 min (`GOALS`). It runs as a timed level (`usePlayLevel`, one level id
+  `reps` so tempo is kept): each loop graded, clean at 80% (`CLEAN_PCT`); a clean-loop goal stops as soon as it's met
+  (`finishNow`, room for 3x the loops), a time goal rounds up to whole loops. PlayLevel gained `onResult`, `blurb`,
+  `summary`, `finishNow`, and onFinish's 4th arg (per-hit results + timeline). Finished sets go into the log (`logSet`,
+  120 days kept); left panel: Today (sets, clean loops, time), "N days in a row", 14 day squares. A strong set (all clean)
+  shows "Ready for more?" step-ups under the result (`nextSteps`: +10 BPM, Chord Names Only, inversions, half notes, more
+  keys, next loop). Stopping mid-set logs nothing. Code key `r` (still v1, `logToCode`: last 60 days) is added to every
+  Grade Report code; the batch grader shows a Reps line per student (14 squares up to the code's date, days / sets / clean
+  loops / time / streak; opened = each day's drills). Assignment key `r` locks a drill (kind, loop, shape, rhythm, key set,
+  goal, slowest tempo; opens the Practice Room on Reps; only "Faster" / "Chord names" suggestions). Builder: "Set a Reps
+  drill". Tests: `reps.test.ts`, assignment round trip, `e94` (a set end to end), `e95` (link -> drill -> code -> batch).
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

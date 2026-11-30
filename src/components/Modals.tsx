@@ -9,7 +9,7 @@ import { youTubeId } from './YouTubeBox';
 import { SOUNDS } from '../audio/audioEngine';
 import { Labels } from './modeTypes';
 import { encodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
-import { loadLog } from '../utils/reps';
+import { GOALS, KEY_SETS, REPS_PROGS, RepsLog, dayTotals, drillFromKey, drillName, fmtSecs, lastDays, loadLog, streak, today } from '../utils/reps';
 import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS } from '../utils/batch';
 import { floored, passed, bestByLevel } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
@@ -386,6 +386,7 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
       </span>
       <span className="h text-[15px] text-wal3">{e.headline !== null ? `${e.headline}%` : '–'}</span>
     </button>
+    {e.submission.reps && Object.keys(e.submission.reps).length > 0 && <RepsStrip log={e.submission.reps} at={e.submission.timestamp} open={open} />}
     {e.submission.perf?.length ? (
       <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-1.5">
         <PerfButtons e={e} playing={playing} onListen={onListen} onStop={onStop} />
@@ -408,6 +409,55 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
     )}
   </div>
 );
+
+/**
+ * A student's Reps practice log in the batch view: the 14 days up to when the code was made (a square per day, darker =
+ * more sets), with totals; opened, each day's drills.
+ */
+const RepsStrip: React.FC<{ log: RepsLog; at: number; open: boolean }> = ({ log, at, open }) => {
+  const end = today(at ? new Date(at) : new Date());
+  const days = lastDays(14, end);
+  const t = dayTotals(log, days);
+  const practised = days.filter((d) => log[d]).length;
+  const run = streak(log, end);
+  return (
+    <div className="border-t border-line px-3 py-1.5 text-[13px]" data-testid="batch-reps">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="h text-[12px] uppercase tracking-wide text-muted">Reps</span>
+        <span className="flex gap-[2px]" title="The 14 days before this code was made (last square = that day)">
+          {days.map((d) => {
+            const n = dayTotals(log, [d]).sets;
+            return <span key={d} title={`${d}: ${n} set${n === 1 ? '' : 's'}`} className={`h-3 w-3 rounded-sm ${n >= 3 ? 'bg-good' : n > 0 ? 'bg-[#a9c98a]' : 'bg-line'}`} />;
+          })}
+        </span>
+        <span className="text-wal1">
+          {practised} of 14 days · {t.sets} set{t.sets === 1 ? '' : 's'} · {t.clean} clean loops · {fmtSecs(t.secs)}
+          {run > 1 ? ` · ${run} days in a row` : ''}
+        </span>
+      </div>
+      {open && (
+        <div className="mt-1">
+          {Object.keys(log)
+            .sort()
+            .reverse()
+            .map((d) => (
+              <div key={d} className="flex gap-3">
+                <span className="w-24 shrink-0 text-muted">{d}</span>
+                <span>
+                  {Object.entries(log[d])
+                    .map(([k, v]) => {
+                      const dr = drillFromKey(k);
+                      return `${dr ? drillName(dr) : k}: ${v[0]} set${v[0] === 1 ? '' : 's'}, ${v[1]}/${v[2]} clean, ${fmtSecs(v[3])}, up to ${v[4]} BPM`;
+                    })
+                    .join(' · ')}
+                </span>
+              </div>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 // ---------------- Assignment link (teacher) ----------------
 const LABEL_CHOICES: [Labels, string][] = [
@@ -459,6 +509,15 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   const [jSheet, setJSheet] = useState('');
   const [jKeyLock, setJKeyLock] = useState<Choice>('choose');
   const [jMelody, setJMelody] = useState<Choice>('choose');
+  // A Reps drill (Practice Room), locked for the student.
+  const [repsOn, setRepsOn] = useState(false);
+  const [rKind, setRKind] = useState<'chords' | 'scale'>('chords');
+  const [rProg, setRProg] = useState('145');
+  const [rShape, setRShape] = useState<'root' | 'close'>('root');
+  const [rRhythm, setRRhythm] = useState<'whole' | 'half' | 'quarter'>('whole');
+  const [rKeys, setRKeys] = useState<'C' | 'CGF' | 'all'>('C');
+  const [rGoal, setRGoal] = useState('l5');
+  const [rBpm, setRBpm] = useState('');
   const [link, setLink] = useState('');
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -466,8 +525,8 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   const bpmOk = (t: string) => t === '' || (Number.isFinite(num(t)) && num(t) >= 40 && num(t) <= 200);
   const videoId = youTubeId(jVideo);
   const jamOk = !jamOn || (bpmOk(jBpm) && (jSource !== 'youtube' || !!videoId) && (jSource !== 'track' || !!jTrack));
-  const somethingPicked = picked.size > 0 || learn.size > 0 || jamOn || open === 'sandbox';
-  const ready = title.trim() !== '' && somethingPicked && bpmOk(tempo) && jamOk;
+  const somethingPicked = picked.size > 0 || learn.size > 0 || jamOn || repsOn || open === 'sandbox';
+  const ready = title.trim() !== '' && somethingPicked && bpmOk(tempo) && jamOk && (!repsOn || bpmOk(rBpm));
   const pickedLevels = lessons.flatMap((l) => l.levels).filter((v) => picked.has(v.id));
   const hasEcho = pickedLevels.some((v) => v.type === 'echo');
   const hasTimed = pickedLevels.some((v) => v.type === 'play');
@@ -501,9 +560,10 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
       ...(open ? { open } : {}),
       ...(note.trim() ? { note } : {}),
       ...(jam ? { jam } : {}),
+      ...(repsOn ? { reps: { drill: { kind: rKind, prog: rProg, shape: rShape, rhythm: rRhythm, keySet: rKeys, goal: rGoal }, ...(rBpm ? { tempo: num(rBpm) } : {}) } } : {}),
     }).then((t) => setLink(assignmentLink(t)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, note, picked, learn, labels, echo, screen, shapes, tempo, sound, open, jamOn, jSource, jGroove, jKey, jProg, jCustom, jBpm, jTrack, videoId, jSheet, jKeyLock, jMelody, ready]);
+  }, [title, note, picked, learn, labels, echo, screen, shapes, tempo, sound, open, jamOn, jSource, jGroove, jKey, jProg, jCustom, jBpm, jTrack, videoId, jSheet, jKeyLock, jMelody, repsOn, rKind, rProg, rShape, rRhythm, rKeys, rGoal, rBpm, ready]);
 
   const toggle = (ids: string[], on: boolean) =>
     setPicked((p) => {
@@ -637,6 +697,77 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
                 </option>
               ))}
             </select>,
+          )}
+        </div>
+        <div className="rounded-lg border border-line bg-page p-2" data-testid="assign-reps">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={repsOn} onChange={(e) => setRepsOn(e.target.checked)} data-testid="assign-reps-on" className="accent-[#b8862c]" />
+            <span className="h text-wal3">Set a Reps drill</span>
+            <span className="text-[12px] text-muted">Opens the Practice Room on this drill. Their practice log comes in with their Grade Report code.</span>
+          </label>
+          {repsOn && (
+            <div className="mt-2 flex flex-wrap gap-3">
+              {field(
+                'Drill',
+                <select value={rKind} onChange={(e) => setRKind(e.target.value as 'chords' | 'scale')} className={box} data-testid="assign-reps-kind">
+                  <option value="chords">Chord loop</option>
+                  <option value="scale">Major scale</option>
+                </select>,
+              )}
+              {rKind === 'chords' && (
+                <>
+                  {field(
+                    'Loop',
+                    <select value={rProg} onChange={(e) => setRProg(e.target.value)} className={box} data-testid="assign-reps-prog">
+                      {REPS_PROGS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>,
+                  )}
+                  {field(
+                    'Shapes',
+                    <select value={rShape} onChange={(e) => setRShape(e.target.value as 'root' | 'close')} className={box} data-testid="assign-reps-shape">
+                      <option value="root">Root position</option>
+                      <option value="close">Inversions (smooth moves)</option>
+                    </select>,
+                  )}
+                  {field(
+                    'Rhythm',
+                    <select value={rRhythm} onChange={(e) => setRRhythm(e.target.value as 'whole' | 'half' | 'quarter')} className={box} data-testid="assign-reps-rhythm">
+                      <option value="whole">Whole notes</option>
+                      <option value="half">Half notes</option>
+                      <option value="quarter">Quarter notes</option>
+                    </select>,
+                  )}
+                </>
+              )}
+              {field(
+                'Keys',
+                <select value={rKeys} onChange={(e) => setRKeys(e.target.value as 'C' | 'CGF' | 'all')} className={box} data-testid="assign-reps-keys">
+                  {KEY_SETS.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.label}
+                    </option>
+                  ))}
+                </select>,
+              )}
+              {field(
+                'Goal',
+                <select value={rGoal} onChange={(e) => setRGoal(e.target.value)} className={box} data-testid="assign-reps-goal">
+                  {GOALS.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>,
+              )}
+              {field(
+                'Slowest tempo',
+                <input value={rBpm} onChange={(e) => setRBpm(e.target.value.replace(/\D/g, ''))} placeholder="60" inputMode="numeric" className={`${box} w-24 ${bpmOk(rBpm) ? '' : 'border-bad'}`} data-testid="assign-reps-bpm" />,
+              )}
+            </div>
           )}
         </div>
         <div className="rounded-lg border border-line bg-page p-2" data-testid="assign-jam">

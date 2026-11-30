@@ -542,7 +542,11 @@ export default function App() {
           {assignment.note && <span className="text-wal2" data-testid="assignment-note">{assignment.note}</span>}
           {(assignment.levels.length > 0 || !!assignment.learn?.length) && <span>Lesson{lessons.length > 1 ? 's' : ''} {lessons.map((l) => l.number).join(', ')}</span>}
           {assignment.jam && <span>Jam Room set up by your teacher</span>}
-          {openTab(assignment) === 'sandbox' && <span>Record it in the Practice Room, then Save performance and turn in the code.</span>}
+          {assignment.reps ? (
+            <span data-testid="assignment-reps">Reps drill in the Practice Room. Turn in your Grade Report code to show your practice.</span>
+          ) : (
+            openTab(assignment) === 'sandbox' && <span>Record it in the Practice Room, then Save performance and turn in the code.</span>
+          )}
           {assignment.labels === 'c' && <span>Note names: Cs only</span>}
           {assignment.labels === 'off' && <span>Note names: hidden</span>}
           {assignment.tempo && <span>Timed levels: {assignment.tempo} BPM or faster</span>}

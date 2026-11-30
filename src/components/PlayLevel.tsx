@@ -413,7 +413,7 @@ export function usePlayLevel(
                 </>
               )}
             </span>
-            {!opts.blurb && <span>{level.pass}% to pass, half on timing, half on correct notes</span>}
+            {!opts.blurb && !opts.summary && <span>{level.pass}% to pass, half on timing, half on correct notes</span>}
           </div>
           </Col>
           {!ctx.latencySet && !ctx.latencySkipped ? (

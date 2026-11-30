@@ -59,3 +59,15 @@ describe('assignment links', () => {
     expect((await decodeAssignment(await encodeAssignment({ title: 'S', levels: ['l3-play-pop'] }), known, lessonIds))?.shapes).toBeUndefined();
   });
 });
+
+describe('a Reps drill in a link', () => {
+  it('round-trips, opens the Practice Room, and drops unknown values', async () => {
+    const tok = await encodeAssignment({ title: 'Reps week', levels: [], reps: { drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 's90' }, tempo: 72 } });
+    const a = (await decodeAssignment(tok, []))!;
+    expect(a.reps).toEqual({ drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 's90' }, tempo: 72 });
+    expect(openTab(a)).toBe('sandbox');
+    const bad = await encodeAssignment({ title: 'x', levels: [], reps: { drill: { kind: 'scale', prog: 'zzz', shape: 'root', rhythm: 'whole', keySet: 'nope' as 'C', goal: 'g?' } } });
+    expect((await decodeAssignment(bad, []))!.reps!.drill).toMatchObject({ kind: 'scale', prog: '145', keySet: 'C', goal: 'l5' });
+  });
+});
+
