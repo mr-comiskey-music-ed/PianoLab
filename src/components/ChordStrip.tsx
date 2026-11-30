@@ -47,7 +47,9 @@ export const StripChips: React.FC<{
   onRelease?: (degree: number) => void;
   testid?: string;
   compact?: boolean;
-}> = ({ keyDef, lit, onPlay, onRelease, testid, compact }) => (
+  /** Bigger buttons (Learn's Stage strips on a phone, where there's room; his report that they looked cramped). */
+  big?: boolean;
+}> = ({ keyDef, lit, onPlay, onRelease, testid, compact, big }) => (
   <div className="flex min-w-0 flex-1 gap-1" data-testid={testid}>
     {diatonic(keyDef).map((d) => {
       const on = lit(d.degree);
@@ -64,12 +66,12 @@ export const StripChips: React.FC<{
           data-testid={`strip-${d.degree}`}
           data-on={on ? 'yes' : undefined}
           title={`${chordName(d.chord)} (${d.numeral}). Hold to hear it${onRelease ? ` (or hold ${d.degree + 1})` : ''}.`}
-          className={`h relative flex min-w-0 flex-1 items-center rounded-md leading-tight ${compact ? 'flex-row justify-center gap-1 px-0.5 py-1' : 'flex-col px-1 py-0.5'} transition-transform ${on ? 'scale-105 ring-2 ring-panel' : 'opacity-90 hover:opacity-100'}`}
+          className={`h relative flex min-w-0 flex-1 items-center rounded-md leading-tight ${compact ? 'flex-row justify-center gap-1 px-0.5 py-1' : big ? 'flex-col px-1 py-2' : 'flex-col px-1 py-0.5'} transition-transform ${on ? 'scale-105 ring-2 ring-panel' : 'opacity-90 hover:opacity-100'}`}
           style={{ background: d.color, color: textOn(d.color) }}
         >
           {!compact && <span className="absolute left-1 top-0.5 text-[9px] opacity-60">{d.degree + 1}</span>}
-          <span className={`truncate ${compact ? 'text-[14px]' : 'text-[15px]'}`}>{chordName(d.chord)}</span>
-          <span className={`truncate opacity-90 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>{d.numeral}</span>
+          <span className={`truncate ${compact ? 'text-[14px]' : big ? 'text-[20px]' : 'text-[15px]'}`}>{chordName(d.chord)}</span>
+          <span className={`truncate opacity-90 ${compact ? 'text-[11px]' : big ? 'text-[15px]' : 'text-[12px]'}`}>{d.numeral}</span>
         </button>
       );
     })}

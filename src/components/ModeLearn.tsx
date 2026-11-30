@@ -526,21 +526,24 @@ export function useLearn(ctx: ModeCtx): ModeParts {
       <Col phone={ctx.phone} className="max-h-full max-w-[48%] overflow-auto">
       {explain}
       </Col>
-      <Col phone={ctx.phone} className="max-w-[48%]">
+      <Col phone={ctx.phone} className={ctx.phone && step.strip?.length ? 'w-[50%] max-w-[50%]' : 'max-w-[48%]'}>
       <div className="h text-[12px] uppercase tracking-wider text-brass" data-testid="learn-prompt">
         Watch and listen
       </div>
       {step.strip?.length ? (
         // The chord strip on the Stage: the chord being played lights up.
         <div className="flex w-full max-w-[820px] flex-col gap-1.5" data-testid="learn-strips">
-          {step.strip.map((id) => {
+          {step.strip.map((id, _i, all) => {
+            const one = !!ctx.phone && all.length === 1;
             const k = keyById(id);
             const mine = !step.demoKeys || step.demoKeys[demoIdx] === id;
             const deg = demoLit && mine ? degreeOf(k, [...demoLit]) : -1;
             return (
-              <div key={id} className="wood flex items-center gap-2 rounded-lg px-2 py-1.5">
-                <span className="h w-[86px] shrink-0 text-left text-[13px] text-line">{k.label}</span>
-                <StripChips keyDef={k} lit={(d) => d === deg} onPlay={(d) => playStrip(k, d)} onRelease={releaseStrip} testid={`learn-strip-${id}`} />
+              <div key={id} className={`wood flex rounded-lg px-2 py-1.5 ${one ? 'flex-col items-stretch gap-1' : 'items-center gap-2'}`}>
+                {/* Phones, one strip: the key's name above the chords, so the seven buttons get the whole width and grow.
+                    Two strips: side by side as on a Chromebook (two tall strips don't fit the short Stage). */}
+                <span className={`h shrink-0 text-left text-[13px] text-line ${one ? '' : ctx.phone ? 'min-w-[22px]' : 'w-[86px]'}`}>{ctx.phone && !one ? k.label.replace(' major', '').replace(' minor', 'm') : k.label}</span>
+                <StripChips keyDef={k} lit={(d) => d === deg} onPlay={(d) => playStrip(k, d)} onRelease={releaseStrip} testid={`learn-strip-${id}`} big={one} />
               </div>
             );
           })}

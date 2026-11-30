@@ -574,6 +574,9 @@ About page; no composition rubric):
   a restored save never lands on it; the assignment builder leaves it out. Remove `soon` to open it. `e88`.
 - Fourth merge to `main` on 2026-11-29 (his say-so, a Sunday): Launcher-style grooves, drum kits, MIDI tracks, Songs
   (closed as Soon), Teacher tools, falling MIDI notes, Trap two-bar chords, Space bar in the Jam Room, Start Fresh check.
+- Phone Learn Stage strips (his "cramped" report): one strip = key name above, big buttons (`StripChips big`, 20px names)
+  filling a fixed half-width column; two strips (Lesson 3 "Same numerals, new key") stay side by side with a short key
+  name ("C", "G") so both fit the short Stage. Chromebooks unchanged. `e89b`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
