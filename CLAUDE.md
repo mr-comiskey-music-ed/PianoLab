@@ -583,6 +583,10 @@ About page; no composition rubric):
   on the Warm synth (`INSTANT_SOUND`, no download) and switches when the Rhodes has loaded (last pick wins; a restored or
   assigned sound still wins); Warm is also the fallback if a sound fails to load. `e92`.
 - Fifth merge to `main` on 2026-11-30 (his say-so): synth pitch fix, Electric Piano default, phone Learn strips.
+- **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
+  code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
+  (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
+  saved. Behind Teacher tools because a student could load a friend's code. `e93` (an all-passed code round trip).
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
