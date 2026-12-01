@@ -966,6 +966,6 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
     tint,
     dim,
     silence,
-    overlay: saveOpen ? <SavePerformance notes={finished} backing={segs.current.map((x) => ({ ...x }))} assignment={ctx.assignment?.title} onClose={() => setSaveOpen(false)} /> : undefined,
+    overlay: saveOpen ? <SavePerformance notes={finished} backing={segs.current.map((x) => ({ ...x }))} assignment={ctx.assignment?.title} onClose={() => setSaveOpen(false)} onSaved={() => ctx.markSaved('jam')} /> : undefined,
   };
 }

@@ -11,7 +11,8 @@ import { AssignModal, BatchModal, LatencyModal } from './components/Modals';
 import { ChartSongModal } from './components/ChartSong';
 import { Assignment, applyAssignment, decodeAssignment, openTab } from './utils/assignment';
 import { ALL_LEVELS } from './utils/batch';
-import { NextMode, NextStep, isHere, nextStep } from './utils/nextStep';
+import { NextStep, Progress, assignmentSteps, isHere, nextStep } from './utils/nextStep';
+import { StepChips } from './components/AssignmentSteps';
 import { passed } from './utils/grading';
 import { dayTotals, goalById, loadLog as loadRepsLog, today as repsToday } from './utils/reps';
 import { GradeReport } from './components/GradeReport';
@@ -226,12 +227,22 @@ export default function App() {
       if (!a) return;
       setAssignment(a);
       if (a.reps) setRepsOn(true);
-      const tab = openTab(a);
       const shown = applyAssignment(LESSONS, a);
-      // Open on the first lesson that has what the link opens on (its levels, or its Learn).
-      const first = (tab === 'challenge' ? shown.find((l) => l.levels.length) : tab === 'learn' ? shown.find((l) => a.learn?.includes(l.id)) : undefined) ?? shown[0];
-      if (first) setLessonId(first.id);
-      setMode(tab);
+      if (a.open) {
+        // The teacher picked the tab it opens on.
+        const tab = openTab(a);
+        const first = (tab === 'challenge' ? shown.find((l) => l.levels.length) : tab === 'learn' ? shown.find((l) => a.learn?.includes(l.id)) : undefined) ?? shown[0];
+        if (first) setLessonId(first.id);
+        setMode(tab);
+      } else {
+        // Otherwise it opens on the first step (lesson by lesson: Learn, then Challenges; then Reps; then the Jam Room).
+        const none: Progress = { learnDone: () => false, levelPassed: () => false, saved: () => false, repsDone: false, codeCopied: false };
+        const s = nextStep(a, shown, none);
+        if (s.lessonId) setLessonId(s.lessonId);
+        else if (shown[0]) setLessonId(shown[0].id);
+        if (s.mode === 'sandbox') setRepsOn(!!s.reps);
+        setMode(s.mode === 'report' ? openTab(a) : s.mode);
+      }
       if (a.sound) void pickSound(a.sound);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -315,11 +326,11 @@ export default function App() {
   const midiStatus = useInputs({ noteOn: (m, v, s) => noteOn(m, v, s), noteOff: (m) => noteOff(m), octave }, viewStart);
 
   // ---- Modes ----
-  // ---- Assignment "next step" (his request: the end of each part sends the student on to the next one) ----
-  const [visited, setVisited] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    if (mode === 'jam' || mode === 'sandbox') setVisited((v) => (v.has(mode) ? v : new Set(v).add(mode)));
-  }, [mode]);
+  // ---- Assignment steps (his request: lesson by lesson Learn then Challenges, then Reps, then the Jam Room, then the code;
+  // students are always pointed at the next unfinished step, and the banner shows the checklist) ----
+  const [savedPerf, setSavedPerf] = useState<Set<string>>(new Set());
+  const markSaved = useCallback((m: 'jam' | 'sandbox') => setSavedPerf((v) => (v.has(m) ? v : new Set(v).add(m))), []);
+  const [codeCopied, setCodeCopied] = useState(false);
   const [repsTick, setRepsTick] = useState(0);
   // Reps counts as done once today's clean loops reach the routine's goal (read from this browser's practice log).
   const repsDone = useMemo(
@@ -327,18 +338,19 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [assignment, repsTick, mode],
   );
+  const progress = (assume: { reps?: boolean } = {}): Progress => ({
+    learnDone: (id) => !!learnMap[id]?.done,
+    levelPassed: (id) => {
+      const lv = ALL_LEVELS.find((l) => l.id === id);
+      return !!lv && results.some((r) => r.levelId === id && passed(r.raw, lv));
+    },
+    saved: (m) => savedPerf.has(m),
+    repsDone: repsDone || !!assume.reps,
+    codeCopied,
+  });
   const assignmentNext = (assume: { reps?: boolean } = {}): NextStep | null =>
-    assignment
-      ? nextStep(assignment, lessons, {
-          learnDone: (id) => !!learnMap[id]?.done,
-          levelPassed: (id) => {
-            const lv = ALL_LEVELS.find((l) => l.id === id);
-            return !!lv && results.some((r) => r.levelId === id && passed(r.raw, lv));
-          },
-          visited: (m) => visited.has(m),
-          repsDone: repsDone || !!assume.reps,
-        }, mode as NextMode)
-      : null;
+    assignment ? nextStep(assignment, lessons, progress(assume), { mode, lessonId: lesson.id, reps: repsOn }) : null;
+  const stepList = assignment ? assignmentSteps(assignment, lessons, progress()) : [];
   const goNext = (s: NextStep) => {
     if (s.lessonId) setLessonId(s.lessonId);
     if (s.mode === 'sandbox') setRepsOn(!!s.reps);
@@ -374,6 +386,7 @@ export default function App() {
     next: assignmentNext,
     goNext,
     repsChanged: () => setRepsTick((t) => t + 1),
+    markSaved,
   };
   const learn = useLearn(ctx);
   const challenge = useChallenge(ctx, mode === 'challenge');
@@ -576,30 +589,22 @@ export default function App() {
       {assignment && (
         <div className={`flex items-center gap-x-3 gap-y-0.5 border-b border-brass2 bg-[#fbeecb] px-3 py-1 text-[13px] text-wal3 ${compact ? 'overflow-hidden whitespace-nowrap' : 'flex-wrap'}`} data-testid="assignment-banner">
           <span className="h text-[14px]">Assignment: {assignment.title}</span>
+          <StepChips steps={stepList} next={nextNow} go={goNext} compact={compact} />
           {nextNow && !isHere(nextNow, mode, lesson.id, repsOn) && (
             <button className="btn btn-brass shrink-0 px-2 py-0.5 text-[13px]" onClick={() => goNext(nextNow)} data-testid="assignment-next">
               {nextNow.mode === 'report' ? 'All done: get your code ›' : `Next: ${nextNow.label} ›`}
             </button>
           )}
           {assignment.note && <span className="text-wal2" data-testid="assignment-note">{assignment.note}</span>}
-          {(assignment.levels.length > 0 || !!assignment.learn?.length) && <span>Lesson{lessons.length > 1 ? 's' : ''} {lessons.map((l) => l.number).join(', ')}</span>}
-          {assignment.jam && <span>Jam Room set up by your teacher</span>}
-          {assignment.reps ? (
-            <span data-testid="assignment-reps">Reps routine in the Practice Room. Turn in your Grade Report code to show your practice.</span>
-          ) : (
-            openTab(assignment) === 'sandbox' && <span>Record it in the Practice Room, then Save performance and turn in the code.</span>
-          )}
           {assignment.labels === 'c' && <span>Note names: Cs only</span>}
           {assignment.labels === 'off' && <span>Note names: hidden</span>}
           {assignment.tempo && <span>Timed levels: {assignment.tempo} BPM or faster</span>}
           {assignment.sound && <span>Sound set by your teacher</span>}
-          {(assignment.levels.length > 0 || !!assignment.learn?.length) && <span className="text-muted">Turn it in from the Grade Report tab.</span>}
-          {assignment.jam && !assignment.levels.length && !assignment.learn?.length && <span className="text-muted">Save performance turns it in.</span>}
         </div>
       )}
       {mode === 'report' ? (
         <main className="min-h-0 flex-1 overflow-auto">
-          <GradeReport results={results} learned={learned} assignment={assignment} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onLoad={loadCode} />
+          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onLoad={loadCode} />
         </main>
       ) : (
       <div className={`grid min-h-0 flex-1 grid-cols-1 ${phone ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)_250px]'}`}>

@@ -2,10 +2,10 @@ import type { Lesson } from '../types';
 import type { Assignment } from './assignment';
 
 /**
- * Where an assignment sends the student next (his request: "make sure it directs them to the next step for completion").
- * The parts come in this order: each assigned lesson's Learn, then its assigned levels (lesson by lesson), the Jam Room,
- * Reps (or a Practice Room recording), and last, turning in the code on the Grade Report. The first part not finished yet
- * is the next step.
+ * Where an assignment sends the student next (his request: "really make sure students are directed through the site to
+ * the next thing assigned and then to the code generation. A lot of students thought they were done before they were").
+ * The steps, in his order: lesson by lesson, its Learn then its Challenges; then Reps; then the Jam Room (or a Practice
+ * Room recording); last, copying the code on the Grade Report.
  */
 export type NextMode = 'learn' | 'challenge' | 'jam' | 'sandbox' | 'report';
 export interface NextStep {
@@ -17,35 +17,60 @@ export interface NextStep {
   /** "Lesson 3 Learn", "Reps in the Practice Room"... */
   label: string;
 }
+export interface StepItem extends NextStep {
+  done: boolean;
+  /** Short name for the banner's checklist ("L3 Learn"). */
+  short: string;
+}
 
 export interface Progress {
   learnDone: (lessonId: string) => boolean;
   levelPassed: (levelId: string) => boolean;
-  /** The Jam Room / a Practice Room recording counts once opened (what they make there goes in a saved performance). */
-  visited: (mode: 'jam' | 'sandbox') => boolean;
+  /** A Jam Room / Practice Room performance was saved (its code or link copied, or the .mid downloaded). */
+  saved: (mode: 'jam' | 'sandbox') => boolean;
   /** Today's Reps reached the routine's goal. */
   repsDone: boolean;
+  /** The Grade Report code was copied once everything else was done. */
+  codeCopied: boolean;
 }
 
-/** The parts in order: where a "from" sits decides where the search starts. */
-const ORDER: Record<NextMode, number> = { learn: 0, challenge: 1, jam: 2, sandbox: 3, report: 4 };
+/** Every step of the assignment, in order, with what is done. The last one is always the code. */
+export function assignmentSteps(a: Assignment, shown: Lesson[], p: Progress): StepItem[] {
+  const out: StepItem[] = [];
+  for (const l of shown) {
+    if (a.learn?.includes(l.id)) out.push({ mode: 'learn', lessonId: l.id, label: `Lesson ${l.number} Learn`, short: `Lesson ${l.number} Learn`, done: p.learnDone(l.id) });
+    const mine = l.levels.filter((v) => a.levels.includes(v.id));
+    if (mine.length)
+      out.push({ mode: 'challenge', lessonId: l.id, label: `Lesson ${l.number} Challenges`, short: `Lesson ${l.number} Challenges`, done: mine.every((v) => p.levelPassed(v.id)) });
+  }
+  if (a.reps) out.push({ mode: 'sandbox', reps: true, label: 'Reps in the Practice Room', short: 'Reps', done: p.repsDone });
+  if (a.jam) out.push({ mode: 'jam', label: 'the Jam Room (save your performance)', short: 'Jam Room', done: p.saved('jam') });
+  if (!a.reps && a.open === 'sandbox') out.push({ mode: 'sandbox', label: 'the Practice Room (save your recording)', short: 'Recording', done: p.saved('sandbox') });
+  const rest = out.every((s) => s.done);
+  out.push({ mode: 'report', label: 'get your code on the Grade Report', short: 'Get your code', done: rest && p.codeCopied });
+  return out;
+}
+
+/** Where the student is now (the tab, its lesson, and whether the Practice Room is on Reps). */
+export interface Spot {
+  mode: string;
+  lessonId?: string;
+  reps?: boolean;
+}
+const at = (s: NextStep, w: Spot) =>
+  s.mode === w.mode && (s.lessonId === undefined || s.lessonId === w.lessonId) && (s.mode !== 'sandbox' || !!s.reps === !!w.reps);
 
 /**
- * `shown` = the lessons as the assignment shows them (applyAssignment: only assigned levels, in lesson order).
- * `from` = where the student is now: the next step is the first unfinished part from there on (his call: the end of the
- * Challenges goes on to Reps, not back to Learn); earlier parts left unfinished come after those, before the code.
+ * The next unfinished step, looking forward from where the student is (his call: the end of a lesson's Challenges goes on
+ * to the next lesson or to Reps, not back to Learn); unfinished earlier steps come after those. Then the code.
  */
-export function nextStep(a: Assignment, shown: Lesson[], p: Progress, from?: NextMode): NextStep {
-  const todo: NextStep[] = [];
-  for (const l of shown) if (a.learn?.includes(l.id) && !p.learnDone(l.id)) todo.push({ mode: 'learn', lessonId: l.id, label: `Lesson ${l.number} Learn` });
-  for (const l of shown) if (l.levels.some((v) => a.levels.includes(v.id) && !p.levelPassed(v.id))) todo.push({ mode: 'challenge', lessonId: l.id, label: `Lesson ${l.number} Challenges` });
-  if (a.jam && !p.visited('jam')) todo.push({ mode: 'jam', label: 'the Jam Room' });
-  if (a.reps && !p.repsDone) todo.push({ mode: 'sandbox', reps: true, label: 'Reps in the Practice Room' });
-  if (!a.reps && a.open === 'sandbox' && !p.visited('sandbox')) todo.push({ mode: 'sandbox', label: 'the Practice Room' });
-  const start = from ? ORDER[from] : 0;
-  return todo.find((t) => ORDER[t.mode] >= start) ?? todo[0] ?? { mode: 'report', label: 'get your code on the Grade Report' };
+export function nextStep(a: Assignment, shown: Lesson[], p: Progress, from?: Spot): NextStep {
+  const all = assignmentSteps(a, shown, p);
+  const work = all.slice(0, -1);
+  const i = from ? work.findIndex((s) => at(s, from)) : -1;
+  const pick = work.slice(Math.max(0, i)).find((s) => !s.done) ?? work.find((s) => !s.done) ?? all[all.length - 1];
+  return { mode: pick.mode, lessonId: pick.lessonId, reps: pick.reps, label: pick.label };
 }
 
 /** True when the student is already where the step points (no need for a button to it). */
-export const isHere = (s: NextStep, mode: string, lessonId: string, repsOn: boolean) =>
-  s.mode === mode && (s.lessonId === undefined || s.lessonId === lessonId) && (s.mode !== 'sandbox' || !!s.reps === repsOn);
+export const isHere = (s: NextStep, mode: string, lessonId: string, repsOn: boolean) => at(s, { mode, lessonId, reps: repsOn });

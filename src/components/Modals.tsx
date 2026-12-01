@@ -32,7 +32,7 @@ export const Shell: React.FC<{ title: string; onClose: () => void; wide?: boolea
 );
 
 // ---------------- Get my code (shown on the Grade Report tab) ----------------
-export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; assignment?: Assignment | null }> = ({ results: allResults, learned, assignment }) => {
+export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; assignment?: Assignment | null; /** The code was copied. */ onCopied?: () => void }> = ({ results: allResults, learned, assignment, onCopied }) => {
   // With an assignment, the code (and the list) has only the assigned levels, and carries the assignment's title.
   const results = assignment ? allResults.filter((r) => assignment.levels.includes(r.levelId)) : allResults;
   const shownLessons = applyAssignment(ALL_LESSONS, assignment ?? null);
@@ -57,6 +57,7 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
       document.execCommand('copy');
     }
     setCopied(true);
+    onCopied?.();
   };
   return (
     <div data-testid="code-panel">

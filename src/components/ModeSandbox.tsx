@@ -540,7 +540,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       </div>
     ),
     lit: playLit.size ? playLit : undefined,
-    overlay: saveOpen ? <SavePerformance notes={finished} assignment={ctx.assignment?.title} onClose={() => setSaveOpen(false)} /> : undefined,
+    overlay: saveOpen ? <SavePerformance notes={finished} assignment={ctx.assignment?.title} onClose={() => setSaveOpen(false)} onSaved={() => ctx.markSaved('sandbox')} /> : undefined,
   };
 }
 
@@ -548,7 +548,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
 const restingNow = (notes: PerfNote[]) => perfLength(notes) + 60_000;
 
 /** Save performance: a code for Classroom, a link, or a MIDI file. */
-export const SavePerformance: React.FC<{ notes: PerfNote[]; backing?: BackingSeg[]; onClose: () => void; /** The teacher's assignment name, carried in the code. */ assignment?: string }> = ({ notes, backing = [], onClose, assignment }) => {
+export const SavePerformance: React.FC<{ notes: PerfNote[]; backing?: BackingSeg[]; onClose: () => void; /** The teacher's assignment name, carried in the code. */ assignment?: string; /** Saved (code or link copied, .mid downloaded): an assignment step is done. */ onSaved?: () => void }> = ({ notes, backing = [], onClose, assignment, onSaved }) => {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState<'' | 'code' | 'link'>('');
@@ -566,8 +566,10 @@ export const SavePerformance: React.FC<{ notes: PerfNote[]; backing?: BackingSeg
       await navigator.clipboard.writeText(text);
       setCopied(what);
       setManual('');
+      onSaved?.();
     } catch {
       setManual(text);
+      onSaved?.();
     }
   };
   return (
@@ -604,7 +606,10 @@ export const SavePerformance: React.FC<{ notes: PerfNote[]; backing?: BackingSeg
           <section>
             <div className="h text-[15px] text-wal3">MIDI file</div>
             <div className="text-[13px] text-muted">Opens in Soundtrap, BandLab, GarageBand and other music apps.</div>
-            <button className="btn mt-1 w-full" data-testid="perf-midi" onClick={() => downloadMidi(notes)}>
+            <button className="btn mt-1 w-full" data-testid="perf-midi" onClick={() => {
+                downloadMidi(notes);
+                onSaved?.();
+              }}>
               Download .mid
             </button>
           </section>

@@ -65,6 +65,8 @@ export interface ModeCtx {
   goNext: (s: NextStep) => void;
   /** Reps finished a set (the assignment's next step may have changed). */
   repsChanged: () => void;
+  /** A Jam Room / Practice Room performance was saved (code, link or .mid): that assignment step is done. */
+  markSaved: (m: 'jam' | 'sandbox') => void;
 }
 
 /** What a mode gives back to App: a left panel, a stage, and what to light on the piano. */

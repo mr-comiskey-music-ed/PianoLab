@@ -3,6 +3,8 @@ import { LevelResult, Submission } from '../types';
 import { decodeSubmission } from '../utils/codec';
 import { Assignment } from '../utils/assignment';
 import { CodePanel } from './Modals';
+import { ReportSteps } from './AssignmentSteps';
+import type { NextStep, StepItem } from '../utils/nextStep';
 
 /**
  * Grade Report tab (like SynthLab and AudioPlot): students get their code here; the teacher's batch grader lives here too.
@@ -16,12 +18,17 @@ export const GradeReport: React.FC<{
   onChart: () => void;
   /** Load a code's progress into this browser; returns how many levels and Learn lessons it added or raised. */
   onLoad: (s: Submission) => { levels: number; lessons: number };
-}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, onLoad }) => (
+  /** The assignment's steps (what is left is listed above the code). */
+  steps: StepItem[];
+  onGo: (s: NextStep) => void;
+  onCopied: () => void;
+}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, onLoad, steps, onGo, onCopied }) => (
   <div className="mx-auto grid w-full max-w-4xl gap-4 p-4 md:grid-cols-[minmax(0,1fr)_260px]" data-testid="grade-report">
     <section className="card p-4">
       <h2 className="h text-[24px] text-wal3">My grade report</h2>
       <div className="mt-2">
-        <CodePanel results={results} learned={learned} assignment={assignment} />
+        {assignment && steps.length > 0 && <ReportSteps steps={steps} go={onGo} />}
+        <CodePanel results={results} learned={learned} assignment={assignment} onCopied={onCopied} />
       </div>
       <p className="mt-3 text-[13px] text-muted">Recorded something in Sandbox? Turn it in with “Save performance” there.</p>
     </section>

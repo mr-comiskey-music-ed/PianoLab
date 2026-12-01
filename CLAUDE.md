@@ -622,15 +622,19 @@ About page; no composition rubric):
   an octave off, and the waterfall moved each off-screen note to the same letter in view, so G B D became D G B). Now the
   whole chord moves by octaves (`viewShift` in Waterfall.tsx), and PlayLevel lights the keys in that same octave (chords
   only; single notes as before). Grading is note names in any octave, so it counts. `waterfall.test.ts`, `e99`.
-- **Assignment next step** (his request: "make sure it directs them to the next step for completion";
-  `utils/nextStep.ts`): parts in order = each assigned lesson's Learn · its assigned levels · Jam Room (done once
-  opened) · Reps (done when today's clean loops reach the routine's goal; Practice Room recording = once opened) · get your
-  code. The next step looks FORWARD from where the student is (his call: the end of the Challenges goes to Reps, not back
-  to Learn); unfinished earlier parts come after, then the code. Shown as: a brass "Next: … ›" button in the banner (hidden
-  when already there; "All done: get your code ›" at the end), the end of a lesson's Learn (instead of "Go to Challenges"),
-  the Challenges result screen (once that lesson's assigned levels are passed, this try or before), and the Reps result
-  screen (once the goal is met; "Next set" turns dark beside it). `ctx.next` / `ctx.goNext` / `ctx.repsChanged`.
-  `nextStep.test.ts`, `e100`-`e102`.
+- **Assignment steps** (his requests: "make sure students are directed through the site to the next thing assigned and
+  then to the code generation. A lot of students thought they were done before they actually were"; `utils/nextStep.ts`):
+  order = lesson by lesson, its Learn then its Challenges; then Reps; then the Jam Room (or a Practice Room recording);
+  then Get your code. Done = Learn finished · every assigned level of that lesson passed · today's clean loops reach the
+  Reps goal · a performance saved (code/link copied or .mid; `ctx.markSaved` from `SavePerformance onSaved`) · the
+  Grade Report code copied once everything else was done (`CodePanel onCopied`). Nothing new is stored.
+  The next step looks FORWARD from where the student is (`Spot`: tab + lesson + Reps), then wraps to anything skipped.
+  Shown as: the **assignment bar checklist** under the tabs (`AssignmentSteps.tsx` `StepChips`: one checkbox chip per
+  step, green and ticked when done, brass for the next one, click to go; phones: "Step 2 of 5"; the old explanatory
+  sentences are gone) + a brass "Next: … ›" button; the end of a lesson's Learn; the Challenges result (once that lesson's
+  levels are passed); the Reps result; and on the Grade Report a **"Not finished yet!"** box listing what's left with
+  Go › buttons (or "✓ Every step of this assignment is done" + how to turn it in; `ReportSteps`). A link without an
+  "Opens on" choice opens on the first step. `nextStep.test.ts`, `e100`-`e104`.
 - **Reps result once the goal is met** (his call): every step-up shows ("Make it harder? Pick any", not only after a
   strong set), then "Next level: N changes ›" (or "Same again"), the assignment's next part if one is left, and
   "Done for today: get my code ›" (opens the Grade Report). A set that missed the goal shows only "Next set". `e103`.
