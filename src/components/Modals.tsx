@@ -9,7 +9,7 @@ import { youTubeId } from './YouTubeBox';
 import { SOUNDS } from '../audio/audioEngine';
 import { Labels } from './modeTypes';
 import { encodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
-import { GOALS, KEY_SETS, REPS_GROOVES, REPS_PROGS, RHYTHMS, RepsRhythm, KeySet, RepsLog, dayTotals, drillFromKey, drillName, fmtSecs, lastDays, loadLog, streak, today } from '../utils/reps';
+import { GOALS, KEY_SETS, REPS_GROOVES, REPS_PROGS, RHYTHMS, RepsRhythm, KeySet, RepsLog, TIER_BOX, dayTotals, drillFromKey, drillName, fmtSecs, lastSchoolDays, loadLog, schoolDayTotals, schoolStreak, tierOf, today } from '../utils/reps';
 import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS } from '../utils/batch';
 import { floored, passed, bestByLevel } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
@@ -417,23 +417,27 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
  */
 const RepsStrip: React.FC<{ log: RepsLog; at: number; open: boolean }> = ({ log, at, open }) => {
   const end = today(at ? new Date(at) : new Date());
-  const days = lastDays(14, end);
-  const t = dayTotals(log, days);
-  const practised = days.filter((d) => log[d]).length;
-  const run = streak(log, end);
+  // The 15 school days (Mon-Fri, weekend practice added to Friday) up to when the code was made.
+  const days = lastSchoolDays(15, end);
+  const inRange = Object.keys(log).filter((d) => d >= days[0] && d <= end);
+  const t = dayTotals(log, inRange);
+  const practised = days.filter((d) => schoolDayTotals(log, d).sets > 0).length;
+  const run = schoolStreak(log, end);
   return (
     <div className="border-t border-line px-3 py-1.5 text-[13px]" data-testid="batch-reps">
       <div className="flex flex-wrap items-center gap-2">
         <span className="h text-[12px] uppercase tracking-wide text-muted">Reps</span>
-        <span className="flex gap-[2px]" title="The 14 days before this code was made (last square = that day)">
-          {days.map((d) => {
-            const n = dayTotals(log, [d]).sets;
-            return <span key={d} title={`${d}: ${n} set${n === 1 ? '' : 's'}`} className={`h-3 w-3 rounded-sm ${n >= 3 ? 'bg-good' : n > 0 ? 'bg-[#a9c98a]' : 'bg-line'}`} />;
+        <span className="flex gap-[2px]" title="The 15 school days before this code was made (last square = that day)">
+          {days.map((d, i) => {
+            const c = schoolDayTotals(log, d).clean;
+            return (
+              <span key={d} title={`${d}: ${c} clean loop${c === 1 ? '' : 's'}`} className={`h-3 w-3 rounded-sm ${TIER_BOX[tierOf(c)]} ${i % 5 === 4 ? 'mr-1' : ''}`} />
+            );
           })}
         </span>
         <span className="text-wal1">
-          {practised} of 14 days · {t.sets} set{t.sets === 1 ? '' : 's'} · {t.clean} clean loops · {fmtSecs(t.secs)}
-          {run > 1 ? ` · ${run} days in a row` : ''}
+          {practised} of 15 school days · {t.sets} set{t.sets === 1 ? '' : 's'} · {t.clean} clean loops · {fmtSecs(t.secs)}
+          {run > 1 ? ` · ${run} school days in a row` : ''}
         </span>
       </div>
       {open && (

@@ -250,6 +250,64 @@ export function lastDays(n: number, end = today()): string[] {
   const e = dayNum(end);
   return Array.from({ length: n }, (_, i) => fromDayNum(e - (n - 1 - i)));
 }
+// ---------- School weeks (his call: the strip skips weekends; 15 boxes = 3 school weeks) ----------
+/** Weekend practice is added to that week's Friday (never lost, never a gap). */
+export function schoolDay(ymd: string): string {
+  const n = dayNum(ymd);
+  const wd = new Date(n * 86400000).getUTCDay(); // 0 Sun ... 6 Sat
+  return wd === 6 ? fromDayNum(n - 1) : wd === 0 ? fromDayNum(n - 2) : ymd;
+}
+/** The last `n` school days (Mon-Fri) up to `end` (a weekend `end` counts as its Friday), oldest first. */
+export function lastSchoolDays(n: number, end = today()): string[] {
+  const out: string[] = [];
+  let d = dayNum(schoolDay(end));
+  while (out.length < n) {
+    const wd = new Date(d * 86400000).getUTCDay();
+    if (wd !== 0 && wd !== 6) out.unshift(fromDayNum(d));
+    d--;
+  }
+  return out;
+}
+/** Clean loops (and sets) for one school day, its weekend included when it is a Friday. */
+export function schoolDayTotals(log: RepsLog, day: string) {
+  const days = Object.keys(log).filter((d) => schoolDay(d) === day);
+  return dayTotals(log, days);
+}
+/** School days in a row with practice, ending today (or the last school day before, so the streak isn't "lost" before
+ *  today's practice). Weekends never break it. */
+export function schoolStreak(log: RepsLog, end = today()): number {
+  const days = lastSchoolDays(120, end);
+  let i = days.length - 1;
+  if (!schoolDayTotals(log, days[i]).sets) i--;
+  let n = 0;
+  while (i >= 0 && schoolDayTotals(log, days[i]).sets) {
+    n++;
+    i--;
+  }
+  return n;
+}
+/** Day boxes by clean loops (his call: under 5 is started but not done = red; 5+ green; 10+ darker; 20+ gold). The Reps
+ *  panel and the batch grader share them. */
+export const TIER_BOX = ['bg-[#e6dccb] text-muted', 'bg-[#e9b3a4] text-[#7a2618]', 'bg-[#b5d69a] text-[#2f4b17]', 'bg-[#4f7a2c] text-white', 'bg-[#d9a441] text-[#2a1e08]'];
+/** The key under the boxes (one short line). */
+export const TIER_LABEL = ['', '1-4', '5+ done', '10+', '20+ gold'];
+/** Clean loops a day: started, done (5), strong (10), gold (20). */
+export const TIERS = [1, 5, 10, 20];
+export const DONE_LOOPS = 5;
+export const tierOf = (clean: number) => TIERS.filter((t) => clean >= t).length;
+
+/** The line under the boxes (his call: something that makes them want to keep going, not just "go darker"). Changes with
+ *  the day: keep the streak alive, finish today's box, then beat your own best day, then gold. */
+export function nudge(today: number, streakDays: number, bestDay: number): string {
+  const left = DONE_LOOPS - today;
+  if (today === 0) return streakDays > 0 ? `Keep your ${streakDays}-day streak: ${DONE_LOOPS} clean loops!` : `${DONE_LOOPS} clean loops turns today green.`;
+  if (today < DONE_LOOPS) return `${left} more clean loop${left === 1 ? '' : 's'} and today is done ✓`;
+  if (bestDay > today && bestDay - today <= 5) return `Done ✓ ${bestDay - today + 1} more beats your best (${bestDay})!`;
+  if (today < 10) return `Done ✓ ${10 - today} more for a strong day.`;
+  if (today < 20) return bestDay < today ? `New best! ${20 - today} more turns it gold.` : `Strong day! ${20 - today} more turns it gold.`;
+  return "Gold day! That's how players get good.";
+}
+
 /** Days in a row with at least one set, ending today (or yesterday, so a streak isn't "lost" before today's practice). */
 export function streak(log: RepsLog, end = today()): number {
   let n = 0;

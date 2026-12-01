@@ -19,13 +19,20 @@ import {
   fmtSecs,
   goalById,
   keysIn,
-  lastDays,
+  lastSchoolDays,
+  schoolDay,
+  schoolDayTotals,
+  schoolStreak,
+  tierOf,
+  nudge,
+  TIER_LABEL,
+  TIERS,
+  TIER_BOX,
   loadLog,
   logSet,
   loopBars,
   loopScores,
   nextSteps,
-  streak,
   today,
 } from '../utils/reps';
 import { usePlayLevel } from './PlayLevel';
@@ -34,6 +41,8 @@ import { Labels, ModeCtx, ModeParts } from './modeTypes';
 import { GROOVES } from '../audio/groove';
 import { Col, StageBox } from './StageRow';
 import type { NextStep } from '../utils/nextStep';
+
+const TIER_NAME = ['', 'light green', 'green', 'dark green', 'gold'];
 
 /** The slowest tempo a drill starts at (a teacher's link can raise it). */
 const FLOOR_BPM = 60;
@@ -234,9 +243,13 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
     setPicked([]);
   };
 
-  const days14 = lastDays(14);
+  const days15 = lastSchoolDays(15);
+  const boxNow = schoolDay(today());
+  const boxClean = schoolDayTotals(log, boxNow).clean;
+  // The best other school day so far (for "beat your best day").
+  const bestDay = Math.max(0, ...[...new Set(Object.keys(log).map(schoolDay))].filter((d) => d !== boxNow).map((d) => schoolDayTotals(log, d).clean));
   const t = dayTotals(log, [today()]);
-  const run = streak(log);
+  const run = schoolStreak(log);
   const sel = 'min-w-0 flex-1 rounded-md border border-line bg-panel px-2 py-1 text-[14px] text-wal3 disabled:opacity-60';
   const pick =
     <T,>(fn: (v: string) => T) =>
@@ -249,7 +262,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
 
   const left = (
     <div className="flex flex-col gap-2" data-testid="reps-panel">
-      <p className="text-[14px] leading-snug text-wal1">Loop it until it's easy. A loop is clean at {CLEAN_PCT}%+.</p>
+      <p className="text-[14px] leading-snug text-wal1">A loop is clean at {CLEAN_PCT}% or better.</p>
       {locked && (
         <div className="rounded-md border border-brass2 bg-[#fbeecb] px-2 py-1 text-[13px] text-wal3" data-testid="reps-locked">
           Set by your teacher: {drillName(drill)} · {goal.label}
@@ -399,26 +412,46 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           <span className="h text-[13px] uppercase tracking-wide text-muted">Today</span>
           {run > 0 && (
             <span className="h text-[13px] text-good" data-testid="reps-streak">
-              {run} day{run === 1 ? '' : 's'} in a row
+              {run} school day{run === 1 ? '' : 's'} in a row
             </span>
           )}
         </div>
         <div className="text-[14px] text-wal2" data-testid="reps-today">
           {t.sets ? `${t.sets} set${t.sets === 1 ? '' : 's'} · ${t.clean} clean loop${t.clean === 1 ? '' : 's'} · ${fmtSecs(t.secs)}` : 'No sets yet today.'}
         </div>
-        <div className="mt-1.5 flex gap-[3px]" title="The last 14 days (today on the right)" data-testid="reps-days">
-          {days14.map((d) => {
-            const n = dayTotals(log, [d]).sets;
+        {/* Three school weeks, Monday to Friday (weekend practice is added to Friday). Each box: that day's clean loops. */}
+        <div className="mt-1 grid grid-cols-5 gap-[3px]" data-testid="reps-days">
+          {['M', 'T', 'W', 'T', 'F'].map((d, i) => (
+            <span key={i} className="h text-center text-[10px] leading-none text-muted">
+              {d}
+            </span>
+          ))}
+          {days15.map((d) => {
+            const c = schoolDayTotals(log, d).clean;
+            const tier = tierOf(c);
             return (
               <span
-                key={d}
-                title={`${d}: ${n} set${n === 1 ? '' : 's'}`}
-                className={`h-3 flex-1 rounded-sm ${n >= 3 ? 'bg-good' : n > 0 ? 'bg-[#a9c98a]' : 'bg-line'} ${d === today() ? 'ring-1 ring-wal2' : ''}`}
-              />
+                key={d === boxNow ? `${d}-${tier}` : d}
+                title={`${d}: ${c} clean loop${c === 1 ? '' : 's'}`}
+                data-testid="reps-day"
+                className={`h grid h-[20px] place-items-center rounded-[4px] text-[12px] leading-none ${TIER_BOX[tier]} ${d === boxNow ? `ring-2 ring-wal3 ${tier ? 'pop' : ''}` : ''}`}
+              >
+                {c || ''}
+              </span>
             );
           })}
         </div>
-        <div className="mt-0.5 text-[11px] text-muted">Last 14 days · sent with your Grade Report code</div>
+        <div className="h mt-1 text-[13px] leading-snug text-wal3" data-testid="reps-nudge">
+          {nudge(boxClean, run, bestDay)}
+        </div>
+        <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted" title="Clean loops in a day">
+          {TIERS.map((n, i) => (
+            <span key={n} className="flex items-center gap-0.5">
+              <span className={`inline-block h-2.5 w-2.5 rounded-[2px] ${TIER_BOX[i + 1]}`} />
+              {TIER_LABEL[i + 1]}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

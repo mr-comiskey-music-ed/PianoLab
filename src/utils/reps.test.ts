@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_DRILL, Drill, KEY_SETS, REPS_PROGS, RHYTHMS, drillFromKey, drillKey, drillPattern, keysIn, logFromCode, logToCode, loopBars, loopScores, loopsFor, nextSteps, streak, RepsLog } from './reps';
+import { lastSchoolDays, schoolDay, schoolDayTotals, schoolStreak, tierOf, nudge, DEFAULT_DRILL, Drill, KEY_SETS, REPS_PROGS, RHYTHMS, drillFromKey, drillKey, drillPattern, keysIn, logFromCode, logToCode, loopBars, loopScores, loopsFor, nextSteps, streak, RepsLog } from './reps';
 import { buildTimeline } from './patternEngine';
 import { HitResult } from './timing';
 import { validatePattern } from '../data/pattern';
@@ -58,6 +58,26 @@ describe('reps drills', () => {
     expect(streak(log, '2026-11-29')).toBe(3);
     expect(streak(log, '2026-11-30')).toBe(3);
     expect(streak(log, '2026-12-01')).toBe(0);
+  });
+  it('school weeks: 15 weekday boxes, weekends fold into Friday, the streak skips weekends', () => {
+    // 2026-12-01 is a Tuesday.
+    const days = lastSchoolDays(15, '2026-12-01');
+    expect(days.length).toBe(15);
+    expect(days[14]).toBe('2026-12-01');
+    expect(days.every((d) => ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay()))).toBe(true);
+    expect(schoolDay('2026-11-29')).toBe('2026-11-27'); // Sunday -> Friday
+    expect(lastSchoolDays(1, '2026-11-28')).toEqual(['2026-11-27']);
+    const e = (clean: number): [number, number, number, number, number, number] => [1, clean, clean, 60, 80, 90];
+    const log: RepsLog = { '2026-11-26': { 's.C': e(3) }, '2026-11-27': { 's.C': e(2) }, '2026-11-29': { 's.G': e(4) }, '2026-11-30': { 's.C': e(1) } };
+    expect(schoolDayTotals(log, '2026-11-27').clean).toBe(6); // Friday + Sunday
+    expect(schoolStreak(log, '2026-11-30')).toBe(3); // Thu, Fri, Mon: the weekend doesn't break it
+    expect(schoolStreak(log, '2026-12-01')).toBe(3); // nothing yet today: counted from Monday
+    expect(schoolStreak(log, '2026-12-02')).toBe(0);
+    expect([0, 1, 4, 5, 9, 10, 20, 50].map(tierOf)).toEqual([0, 1, 1, 2, 2, 3, 4, 4]);
+    expect(nudge(0, 3, 0)).toMatch(/Keep your 3-day streak/);
+    expect(nudge(3, 0, 0)).toBe('2 more clean loops and today is done ✓');
+    expect(nudge(18, 2, 20)).toMatch(/3 more beats your best \(20\)/);
+    expect(nudge(25, 2, 25)).toMatch(/Gold/);
   });
   it('suggests harder steps', () => {
     const s = nextSteps(d({}), 80, 'blocks').map((x) => x.label);

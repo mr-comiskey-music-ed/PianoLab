@@ -645,6 +645,13 @@ About page; no composition rubric):
 - **Reps result once the goal is met** (his call): every step-up shows ("Make it harder? Pick any", not only after a
   strong set), then "Next level: N changes ›" (or "Same again"), the assignment's next part if one is left, and
   "Done for today: get my code ›" (opens the Grade Report). A set that missed the goal shows only "Next set". `e103`.
+- **Reps day boxes** (his calls): 15 boxes = three school weeks, Monday to Friday (`lastSchoolDays`); weekend practice is
+  added to that week's Friday box (`schoolDay`); the streak counts school days, so weekends never break it
+  (`schoolStreak`). Each box shows that day's clean loops. Colours (`TIER_BOX`, shared with the batch grader): 1-4 = red
+  (started, not done), 5+ = green (done, `DONE_LOOPS`), 10+ = dark green, 20+ = gold; key on one line under the boxes;
+  today's box has a dark ring and pops when it changes colour. The line under it (`nudge`) changes with the day: keep the
+  streak / N more and today is done ✓ / N more beats your best day (the best other school day) / strong day / gold day.
+  The batch grader's strip is the same 15 school days up to the code's date. `reps.test.ts`, `e106`, `e107`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
