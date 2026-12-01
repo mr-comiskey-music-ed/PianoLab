@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lastSchoolDays, schoolDay, schoolDayTotals, schoolStreak, tierOf, nudge, DEFAULT_DRILL, Drill, KEY_SETS, REPS_PROGS, RHYTHMS, drillFromKey, drillKey, drillPattern, keysIn, logFromCode, logToCode, loopBars, loopScores, loopsFor, nextSteps, streak, RepsLog } from './reps';
+import { lastSchoolDays, schoolDay, schoolDayTotals, schoolStreak, tierOf, tierLabels, nudge, DEFAULT_DRILL, Drill, KEY_SETS, REPS_PROGS, RHYTHMS, drillFromKey, drillKey, drillPattern, keysIn, logFromCode, logToCode, loopBars, loopScores, loopsFor, nextSteps, streak, RepsLog } from './reps';
 import { buildTimeline } from './patternEngine';
 import { HitResult } from './timing';
 import { validatePattern } from '../data/pattern';
@@ -73,11 +73,16 @@ describe('reps drills', () => {
     expect(schoolStreak(log, '2026-11-30')).toBe(3); // Thu, Fri, Mon: the weekend doesn't break it
     expect(schoolStreak(log, '2026-12-01')).toBe(3); // nothing yet today: counted from Monday
     expect(schoolStreak(log, '2026-12-02')).toBe(0);
-    expect([0, 1, 4, 5, 9, 10, 20, 50].map(tierOf)).toEqual([0, 1, 1, 2, 2, 3, 4, 4]);
+    expect([0, 1, 4, 5, 9, 10, 20, 50].map((c) => tierOf(c))).toEqual([0, 1, 1, 2, 2, 3, 4, 4]);
     expect(nudge(0, 3, 0)).toMatch(/Keep your 3-day streak/);
     expect(nudge(3, 0, 0)).toBe('2 more clean loops and today is done ✓');
     expect(nudge(18, 2, 20)).toMatch(/3 more beats your best \(20\)/);
     expect(nudge(25, 2, 25)).toMatch(/Gold/);
+    // The routine's goal sets "done": 3 -> green at 3; 10 -> green at 10, strong 20, gold 40.
+    expect([2, 3, 9, 10].map((c) => tierOf(c, 3))).toEqual([1, 2, 2, 3]);
+    expect([9, 10, 20, 40].map((c) => tierOf(c, 10))).toEqual([1, 2, 3, 4]);
+    expect(tierLabels(10)).toEqual(['1-9', '10+ done', '20+', '40+ gold']);
+    expect(nudge(1, 0, 0, 3)).toBe('2 more clean loops and today is done ✓');
   });
   it('suggests harder steps', () => {
     const s = nextSteps(d({}), 80, 'blocks').map((x) => x.label);

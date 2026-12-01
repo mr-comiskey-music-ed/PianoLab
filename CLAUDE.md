@@ -592,6 +592,7 @@ About page; no composition rubric):
 - Ninth merge to `main` on 2026-12-01 (his say-so): Reps goal-met screen (every step-up, Done for today).
 - Tenth merge to `main` on 2026-12-01 (his say-so): assignment checklist bar, lesson-by-lesson order, Grade Report
   "Not finished yet!", ticks that survive a reload.
+- Eleventh merge to `main` on 2026-12-01 (his say-so): Reps school-week boxes, colours by the routine's goal, nudge line.
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
@@ -652,6 +653,10 @@ About page; no composition rubric):
   today's box has a dark ring and pops when it changes colour. The line under it (`nudge`) changes with the day: keep the
   streak / N more and today is done ✓ / N more beats your best day (the best other school day) / strong day / gold day.
   The batch grader's strip is the same 15 school days up to the code's date. `reps.test.ts`, `e106`, `e107`.
+  **"Done" = the routine's goal** (his call; `tiersFor(goal)`): started 1+, done = goal, strong = 10 or 2x goal, gold = 20 or
+  4x goal (goal 5 -> 5/10/20; 3 -> 3/10/20; 10 -> 10/20/40); the key and the nudge follow it. The batch grader can't know
+  the goal, so it uses 5. The practice log belongs to the browser, not to a link: every Grade Report code carries the last
+  60 days, whatever link it was made from (`e108`).
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

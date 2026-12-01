@@ -289,22 +289,27 @@ export function schoolStreak(log: RepsLog, end = today()): number {
 /** Day boxes by clean loops (his call: under 5 is started but not done = red; 5+ green; 10+ darker; 20+ gold). The Reps
  *  panel and the batch grader share them. */
 export const TIER_BOX = ['bg-[#e6dccb] text-muted', 'bg-[#e9b3a4] text-[#7a2618]', 'bg-[#b5d69a] text-[#2f4b17]', 'bg-[#4f7a2c] text-white', 'bg-[#d9a441] text-[#2a1e08]'];
-/** The key under the boxes (one short line). */
-export const TIER_LABEL = ['', '1-4', '5+ done', '10+', '20+ gold'];
-/** Clean loops a day: started, done (5), strong (10), gold (20). */
-export const TIERS = [1, 5, 10, 20];
+/** Clean loops a day for each colour, from the routine's goal (his call: "done" = the goal): started (1), done (goal),
+ *  strong (10, or twice the goal), gold (20, or four times the goal). Goal 5 -> 1 / 5 / 10 / 20. */
 export const DONE_LOOPS = 5;
-export const tierOf = (clean: number) => TIERS.filter((t) => clean >= t).length;
+export const tiersFor = (goal = DONE_LOOPS): number[] => [1, goal, Math.max(10, goal * 2), Math.max(20, goal * 4)];
+export const tierOf = (clean: number, goal = DONE_LOOPS) => tiersFor(goal).filter((t) => clean >= t).length;
+/** The key under the boxes (one short line): "1-4 · 5+ done · 10+ · 20+ gold". */
+export function tierLabels(goal = DONE_LOOPS): string[] {
+  const [, done, strong, gold] = tiersFor(goal);
+  return [done > 2 ? `1-${done - 1}` : '1', `${done}+ done`, `${strong}+`, `${gold}+ gold`];
+}
 
 /** The line under the boxes (his call: something that makes them want to keep going, not just "go darker"). Changes with
  *  the day: keep the streak alive, finish today's box, then beat your own best day, then gold. */
-export function nudge(today: number, streakDays: number, bestDay: number): string {
-  const left = DONE_LOOPS - today;
-  if (today === 0) return streakDays > 0 ? `Keep your ${streakDays}-day streak: ${DONE_LOOPS} clean loops!` : `${DONE_LOOPS} clean loops turns today green.`;
-  if (today < DONE_LOOPS) return `${left} more clean loop${left === 1 ? '' : 's'} and today is done ✓`;
+export function nudge(today: number, streakDays: number, bestDay: number, goal = DONE_LOOPS): string {
+  const [, done, strong, gold] = tiersFor(goal);
+  const left = done - today;
+  if (today === 0) return streakDays > 0 ? `Keep your ${streakDays}-day streak: ${done} clean loops!` : `${done} clean loops turns today green.`;
+  if (today < done) return `${left} more clean loop${left === 1 ? '' : 's'} and today is done ✓`;
   if (bestDay > today && bestDay - today <= 5) return `Done ✓ ${bestDay - today + 1} more beats your best (${bestDay})!`;
-  if (today < 10) return `Done ✓ ${10 - today} more for a strong day.`;
-  if (today < 20) return bestDay < today ? `New best! ${20 - today} more turns it gold.` : `Strong day! ${20 - today} more turns it gold.`;
+  if (today < strong) return `Done ✓ ${strong - today} more for a strong day.`;
+  if (today < gold) return bestDay < today ? `New best! ${gold - today} more turns it gold.` : `Strong day! ${gold - today} more turns it gold.`;
   return "Gold day! That's how players get good.";
 }
 

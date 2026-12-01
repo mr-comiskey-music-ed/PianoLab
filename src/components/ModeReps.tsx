@@ -25,8 +25,7 @@ import {
   schoolStreak,
   tierOf,
   nudge,
-  TIER_LABEL,
-  TIERS,
+  tierLabels,
   TIER_BOX,
   loadLog,
   logSet,
@@ -245,6 +244,8 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
 
   const days15 = lastSchoolDays(15);
   const boxNow = schoolDay(today());
+  // A day is "done" (green) at the routine's goal: the teacher's routine, or the goal the student picked.
+  const dayGoal = goal.goal.loops;
   const boxClean = schoolDayTotals(log, boxNow).clean;
   // The best other school day so far (for "beat your best day").
   const bestDay = Math.max(0, ...[...new Set(Object.keys(log).map(schoolDay))].filter((d) => d !== boxNow).map((d) => schoolDayTotals(log, d).clean));
@@ -428,7 +429,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           ))}
           {days15.map((d) => {
             const c = schoolDayTotals(log, d).clean;
-            const tier = tierOf(c);
+            const tier = tierOf(c, dayGoal);
             return (
               <span
                 key={d === boxNow ? `${d}-${tier}` : d}
@@ -442,13 +443,13 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           })}
         </div>
         <div className="h mt-1 text-[13px] leading-snug text-wal3" data-testid="reps-nudge">
-          {nudge(boxClean, run, bestDay)}
+          {nudge(boxClean, run, bestDay, dayGoal)}
         </div>
         <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted" title="Clean loops in a day">
-          {TIERS.map((n, i) => (
-            <span key={n} className="flex items-center gap-0.5">
+          {tierLabels(dayGoal).map((label, i) => (
+            <span key={i} className="flex items-center gap-0.5">
               <span className={`inline-block h-2.5 w-2.5 rounded-[2px] ${TIER_BOX[i + 1]}`} />
-              {TIER_LABEL[i + 1]}
+              {label}
             </span>
           ))}
         </div>
