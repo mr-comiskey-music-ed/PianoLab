@@ -51,7 +51,7 @@ interface SetDone {
 
 /**
  * Reps (his request): the Practice Room's second half. Pick a routine (a chord loop or a scale; key, root position or
- * inversions, rhythm), a goal (5 clean loops, 45 seconds...) and loop it in time with the falling blocks. Each loop is
+ * inversions, rhythm), a goal (3, 5 or 10 clean loops) and loop it in time with the falling blocks. Each loop is
  * graded; finished sets go into this browser's practice log, which the Grade Report code carries to the teacher.
  * A teacher's link can set the routine (the student can still go faster). A strong set suggests a next step up.
  */
@@ -113,7 +113,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   const loopSummary =
     (drill.kind === 'scale'
       ? `${loopTimeline.key.label} scale, up and down, looped`
-      : `${loopTimeline.bars.map((b) => b.symbol).join(' – ')}, looped · ${'loops' in goal.goal ? `until ${goal.label}` : `for about ${goal.label}`}`) + grooveName;
+      : `${loopTimeline.bars.map((b) => b.symbol).join(' – ')}, looped · until ${goal.label}`) + grooveName;
   // A strong set: suggest a step up (a link's drill can only go faster or drop the blocks).
   const [screenNow, setScreenNow] = useState<ScreenHelp>('blocks');
   const steps = last?.strong ? nextSteps(drill, tempoNow, screenNow === 'names' ? 'names' : 'blocks').filter((s) => !locked || !s.drill) : [];
@@ -130,7 +130,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       doneLoops.current = scores.length;
       setLive({ clean, loops: scores.length });
       const g = goal.goal;
-      if ('loops' in g && clean >= g.loops && !endedEarly.current) {
+      if (clean >= g.loops && !endedEarly.current) {
         endedEarly.current = true;
         window.setTimeout(() => play.finishNow(), 0);
       }
@@ -140,9 +140,9 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       const clean = scores.filter((s) => s >= CLEAN_PCT).length;
       const secs = Math.round((scores.length * loopBars(drill) * 4 * 60) / settings.tempo);
       const g = goal.goal;
-      const goalMet = 'loops' in g ? clean >= g.loops : scores.length > 0 && secs >= g.secs * 0.9;
-      // Strong: every loop clean (a time goal), or the clean loops came with at most one miss along the way.
-      const strong = goalMet && ('loops' in g ? scores.length <= g.loops + 1 : clean === scores.length);
+      const goalMet = clean >= g.loops;
+      // Strong: the clean loops came with at most one miss along the way.
+      const strong = goalMet && scores.length <= g.loops + 1;
       if (scores.length)
         setLog(
           logSet({
@@ -437,16 +437,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       )}
       {play.running && (
         <div className="pointer-events-none absolute left-3 top-2 z-10 rounded-md bg-[#1e1710]/85 px-3 py-1 text-[15px] text-panel" data-testid="reps-live">
-          {'loops' in g ? (
-            <>
-              Clean loops <span className="h text-[20px] text-brass">{live.clean}</span> / {g.loops}
-            </>
-          ) : (
-            <>
-              Loop <span className="h text-[20px] text-brass">{Math.min(live.loops + 1, Math.max(1, Math.ceil(level.pattern!.bars / loopBars(drill))))}</span>{' '}
-              of {Math.ceil(level.pattern!.bars / loopBars(drill))} · {live.clean} clean
-            </>
-          )}
+          Clean loops <span className="h text-[20px] text-brass">{live.clean}</span> / {g.loops}
         </div>
       )}
     </div>

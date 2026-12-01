@@ -62,9 +62,9 @@ describe('assignment links', () => {
 
 describe('a Reps drill in a link', () => {
   it('round-trips, opens the Practice Room, and drops unknown values', async () => {
-    const tok = await encodeAssignment({ title: 'Reps week', levels: [], reps: { drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 's90' }, tempo: 72, groove: 'funk' } });
+    const tok = await encodeAssignment({ title: 'Reps week', levels: [], reps: { drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 'l10' }, tempo: 72, groove: 'funk' } });
     const a = (await decodeAssignment(tok, []))!;
-    expect(a.reps).toEqual({ drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 's90' }, tempo: 72, groove: 'funk' });
+    expect(a.reps).toEqual({ drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 'l10' }, tempo: 72, groove: 'funk' });
     expect(openTab(a)).toBe('sandbox');
     const bad = await encodeAssignment({ title: 'x', levels: [], reps: { drill: { kind: 'scale', prog: 'zzz', shape: 'root', rhythm: 'whole', keySet: 'nope' as 'C', goal: 'g?' } } });
     expect((await decodeAssignment(bad, []))!.reps!.drill).toMatchObject({ kind: 'scale', prog: '145', keySet: 'C', goal: 'l5' });

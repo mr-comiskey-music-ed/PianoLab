@@ -584,18 +584,19 @@ About page; no composition rubric):
   on the Warm synth (`INSTANT_SOUND`, no download) and switches when the Rhodes has loaded (last pick wins; a restored or
   assigned sound still wins); Warm is also the fallback if a sound fails to load. `e92`.
 - Fifth merge to `main` on 2026-11-30 (his say-so): synth pitch fix, Electric Piano default, phone Learn strips.
+- Sixth merge to `main` on 2026-12-01 (his say-so): Load a code, Reps (round 2 included; time goals dropped).
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
   saved. Behind Teacher tools because a student could load a friend's code. `e93` (an all-passed code round trip).
-- **Reps** (his request and answers: a Practice Room switch, goals of clean loops OR time, a daily log in the code, the
+- **Reps** (his request and answers: a Practice Room switch, goals of clean loops (time goals dropped later, his call), a daily log in the code, the
   student picks and a link can lock): Practice Room has **Free play / Reps** at the top of its left panel (`repsOn` in App;
   Free play is the old Practice Room). `utils/reps.ts` + `components/ModeReps.tsx`. A drill = chord loop (`REPS_PROGS`:
   I–IV–V–I, I–V–vi–IV, I–vi–IV–V, all six, ii7–V7–Imaj7, Imaj7–vi7–ii7–V7; ids saved, never rename) in root position or
   inversions (`close`), whole/half/quarter, or a major scale; keys C / C·G·F / all 12 (with "next key after each finished
-  set"); goal 3/5/10 clean loops or 45 s / 90 s / 3 min (`GOALS`). It runs as a timed level (`usePlayLevel`, one level id
+  set"); goal 3/5/10 clean loops (`GOALS`; old time-goal ids in links fall back to 5). It runs as a timed level (`usePlayLevel`, one level id
   `reps` so tempo is kept): each loop graded, clean at 80% (`CLEAN_PCT`); a clean-loop goal stops as soon as it's met
-  (`finishNow`, room for 3x the loops), a time goal rounds up to whole loops. PlayLevel gained `onResult`, `blurb`,
+  (`finishNow`, room for 3x the loops). PlayLevel gained `onResult`, `blurb`,
   `summary`, `finishNow`, and onFinish's 4th arg (per-hit results + timeline). Finished sets go into the log (`logSet`,
   120 days kept); left panel: Today (sets, clean loops, time), "N days in a row", 14 day squares. A strong set (all clean)
   shows "Ready for more?" step-ups under the result (`nextSteps`: +10 BPM, Chord Names Only, inversions, half notes, more

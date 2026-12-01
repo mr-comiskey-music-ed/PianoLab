@@ -24,16 +24,14 @@ describe('reps drills', () => {
       expect(tl.hits.every((h) => h.notes.every((n) => n >= 48 && n <= 72))).toBe(true);
     }
   }, 30000);
-  it('a time goal rounds up to whole loops; a clean-loop goal leaves room for misses', () => {
-    // 4 bars at 80 BPM = 12 s a loop: 45 s -> 4 loops
-    expect(loopsFor(d({ goal: 's45' }), 80)).toBe(4);
-    expect(loopsFor(d({ goal: 's45', prog: 'six' }), 80)).toBe(2);
+  it('a clean-loop goal leaves room for misses; no time goals', () => {
     expect(loopsFor(d({ goal: 'l5' }), 80)).toBe(15);
+    expect(loopsFor(d({ goal: 's45' }), 80)).toBe(15); // old time goal ids fall back to 5 clean loops
     expect(loopBars(d({ kind: 'scale' }))).toBe(4);
   });
   it('scores each finished loop', () => {
-    const drill = d({ goal: 's45' });
-    const tl = buildTimeline(drillPattern(drill, 80), 80); // 4 loops of 4 whole-note chords
+    const drill = d({ goal: 'l3' });
+    const tl = buildTimeline({ ...drillPattern(drill, 80), bars: 16 }, 80); // 4 loops of 4 whole-note chords
     const hit = (ok: boolean): HitResult => ({ status: ok ? 'perfect' : 'miss', notesRight: ok, ...(ok ? { dt: 0 } : {}) }) as HitResult;
     const results = tl.hits.map((h) => (h.bar < 4 ? hit(true) : h.bar < 8 ? hit(h.bar !== 5) : undefined));
     expect(loopScores(drill, tl, results)).toEqual([100, 75]);

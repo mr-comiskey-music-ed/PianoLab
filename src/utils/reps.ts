@@ -58,15 +58,12 @@ export const rhythmFromLetter = (c: string): RepsRhythm => RHYTHMS.find((r) => r
 /** Grooves a set can play over (none swung: the chords are judged on a straight grid; no Trap: its chords last 2 bars). */
 export const REPS_GROOVES = ['pop', 'rock', 'ballad', 'funk', 'bossa', 'reggae', 'reggaeton', 'disco', 'house'];
 
-/** What counts as done: a number of clean loops, or a length of time (rounded up to whole loops). */
-export type Goal = { loops: number } | { secs: number };
+/** What counts as done: a number of clean loops. (Time goals were tried and dropped, his call: old links with one get 5.) */
+export type Goal = { loops: number };
 export const GOALS: { id: string; label: string; goal: Goal }[] = [
   { id: 'l3', label: '3 clean loops', goal: { loops: 3 } },
   { id: 'l5', label: '5 clean loops', goal: { loops: 5 } },
   { id: 'l10', label: '10 clean loops', goal: { loops: 10 } },
-  { id: 's45', label: '45 seconds', goal: { secs: 45 } },
-  { id: 's90', label: '90 seconds', goal: { secs: 90 } },
-  { id: 's180', label: '3 minutes', goal: { secs: 180 } },
 ];
 export const goalById = (id: string) => GOALS.find((g) => g.id === id) ?? GOALS[1];
 
@@ -87,12 +84,10 @@ export const DEFAULT_DRILL: Drill = { kind: 'chords', prog: '145', shape: 'root'
 export const progById = (id: string) => REPS_PROGS.find((p) => p.id === id) ?? REPS_PROGS[0];
 /** Bars in one loop: the progression (one chord a bar), or 4 for a scale (up and back down). */
 export const loopBars = (d: Drill) => (d.kind === 'scale' ? 4 : progById(d.prog).numerals.length);
-/** How many loops the run holds: enough for the time goal at this tempo, or room to reach the clean-loop goal. */
-export function loopsFor(d: Drill, tempo: number): number {
-  const g = goalById(d.goal).goal;
-  if ('loops' in g) return g.loops * MAX_LOOPS_FACTOR;
-  const loopSecs = (loopBars(d) * 4 * 60) / tempo;
-  return Math.max(1, Math.ceil(g.secs / loopSecs - 0.05));
+/** How many loops the run holds: room to reach the clean-loop goal (it stops as soon as it gets there). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function loopsFor(d: Drill, _tempo?: number): number {
+  return goalById(d.goal).goal.loops * MAX_LOOPS_FACTOR;
 }
 
 /** The drill as a timed pattern (the same engine as the Challenges' timed levels). */
