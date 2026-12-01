@@ -64,6 +64,10 @@ describe('a Reps drill in a link', () => {
   it('round-trips, opens the Practice Room, and drops unknown values', async () => {
     const tok = await encodeAssignment({ title: 'Reps week', levels: [], reps: { drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 'l10' }, tempo: 72, groove: 'funk' } });
     const a = (await decodeAssignment(tok, []))!;
+    expect(openTab(a)).toBe('sandbox');
+    const both = (await decodeAssignment(await encodeAssignment({ title: 'Both', levels: [], learn: ['lesson-1'], reps: { drill: { kind: 'scale', prog: '145', shape: 'root', rhythm: 'whole', keySet: 'C', goal: 'l5' } } }), [], ['lesson-1']))!;
+    expect(openTab(both)).toBe('learn');
+    expect(both.reps).toBeTruthy();
     expect(a.reps).toEqual({ drill: { kind: 'chords', prog: '251', shape: 'close', rhythm: 'half', keySet: 'CGF', goal: 'l10' }, tempo: 72, groove: 'funk' });
     expect(openTab(a)).toBe('sandbox');
     const bad = await encodeAssignment({ title: 'x', levels: [], reps: { drill: { kind: 'scale', prog: 'zzz', shape: 'root', rhythm: 'whole', keySet: 'nope' as 'C', goal: 'g?' } } });

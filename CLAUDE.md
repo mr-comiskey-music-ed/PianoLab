@@ -585,6 +585,7 @@ About page; no composition rubric):
   assigned sound still wins); Warm is also the fallback if a sound fails to load. `e92`.
 - Fifth merge to `main` on 2026-11-30 (his say-so): synth pitch fix, Electric Piano default, phone Learn strips.
 - Sixth merge to `main` on 2026-12-01 (his say-so): Load a code, Reps (round 2 included; time goals dropped).
+- Seventh merge to `main` on 2026-12-01 (his say-so): Reps links open Learn/Challenges first when those are assigned too.
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
@@ -613,6 +614,8 @@ About page; no composition rubric):
   (`backingPick: false`). Note Names start on Hide. A finished set opens its own result screen (`SetResult`, solid, on the
   Stage): the result, "Ready for more? Pick any" (tick any number of steps, 3 columns; 2 on phones), then "Next set with N
   changes" goes back to the start screen. `e97` (Chromebook) / `e97p` (phone).
+  A link with Reps AND levels or Learn opens on those first (his call; no forced Practice Room, `openTab`'s usual order);
+  a Reps-only link still opens the Practice Room. The Practice Room is still on Reps (locked) when they go there. `e98`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

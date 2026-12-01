@@ -166,7 +166,9 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
     const learn = Array.isArray(d.l) ? (d.l as unknown[]).filter((x): x is string => typeof x === 'string' && knownLessons.includes(x)) : [];
     const jam = readJam(d.j);
     const reps = readReps(d.r);
-    const open = reps ? 'sandbox' : TABS[String(d.o)];
+    // A Reps routine no longer forces the Practice Room: with levels or Learn also assigned, those open first (his call);
+    // a Reps-only link still opens the Practice Room (openTab's last fallback).
+    const open = TABS[String(d.o)];
     if (!levels.length && !learn.length && !jam && !reps && open !== 'sandbox') return null;
     return {
       title: typeof d.t === 'string' && d.t.trim() ? d.t.trim().slice(0, 60) : 'Assignment',
