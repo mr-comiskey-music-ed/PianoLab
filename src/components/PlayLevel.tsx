@@ -8,7 +8,7 @@ import { MidiSong, loadMidiSong, midiTimeline } from '../utils/midiSong';
 import { playMidiBand, preloadBand } from '../audio/midiBand';
 import { pc } from '../utils/music';
 import { ModeCtx } from './modeTypes';
-import { Waterfall } from './Waterfall';
+import { Waterfall, viewShift } from './Waterfall';
 import { MiniKeys } from './MiniKeys';
 import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
@@ -326,7 +326,10 @@ export function usePlayLevel(
         const key = h ? h.notes.join() : '';
         if (key !== lastKey) {
           lastKey = key;
-          setLitNow(h ? new Set(h.notes) : undefined);
+          // A chord lights in the octave the falling blocks show it in (moved as a whole when the view is moved), so the
+          // keys keep the chord's shape. Single notes light where they are, as before.
+          const shift = h && h.notes.length > 1 ? viewShift(h.notes, viewRef.current) : 0;
+          setLitNow(h ? new Set(h.notes.map((n) => n + shift)) : undefined);
         }
       }
       raf = requestAnimationFrame(loop);
@@ -334,6 +337,8 @@ export function usePlayLevel(
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [phase, timeline, startAt, tempo, screen]);
+  const viewRef = useRef(ctx.viewStart);
+  viewRef.current = ctx.viewStart;
 
   const running = phase !== 'idle';
   // Scales (Lesson 7) and arpeggios fall as note blocks only: "Chord Names Only" has nothing to show for a scale.

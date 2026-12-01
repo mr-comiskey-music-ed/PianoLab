@@ -616,6 +616,10 @@ About page; no composition rubric):
   changes" goes back to the start screen. `e97` (Chromebook) / `e97p` (phone).
   A link with Reps AND levels or Learn opens on those first (his call; no forced Practice Room, `openTab`'s usual order);
   a Reps-only link still opens the Practice Room. The Practice Room is still on Reps (locked) when they go there. `e98`.
+- **Chords off the keys on screen keep their shape** (his "root position showed G in 2nd inversion" report: the view was
+  an octave off, and the waterfall moved each off-screen note to the same letter in view, so G B D became D G B). Now the
+  whole chord moves by octaves (`viewShift` in Waterfall.tsx), and PlayLevel lights the keys in that same octave (chords
+  only; single notes as before). Grading is note names in any octave, so it counts. `waterfall.test.ts`, `e99`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

@@ -128,9 +128,12 @@ export const Waterfall: React.FC<{
           const color = L.timeline.bars[h.bar]?.color ?? '#d9a441';
           const r = L.results[i];
           const alpha = r ? (r.status === 'miss' && !r.notesRight ? 0.25 : 0.95) : 0.85;
+          // Off the keys on screen (a low bass line before Oct −, or the view moved an octave): move the whole chord by
+          // octaves so it keeps its shape (note by note, G B D in C2–C4 was drawn as D G B, a 2nd inversion: his report).
+          const shift = viewShift(h.notes, L.viewStart);
           for (const n of h.notes) {
-            // A note off the keys on screen (a low bass line before Oct −) is drawn on the same letter in view.
-            let m = n;
+            // Anything still off the keys (a chord wider than the view) is drawn on the same letter in view.
+            let m = n + shift;
             while (m < L.viewStart) m += 12;
             while (m >= L.viewStart + KEY_COUNT) m -= 12;
             const k = keyBox(m, L.viewStart);
@@ -165,3 +168,17 @@ export const Waterfall: React.FC<{
 
   return <canvas ref={canvas} className="block h-full w-full" data-testid="waterfall" aria-label="Waterfall: the chords to play fall onto the line above the keys" />;
 };
+
+/** Whole octaves to move a chord so as many of its notes as possible are on the keys in view (the smallest move wins). */
+export function viewShift(notes: number[], viewStart: number): number {
+  let best = 0;
+  let bestIn = -1;
+  for (const s of [0, -12, 12, -24, 24, -36, 36]) {
+    const n = notes.filter((m) => m + s >= viewStart && m + s < viewStart + KEY_COUNT).length;
+    if (n > bestIn) {
+      best = s;
+      bestIn = n;
+    }
+  }
+  return best;
+}
