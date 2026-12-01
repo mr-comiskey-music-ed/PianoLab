@@ -630,6 +630,9 @@ About page; no composition rubric):
   the Challenges result screen (once that lesson's assigned levels are passed, this try or before), and the Reps result
   screen (once the goal is met; "Next set" turns dark beside it). `ctx.next` / `ctx.goNext` / `ctx.repsChanged`.
   `nextStep.test.ts`, `e100`-`e102`.
+- **Reps result once the goal is met** (his call): every step-up shows ("Make it harder? Pick any", not only after a
+  strong set), then "Next level: N changes ›" (or "Same again"), the assignment's next part if one is left, and
+  "Done for today: get my code ›" (opens the Grade Report). A set that missed the goal shows only "Next set". `e103`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

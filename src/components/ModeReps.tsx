@@ -115,9 +115,9 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
     (drill.kind === 'scale'
       ? `${loopTimeline.key.label} scale, up and down, looped`
       : `${loopTimeline.bars.map((b) => b.symbol).join(' – ')}, looped · until ${goal.label}`) + grooveName;
-  // A strong set: suggest a step up (a link's drill can only go faster or drop the blocks).
+  // Goal met: offer every step up (his call; a link's routine can only go faster or drop the blocks).
   const [screenNow, setScreenNow] = useState<ScreenHelp>('blocks');
-  const steps = last?.strong ? nextSteps(drill, tempoNow, screenNow === 'names' ? 'names' : 'blocks').filter((s) => !locked || !s.drill) : [];
+  const steps = last?.goalMet ? nextSteps(drill, tempoNow, screenNow === 'names' ? 'names' : 'blocks').filter((s) => !locked || !s.drill) : [];
   const play = usePlayLevel(ctx, level, {
     minTempo: floor,
     summary: loopSummary,
@@ -426,7 +426,8 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   const g = goal.goal;
   // With an assignment: once a set meets the goal, point on to the next unfinished part (or turning in the code).
   const afterRaw = last?.goalMet ? ctx.next({ reps: true }) : null;
-  const afterReps = afterRaw && !(afterRaw.mode === 'sandbox' && afterRaw.reps) ? afterRaw : null;
+  // "Done for today" already goes to the code, so only other unfinished parts get their own button.
+  const afterReps = afterRaw && afterRaw.mode !== 'report' && !(afterRaw.mode === 'sandbox' && afterRaw.reps) ? afterRaw : null;
   const stage = (
     <div className="relative h-full w-full" data-testid="reps-stage">
       {play.stage}
@@ -442,6 +443,10 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           go={(s) => {
             setShowResult(false);
             ctx.goNext(s);
+          }}
+          done={() => {
+            setShowResult(false);
+            ctx.goTo('report');
           }}
         />
       )}
@@ -481,7 +486,9 @@ const SetResult: React.FC<{
   /** An assignment's next part, once this set met the goal. */
   after: NextStep | null;
   go: (s: NextStep) => void;
-}> = ({ phone, last, steps, picked, toggle, next, after, go }) => (
+  /** "Done for today": to the Grade Report for the code. */
+  done: () => void;
+}> = ({ phone, last, steps, picked, toggle, next, after, go, done }) => (
   <div className="absolute inset-0 z-20 bg-[#1e1710]" data-testid="reps-result-screen">
     <StageBox phone={phone} className={phone ? '' : 'gap-6 px-6'}>
       <Col phone={phone} className="max-w-[34%]">
@@ -499,7 +506,7 @@ const SetResult: React.FC<{
       {steps.length > 0 && (
         <Col phone={phone}>
           <div className="flex flex-col items-center gap-2.5" data-testid="reps-next">
-            <div className="h text-[13px] uppercase tracking-wider text-brass">Ready for more? Pick any</div>
+            <div className="h text-[13px] uppercase tracking-wider text-brass">Make it harder? Pick any</div>
             <div className={`grid gap-2 ${phone ? 'grid-cols-2 !gap-1.5' : steps.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
               {steps.map((s) => {
                 const on = picked.includes(s.label);
@@ -526,14 +533,21 @@ const SetResult: React.FC<{
         </Col>
       )}
       <Col phone={phone}>
-        <button className={`btn px-5 py-2 text-[16px] ${after ? 'btn-dark' : 'btn-brass'}`} onClick={next} data-testid="reps-next-set">
-          {picked.length ? `Next set with ${picked.length} change${picked.length === 1 ? '' : 's'}` : 'Next set'}
-        </button>
-        {after && (
-          <button className="btn btn-brass px-5 py-2 text-[16px]" onClick={() => go(after)} data-testid="reps-next-step">
-            {after.mode === 'report' ? 'All done: get your code ›' : `Next: ${after.label} ›`}
+        <div className={`flex items-center gap-2 ${phone ? 'flex-col' : ''}`}>
+          <button className="btn btn-brass px-5 py-2 text-[16px]" onClick={next} data-testid="reps-next-set">
+            {picked.length ? `Next level: ${picked.length} change${picked.length === 1 ? '' : 's'} ›` : last.goalMet ? 'Same again' : 'Next set'}
           </button>
-        )}
+          {after && (
+            <button className="btn btn-dark px-4 py-2 text-[15px]" onClick={() => go(after)} data-testid="reps-next-step">
+              Next: {after.label} ›
+            </button>
+          )}
+          {last.goalMet && (
+            <button className="btn btn-dark px-4 py-2 text-[15px]" onClick={done} data-testid="reps-done-today">
+              Done for today: get my code ›
+            </button>
+          )}
+        </div>
       </Col>
     </StageBox>
   </div>
