@@ -1,7 +1,7 @@
 import { Labels } from '../components/modeTypes';
 import { EchoHelp, Lesson, ScreenHelp } from '../types';
 import { checksum, compress, decompress, extractParam } from './codec';
-import { Drill, GOALS, KEY_SETS, REPS_PROGS } from './reps';
+import { Drill, GOALS, KEY_SETS, REPS_PROGS, rhythmFromLetter, REPS_GROOVES } from './reps';
 
 /**
  * The teacher's assignment link (SPEC section 8, core version): `?a=<compressed>.<checksum>`.
@@ -15,7 +15,7 @@ import { Drill, GOALS, KEY_SETS, REPS_PROGS } from './reps';
  * (1 See First Note, 2 By Ear), w = timed levels show at most Chord Names Only (1), o = the tab it opens on
  * (l Learn, c Challenges, s Sandbox, j Jam Room), m = a note from the teacher, j = a Jam Room setup (see `JamSetup`),
  * h = the chord shape helper on timed levels (1 always on, 0 hidden; left out = the student chooses).
- * r = a Reps drill (Practice Room): k kind c/s, p progression id, s shape r/c, y rhythm w/h/q, ks key set, g goal id,
+ * r = a Reps drill (Practice Room): k kind c/s, p progression id, s shape r/c, y rhythm w/h/q/e/t/u, ks key set, g goal id, v groove id (optional),
  *   b slowest tempo. The student can't change it (only go faster); opening the link goes to the Practice Room's Reps.
  */
 
@@ -72,6 +72,8 @@ export interface Assignment {
 export interface RepsSetup {
   drill: Pick<Drill, 'kind' | 'prog' | 'shape' | 'rhythm' | 'keySet' | 'goal'>;
   tempo?: number;
+  /** A groove to play over (a REPS_GROOVES id; the student can still change it). Unset = clicks. */
+  groove?: string;
 }
 function readReps(v: unknown): RepsSetup | undefined {
   if (typeof v !== 'object' || v === null) return undefined;
@@ -82,11 +84,12 @@ function readReps(v: unknown): RepsSetup | undefined {
       kind: d.k === 's' ? 'scale' : 'chords',
       prog: REPS_PROGS.some((p) => p.id === d.p) ? String(d.p) : REPS_PROGS[0].id,
       shape: d.s === 'c' ? 'close' : 'root',
-      rhythm: d.y === 'h' ? 'half' : d.y === 'q' ? 'quarter' : 'whole',
+      rhythm: rhythmFromLetter(String(d.y)),
       keySet: KEY_SETS.some((k) => k.id === d.ks) ? (d.ks as Drill['keySet']) : 'C',
       goal: GOALS.some((g) => g.id === d.g) ? String(d.g) : 'l5',
     },
     ...(b >= 40 && b <= 200 ? { tempo: b } : {}),
+    ...(typeof d.v === 'string' && REPS_GROOVES.includes(d.v) ? { groove: d.v } : {}),
   };
 }
 
@@ -106,7 +109,7 @@ export async function encodeAssignment(a: Assignment): Promise<string> {
   if (a.shapes) packed.h = a.shapes === 'on' ? 1 : 0;
   if (a.reps) {
     const r = a.reps.drill;
-    packed.r = { k: r.kind === 'scale' ? 's' : 'c', p: r.prog, s: r.shape === 'close' ? 'c' : 'r', y: r.rhythm[0], ks: r.keySet, g: r.goal, ...(a.reps.tempo ? { b: Math.round(a.reps.tempo) } : {}) };
+    packed.r = { k: r.kind === 'scale' ? 's' : 'c', p: r.prog, s: r.shape === 'close' ? 'c' : 'r', y: r.rhythm[0], ks: r.keySet, g: r.goal, ...(a.reps.tempo ? { b: Math.round(a.reps.tempo) } : {}), ...(a.reps.groove ? { v: a.reps.groove } : {}) };
   }
   if (a.jam) {
     const j = a.jam;

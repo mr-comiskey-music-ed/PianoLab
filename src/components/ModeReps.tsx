@@ -6,7 +6,10 @@ import {
   Drill,
   GOALS,
   KEY_SETS,
+  REPS_GROOVES,
   REPS_PROGS,
+  RHYTHMS,
+  RepsRhythm,
   RepsLog,
   Step,
   dayTotals,
@@ -28,6 +31,8 @@ import {
 import { usePlayLevel } from './PlayLevel';
 import { buildTimeline } from '../utils/patternEngine';
 import { Labels, ModeCtx, ModeParts } from './modeTypes';
+import { GROOVES } from '../audio/groove';
+import { Col, StageBox } from './StageRow';
 
 /** The slowest tempo a drill starts at (a teacher's link can raise it). */
 const FLOOR_BPM = 60;
@@ -45,20 +50,38 @@ interface SetDone {
 }
 
 /**
- * Reps (his request): the Practice Room's second half. Pick a drill (a chord loop or a scale; key, root position or
+ * Reps (his request): the Practice Room's second half. Pick a routine (a chord loop or a scale; key, root position or
  * inversions, rhythm), a goal (5 clean loops, 45 seconds...) and loop it in time with the falling blocks. Each loop is
  * graded; finished sets go into this browser's practice log, which the Grade Report code carries to the teacher.
- * A teacher's link can set the drill (the student can still go faster). A strong set suggests a next step up.
+ * A teacher's link can set the routine (the student can still go faster). A strong set suggests a next step up.
  */
 export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   const set = ctx.assignment?.reps;
   const locked = !!set;
-  const [drill, setDrill] = useState<Drill>(() => (set ? { ...DEFAULT_DRILL, ...set.drill, key: keysIn(set.drill.keySet ?? 'C')[0].id } : DEFAULT_DRILL));
+  const [drill, setDrill] = useState<Drill>(() =>
+    set
+      ? {
+          ...DEFAULT_DRILL,
+          ...set.drill,
+          key: keysIn(set.drill.keySet ?? 'C')[0].id,
+        }
+      : DEFAULT_DRILL,
+  );
   const [rotate, setRotate] = useState(true);
   const [log, setLog] = useState<RepsLog>(() => loadLog());
   const [last, setLast] = useState<SetDone | null>(null);
-  const [labels, setLabels] = useState<Labels>('all');
-  const [live, setLive] = useState<{ clean: number; loops: number }>({ clean: 0, loops: 0 });
+  // Note names start hidden (his call); students can still show them.
+  const [labels, setLabels] = useState<Labels>('off');
+  /** A groove to play over ('' = just the clicks). A teacher's link can start it on one; it never changes the grade. */
+  const [groove, setGroove] = useState(set?.groove ?? '');
+  /** The last set's result screen is showing (closed by "Next set" or any change). */
+  const [showResult, setShowResult] = useState(false);
+  /** The "Ready for more?" steps ticked on the result screen (labels). */
+  const [picked, setPicked] = useState<string[]>([]);
+  const [live, setLive] = useState<{ clean: number; loops: number }>({
+    clean: 0,
+    loops: 0,
+  });
   const floor = Math.max(FLOOR_BPM, set?.tempo ?? 0, ctx.minTempo ?? 0);
   const [tempoNow, setTempoNow] = useState(floor);
   const goal = goalById(drill.goal);
@@ -77,27 +100,27 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       labels: 'all',
       ...(ctx.assignment?.screen === 'names' && drill.kind === 'chords' ? { screen: 'names' as ScreenHelp } : {}),
       pattern: { ...drillPattern(drill, tempoNow), tempo: floor },
+      ...(groove ? { groove } : {}),
     }),
-    [drill, tempoNow, floor, goal.label, ctx.assignment?.screen],
+    [drill, tempoNow, floor, goal.label, ctx.assignment?.screen, groove],
   );
 
   const results = useRef<(import('../utils/timing').HitResult | undefined)[]>([]);
   const doneLoops = useRef(0);
   const endedEarly = useRef(false);
   const loopTimeline = useMemo(() => buildTimeline({ ...drillPattern(drill, 80), bars: loopBars(drill) }, 80), [drill]);
+  const grooveName = groove ? ` · ${GROOVES.find((g) => g.id === groove)?.name ?? groove} groove` : '';
   const loopSummary =
-    drill.kind === 'scale'
+    (drill.kind === 'scale'
       ? `${loopTimeline.key.label} scale, up and down, looped`
-      : `${loopTimeline.bars.map((b) => b.symbol).join(' – ')}, looped · ${'loops' in goal.goal ? `until ${goal.label}` : `for about ${goal.label}`}`;
+      : `${loopTimeline.bars.map((b) => b.symbol).join(' – ')}, looped · ${'loops' in goal.goal ? `until ${goal.label}` : `for about ${goal.label}`}`) + grooveName;
   // A strong set: suggest a step up (a link's drill can only go faster or drop the blocks).
   const [screenNow, setScreenNow] = useState<ScreenHelp>('blocks');
   const steps = last?.strong ? nextSteps(drill, tempoNow, screenNow === 'names' ? 'names' : 'blocks').filter((s) => !locked || !s.drill) : [];
-  const takeRef = useRef<(s: Step) => void>(() => {});
-  const take = (s: Step) => takeRef.current(s);
   const play = usePlayLevel(ctx, level, {
     minTempo: floor,
-    blurb: last ? <SetSummary last={last} steps={steps} take={take} /> : undefined,
     summary: loopSummary,
+    backingPick: false,
     onResult: (i, r, timeline) => {
       // Once the goal is met the run ends; the rest of it is marked missed, which doesn't count.
       if (endedEarly.current) return;
@@ -120,25 +143,58 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       const goalMet = 'loops' in g ? clean >= g.loops : scores.length > 0 && secs >= g.secs * 0.9;
       // Strong: every loop clean (a time goal), or the clean loops came with at most one miss along the way.
       const strong = goalMet && ('loops' in g ? scores.length <= g.loops + 1 : clean === scores.length);
-      if (scores.length) setLog(logSet({ key: drillKey(drill), clean, loops: scores.length, secs, tempo: settings.tempo, best: Math.max(...scores) }));
-      setLast({ name: drillName(drill), clean, loops: scores.length, secs, tempo: settings.tempo, goalMet, goalLabel: goal.label, strong });
+      if (scores.length)
+        setLog(
+          logSet({
+            key: drillKey(drill),
+            clean,
+            loops: scores.length,
+            secs,
+            tempo: settings.tempo,
+            best: Math.max(...scores),
+          }),
+        );
+      setLast({
+        name: drillName(drill),
+        clean,
+        loops: scores.length,
+        secs,
+        tempo: settings.tempo,
+        goalMet,
+        goalLabel: goal.label,
+        strong,
+      });
+      setPicked([]);
+      setShowResult(true);
       // More than one key: the next set moves on to the next key (his "additional keys").
       if (rotate && goalMet) {
         const ks = keysIn(drill.keySet);
-        if (ks.length > 1) setDrill((d) => ({ ...d, key: ks[(ks.findIndex((k) => k.id === d.key) + 1) % ks.length].id }));
+        if (ks.length > 1)
+          setDrill((d) => ({
+            ...d,
+            key: ks[(ks.findIndex((k) => k.id === d.key) + 1) % ks.length].id,
+          }));
       }
     },
   });
 
   // A teacher's link arrives after the screen is made: take its drill.
   useEffect(() => {
-    if (set) setDrill({ ...DEFAULT_DRILL, ...set.drill, key: keysIn(set.drill.keySet ?? 'C')[0].id });
+    if (set) {
+      setDrill({
+        ...DEFAULT_DRILL,
+        ...set.drill,
+        key: keysIn(set.drill.keySet ?? 'C')[0].id,
+      });
+      if (set.groove) setGroove(set.groove);
+    }
   }, [set]);
   // Track the tempo picked on the start screen (the run's length depends on it), and reset the live count per run.
   useEffect(() => setTempoNow(play.tempo), [play.tempo]);
   useEffect(() => setScreenNow(play.screen), [play.screen]);
   useEffect(() => {
     if (play.running) {
+      setShowResult(false);
       results.current = [];
       doneLoops.current = 0;
       endedEarly.current = false;
@@ -157,17 +213,23 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   const change = (p: Partial<Drill>) => {
     if (play.running) play.stop();
     setLast(null);
+    setShowResult(false);
     setDrill((d) => {
       const n = { ...d, ...p };
       if (p.keySet && !keysIn(p.keySet).some((k) => k.id === n.key)) n.key = keysIn(p.keySet)[0].id;
       return n;
     });
   };
-  takeRef.current = (s: Step) => {
-    if (s.tempo) play.setTempo(s.tempo);
-    if (s.screen) play.setScreen(s.screen);
-    if (s.drill) change(s.drill);
-    setLast(null);
+  /** "Next set": take every step ticked on the result screen at once, then back to the start screen. */
+  const nextSet = () => {
+    const take = steps.filter((s) => picked.includes(s.label));
+    const tempo = take.find((s) => s.tempo)?.tempo;
+    if (tempo) play.setTempo(tempo);
+    if (take.some((s) => s.screen)) play.setScreen('names');
+    const d = Object.assign({}, ...take.map((s) => s.drill ?? {})) as Partial<Drill>;
+    if (Object.keys(d).length) change(d);
+    setShowResult(false);
+    setPicked([]);
   };
 
   const days14 = lastDays(14);
@@ -180,51 +242,93 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       fn(e.target.value);
       e.currentTarget.blur(); // the typing keyboard goes back to the piano
     };
+  const lab = 'h w-16 shrink-0 text-[11px] uppercase text-muted';
   const seg = (on: boolean) => `btn flex-1 px-1 py-1 text-[13px] ${on ? 'btn-brass' : ''}`;
 
   const left = (
     <div className="flex flex-col gap-2" data-testid="reps-panel">
-      <p className="text-[14px] leading-snug text-wal1">Loop one thing in time until it's easy. A loop counts as clean at {CLEAN_PCT}% or better.</p>
+      <p className="text-[14px] leading-snug text-wal1">Loop it until it's easy. A loop is clean at {CLEAN_PCT}%+.</p>
       {locked && (
         <div className="rounded-md border border-brass2 bg-[#fbeecb] px-2 py-1 text-[13px] text-wal3" data-testid="reps-locked">
           Set by your teacher: {drillName(drill)} · {goal.label}
         </div>
       )}
-      <div className="flex gap-1" role="radiogroup" aria-label="What to drill">
+      <div className="flex gap-1" role="radiogroup" aria-label="What to practise">
         {(['chords', 'scale'] as const).map((k) => (
-          <button key={k} role="radio" aria-checked={drill.kind === k} disabled={locked} className={seg(drill.kind === k)} onClick={() => change({ kind: k })} data-testid={`reps-kind-${k}`}>
+          <button
+            key={k}
+            role="radio"
+            aria-checked={drill.kind === k}
+            disabled={locked}
+            className={seg(drill.kind === k)}
+            onClick={() => change({ kind: k })}
+            data-testid={`reps-kind-${k}`}
+          >
             {k === 'chords' ? 'Chord loop' : 'Scale'}
           </button>
         ))}
       </div>
       {drill.kind === 'chords' && (
         <>
-          <select className={sel} value={drill.prog} disabled={locked} onChange={pick((v) => change({ prog: v }))} data-testid="reps-prog" aria-label="Chord loop">
-            {REPS_PROGS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <label className="flex items-center gap-2">
+            <span className={lab}>Loop</span>
+            <select
+              className={sel}
+              value={drill.prog}
+              disabled={locked}
+              onChange={pick((v) => change({ prog: v }))}
+              data-testid="reps-prog"
+              aria-label="Chord loop"
+            >
+              {REPS_PROGS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="flex gap-1" role="radiogroup" aria-label="Chord shapes">
             {(['root', 'close'] as const).map((s) => (
-              <button key={s} role="radio" aria-checked={drill.shape === s} disabled={locked} className={seg(drill.shape === s)} onClick={() => change({ shape: s })} data-testid={`reps-shape-${s}`}>
+              <button
+                key={s}
+                role="radio"
+                aria-checked={drill.shape === s}
+                disabled={locked}
+                className={seg(drill.shape === s)}
+                onClick={() => change({ shape: s })}
+                data-testid={`reps-shape-${s}`}
+              >
                 {s === 'root' ? 'Root position' : 'Inversions'}
               </button>
             ))}
           </div>
-          <div className="flex gap-1" role="radiogroup" aria-label="Rhythm">
-            {(['whole', 'half', 'quarter'] as const).map((r) => (
-              <button key={r} role="radio" aria-checked={drill.rhythm === r} disabled={locked} className={seg(drill.rhythm === r)} onClick={() => change({ rhythm: r })} data-testid={`reps-rhythm-${r}`}>
-                {r === 'whole' ? 'Whole' : r === 'half' ? 'Half' : 'Quarter'}
-              </button>
-            ))}
-          </div>
+          <label className="flex items-center gap-2">
+            <span className={lab}>Rhythm</span>
+            <select
+              className={sel}
+              value={drill.rhythm}
+              disabled={locked}
+              onChange={pick((v) => change({ rhythm: v as RepsRhythm }))}
+              data-testid="reps-rhythm"
+            >
+              {RHYTHMS.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name[0].toUpperCase() + r.name.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
         </>
       )}
       <label className="flex items-center gap-2">
-        <span className="h w-12 text-[11px] uppercase text-muted">Keys</span>
-        <select className={sel} value={drill.keySet} disabled={locked} onChange={pick((v) => change({ keySet: v as Drill['keySet'] }))} data-testid="reps-keyset">
+        <span className={lab}>Keys</span>
+        <select
+          className={sel}
+          value={drill.keySet}
+          disabled={locked}
+          onChange={pick((v) => change({ keySet: v as Drill['keySet'] }))}
+          data-testid="reps-keyset"
+        >
           {KEY_SETS.map((k) => (
             <option key={k.id} value={k.id}>
               {k.label}
@@ -235,7 +339,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       {drill.keySet !== 'C' && (
         <>
           <label className="flex items-center gap-2">
-            <span className="h w-12 text-[11px] uppercase text-muted">Now</span>
+            <span className={lab}>Now</span>
             <select className={sel} value={drill.key} onChange={pick((v) => change({ key: v }))} data-testid="reps-key">
               {keysIn(drill.keySet).map((k) => (
                 <option key={k.id} value={k.id}>
@@ -245,13 +349,21 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
             </select>
           </label>
           <label className="flex items-center gap-2 text-[13px] text-wal1">
-            <input type="checkbox" checked={rotate} onChange={(e) => { setRotate(e.target.checked); e.currentTarget.blur(); }} data-testid="reps-rotate" />
+            <input
+              type="checkbox"
+              checked={rotate}
+              onChange={(e) => {
+                setRotate(e.target.checked);
+                e.currentTarget.blur();
+              }}
+              data-testid="reps-rotate"
+            />
             Next key after each finished set
           </label>
         </>
       )}
       <label className="flex items-center gap-2">
-        <span className="h w-12 text-[11px] uppercase text-muted">Goal</span>
+        <span className={lab}>Set goal</span>
         <select className={sel} value={drill.goal} disabled={locked} onChange={pick((v) => change({ goal: v }))} data-testid="reps-goal">
           {GOALS.map((g) => (
             <option key={g.id} value={g.id}>
@@ -260,11 +372,34 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           ))}
         </select>
       </label>
+      <label className="flex items-center gap-2">
+        <span className={lab}>Backing</span>
+        <select
+          className={sel}
+          value={groove}
+          onChange={pick((v) => {
+            if (play.running) play.stop();
+            setGroove(v);
+          })}
+          data-testid="reps-groove"
+        >
+          <option value="">Clicks</option>
+          {REPS_GROOVES.map((id) => (
+            <option key={id} value={id}>
+              {GROOVES.find((g) => g.id === id)?.name ?? id} groove
+            </option>
+          ))}
+        </select>
+      </label>
 
       <div className="mt-1 rounded-lg border border-line bg-panel p-2" data-testid="reps-log">
         <div className="flex items-baseline justify-between">
           <span className="h text-[13px] uppercase tracking-wide text-muted">Today</span>
-          {run > 0 && <span className="h text-[13px] text-good" data-testid="reps-streak">{run} day{run === 1 ? '' : 's'} in a row</span>}
+          {run > 0 && (
+            <span className="h text-[13px] text-good" data-testid="reps-streak">
+              {run} day{run === 1 ? '' : 's'} in a row
+            </span>
+          )}
         </div>
         <div className="text-[14px] text-wal2" data-testid="reps-today">
           {t.sets ? `${t.sets} set${t.sets === 1 ? '' : 's'} · ${t.clean} clean loop${t.clean === 1 ? '' : 's'} · ${fmtSecs(t.secs)}` : 'No sets yet today.'}
@@ -272,10 +407,16 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
         <div className="mt-1.5 flex gap-[3px]" title="The last 14 days (today on the right)" data-testid="reps-days">
           {days14.map((d) => {
             const n = dayTotals(log, [d]).sets;
-            return <span key={d} title={`${d}: ${n} set${n === 1 ? '' : 's'}`} className={`h-3 flex-1 rounded-sm ${n >= 3 ? 'bg-good' : n > 0 ? 'bg-[#a9c98a]' : 'bg-line'} ${d === today() ? 'ring-1 ring-wal2' : ''}`} />;
+            return (
+              <span
+                key={d}
+                title={`${d}: ${n} set${n === 1 ? '' : 's'}`}
+                className={`h-3 flex-1 rounded-sm ${n >= 3 ? 'bg-good' : n > 0 ? 'bg-[#a9c98a]' : 'bg-line'} ${d === today() ? 'ring-1 ring-wal2' : ''}`}
+              />
+            );
           })}
         </div>
-        <div className="mt-0.5 text-[11px] text-muted">Last 14 days. Your code on the Grade Report carries this log to your teacher.</div>
+        <div className="mt-0.5 text-[11px] text-muted">Last 14 days · sent with your Grade Report code</div>
       </div>
     </div>
   );
@@ -284,6 +425,16 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   const stage = (
     <div className="relative h-full w-full" data-testid="reps-stage">
       {play.stage}
+      {last && showResult && !play.running && (
+        <SetResult
+          phone={ctx.phone}
+          last={last}
+          steps={steps}
+          picked={picked}
+          toggle={(l) => setPicked((p) => (p.includes(l) ? p.filter((x) => x !== l) : [...p, l]))}
+          next={nextSet}
+        />
+      )}
       {play.running && (
         <div className="pointer-events-none absolute left-3 top-2 z-10 rounded-md bg-[#1e1710]/85 px-3 py-1 text-[15px] text-panel" data-testid="reps-live">
           {'loops' in g ? (
@@ -292,7 +443,8 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
             </>
           ) : (
             <>
-              Loop <span className="h text-[20px] text-brass">{Math.min(live.loops + 1, Math.max(1, Math.ceil(level.pattern!.bars / loopBars(drill))))}</span> of {Math.ceil(level.pattern!.bars / loopBars(drill))} · {live.clean} clean
+              Loop <span className="h text-[20px] text-brass">{Math.min(live.loops + 1, Math.max(1, Math.ceil(level.pattern!.bars / loopBars(drill))))}</span>{' '}
+              of {Math.ceil(level.pattern!.bars / loopBars(drill))} · {live.clean} clean
             </>
           )}
         </div>
@@ -304,7 +456,12 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
     left,
     stage,
     labels,
-    labelControl: { value: labels, allowed: ['all', 'c', 'off'], set: setLabels, title: 'View:' },
+    labelControl: {
+      value: labels,
+      allowed: ['all', 'c', 'off'],
+      set: setLabels,
+      title: 'View:',
+    },
     lit: play.lit,
     detector: false,
     strip: false,
@@ -312,22 +469,63 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   };
 }
 
-const SetSummary: React.FC<{ last: SetDone; steps: Step[]; take: (s: Step) => void }> = ({ last, steps, take }) => (
-  <span className="block" data-testid="reps-result">
-    {last.goalMet ? '✓ ' : ''}
-    {last.clean} of {last.loops} loop{last.loops === 1 ? '' : 's'} clean at {last.tempo} BPM
-    <span className="mt-1 block text-[16px] text-line2">
-      {last.goalMet ? `Goal met: ${last.goalLabel}.` : `Goal: ${last.goalLabel}. Keep going!`} {fmtSecs(last.secs)} of playing.
-    </span>
-    {steps.length > 0 && (
-      <span className="mt-2 flex flex-wrap items-center justify-center gap-1.5" data-testid="reps-next">
-        <span className="h text-[13px] uppercase tracking-wide text-brass">Ready for more?</span>
-        {steps.slice(0, 4).map((s) => (
-          <button key={s.label} className="btn btn-dark px-2 py-0.5 text-[13px]" onClick={() => take(s)} data-testid="reps-step">
-            {s.label}
-          </button>
-        ))}
-      </span>
-    )}
-  </span>
+/** The last set's result, on its own screen: what happened, then "Ready for more?" steps to tick (any number), then Next set. */
+const SetResult: React.FC<{
+  phone?: boolean;
+  last: SetDone;
+  steps: Step[];
+  picked: string[];
+  toggle: (label: string) => void;
+  next: () => void;
+}> = ({ phone, last, steps, picked, toggle, next }) => (
+  <div className="absolute inset-0 z-20 bg-[#1e1710]" data-testid="reps-result-screen">
+    <StageBox phone={phone} className={phone ? '' : 'gap-6 px-6'}>
+      <Col phone={phone} className="max-w-[34%]">
+        <div className="flex flex-col items-center gap-1">
+          <div className="h text-[13px] uppercase tracking-wider text-brass">Set done</div>
+          <div className="h text-[30px] leading-tight text-panel" data-testid="reps-result">
+            {last.goalMet ? '✓ ' : ''}
+            {last.clean} of {last.loops} loop{last.loops === 1 ? '' : 's'} clean at {last.tempo} BPM
+          </div>
+          <div className="text-[16px] text-line2">
+            {last.goalMet ? `Goal met: ${last.goalLabel}` : `Goal: ${last.goalLabel}. Keep going!`} · {fmtSecs(last.secs)} of playing
+          </div>
+        </div>
+      </Col>
+      {steps.length > 0 && (
+        <Col phone={phone}>
+          <div className="flex flex-col items-center gap-2.5" data-testid="reps-next">
+            <div className="h text-[13px] uppercase tracking-wider text-brass">Ready for more? Pick any</div>
+            <div className={`grid gap-2 ${phone ? 'grid-cols-2 !gap-1.5' : steps.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+              {steps.map((s) => {
+                const on = picked.includes(s.label);
+                return (
+                  <button
+                    key={s.label}
+                    role="checkbox"
+                    aria-checked={on}
+                    className={`btn flex items-center gap-2 text-left ${phone ? 'px-2 py-1 text-[13px] leading-tight' : 'px-3 py-1.5 text-[14px]'} ${on ? 'btn-brass' : 'btn-dark'}`}
+                    onClick={() => toggle(s.label)}
+                    data-testid="reps-step"
+                  >
+                    <span
+                      className={`grid h-4 w-4 shrink-0 place-items-center rounded-sm border text-[11px] leading-none ${on ? 'border-[#2a1e08]' : 'border-line2'}`}
+                    >
+                      {on ? '✓' : ''}
+                    </span>
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Col>
+      )}
+      <Col phone={phone}>
+        <button className="btn btn-brass px-5 py-2 text-[16px]" onClick={next} data-testid="reps-next-set">
+          {picked.length ? `Next set with ${picked.length} change${picked.length === 1 ? '' : 's'}` : 'Next set'}
+        </button>
+      </Col>
+    </StageBox>
+  </div>
 );

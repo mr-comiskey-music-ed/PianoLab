@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_DRILL, Drill, KEY_SETS, REPS_PROGS, drillFromKey, drillKey, drillPattern, keysIn, logFromCode, logToCode, loopBars, loopScores, loopsFor, nextSteps, streak, RepsLog } from './reps';
+import { DEFAULT_DRILL, Drill, KEY_SETS, REPS_PROGS, RHYTHMS, drillFromKey, drillKey, drillPattern, keysIn, logFromCode, logToCode, loopBars, loopScores, loopsFor, nextSteps, streak, RepsLog } from './reps';
 import { buildTimeline } from './patternEngine';
 import { HitResult } from './timing';
 import { validatePattern } from '../data/pattern';
@@ -8,11 +8,11 @@ const d = (x: Partial<Drill>): Drill => ({ ...DEFAULT_DRILL, ...x });
 
 describe('reps drills', () => {
   it('every progression, shape, rhythm and key builds a pattern that fits the 25 keys', () => {
-    for (const set of KEY_SETS)
-      for (const k of keysIn(set.id))
+    expect(KEY_SETS.flatMap((s) => keysIn(s.id)).every((k) => keysIn('all').includes(k))).toBe(true);
+    for (const k of keysIn('all'))
         for (const p of REPS_PROGS)
           for (const shape of ['root', 'close'] as const)
-            for (const rhythm of ['whole', 'half', 'quarter'] as const) {
+            for (const { id: rhythm } of RHYTHMS) {
               const pat = drillPattern(d({ prog: p.id, shape, rhythm, key: k.id }), 80);
               expect(validatePattern(pat)).toEqual([]);
               const tl = buildTimeline(pat, 80);
@@ -23,7 +23,7 @@ describe('reps drills', () => {
       const tl = buildTimeline(drillPattern(d({ kind: 'scale', key: k.id }), 80), 80);
       expect(tl.hits.every((h) => h.notes.every((n) => n >= 48 && n <= 72))).toBe(true);
     }
-  });
+  }, 30000);
   it('a time goal rounds up to whole loops; a clean-loop goal leaves room for misses', () => {
     // 4 bars at 80 BPM = 12 s a loop: 45 s -> 4 loops
     expect(loopsFor(d({ goal: 's45' }), 80)).toBe(4);
@@ -39,7 +39,8 @@ describe('reps drills', () => {
     expect(loopScores(drill, tl, results)).toEqual([100, 75]);
   });
   it('drill keys round-trip', () => {
-    for (const x of [d({}), d({ prog: '251', shape: 'close', rhythm: 'quarter', key: 'Bb' }), d({ kind: 'scale', key: 'F#' })]) {
+    expect(new Set(RHYTHMS.map((r) => r.id[0])).size).toBe(RHYTHMS.length);
+    for (const x of [d({}), ...RHYTHMS.map((r) => d({ prog: '251', shape: 'close', rhythm: r.id, key: 'Bb' })), d({ kind: 'scale', key: 'F#' })]) {
       const back = drillFromKey(drillKey(x))!;
       expect(back.kind).toBe(x.kind);
       expect(back.key).toBe(x.key);
@@ -65,5 +66,8 @@ describe('reps drills', () => {
     expect(s[0]).toBe('Faster: 90 BPM');
     expect(s).toContain('Smooth moves with inversions');
     expect(s).toContain('More keys: C, G and F');
+    expect(s).toContain('Rhythm: half notes');
+    expect(nextSteps(d({ keySet: 'CGF', rhythm: 'eighths' }), 80, 'blocks').map((x) => x.label)).toEqual(expect.arrayContaining(['More keys: C, G, F, D and A', 'Rhythm: tresillo']));
+    expect(keysIn('CGFDA').map((k) => k.id)).toEqual(['C', 'G', 'F', 'D', 'A']);
   });
 });

@@ -32,14 +32,31 @@ export const REPS_PROGS: RepsProg[] = [
 ];
 
 /** Which keys a drill may use. */
-export type KeySet = 'C' | 'CGF' | 'all';
+export type KeySet = 'C' | 'CGF' | 'CGFDA' | 'all';
 export const KEY_SETS: { id: KeySet; label: string }[] = [
   { id: 'C', label: 'C major only' },
   { id: 'CGF', label: 'C, G and F' },
+  { id: 'CGFDA', label: 'C, G, F, D and A' },
   { id: 'all', label: 'All 12 keys' },
 ];
 const MAJORS = KEYS.filter((k) => k.mode === 'major').sort((a, b) => a.tonic - b.tonic);
-export const keysIn = (set: KeySet): KeyDef[] => (set === 'C' ? [keyById('C')] : set === 'CGF' ? ['C', 'G', 'F'].map(keyById) : MAJORS);
+export const keysIn = (set: KeySet): KeyDef[] => (set === 'C' ? [keyById('C')] : set === 'CGF' ? ['C', 'G', 'F'].map(keyById) : set === 'CGFDA' ? ['C', 'G', 'F', 'D', 'A'].map(keyById) : MAJORS);
+
+/** Chord-loop rhythms, easiest first (his list). The first letter is saved in logs and links: keep them distinct. */
+export type RepsRhythm = 'whole' | 'half' | 'quarter' | 'eighths' | 'tresillo' | 'upbeats';
+export const RHYTHMS: { id: RepsRhythm; label: string; name: string; pattern: Rhythm }[] = [
+  { id: 'whole', label: 'Whole', name: 'whole notes', pattern: 'whole' },
+  { id: 'half', label: 'Half', name: 'half notes', pattern: 'half' },
+  { id: 'quarter', label: 'Quarter', name: 'quarter notes', pattern: 'quarter' },
+  { id: 'eighths', label: '8th', name: '8th notes', pattern: 'eighths' },
+  { id: 'tresillo', label: 'Tresillo', name: 'tresillo', pattern: 'sync:tresillo' },
+  { id: 'upbeats', label: 'Upbeats', name: 'upbeats', pattern: 'sync:offbeats' },
+];
+export const rhythmById = (id: string) => RHYTHMS.find((r) => r.id === id) ?? RHYTHMS[0];
+export const rhythmFromLetter = (c: string): RepsRhythm => RHYTHMS.find((r) => r.id[0] === c)?.id ?? 'whole';
+
+/** Grooves a set can play over (none swung: the chords are judged on a straight grid; no Trap: its chords last 2 bars). */
+export const REPS_GROOVES = ['pop', 'rock', 'ballad', 'funk', 'bossa', 'reggae', 'reggaeton', 'disco', 'house'];
 
 /** What counts as done: a number of clean loops, or a length of time (rounded up to whole loops). */
 export type Goal = { loops: number } | { secs: number };
@@ -59,7 +76,7 @@ export interface Drill {
   prog: string;
   /** Root position, or smooth moves with inversions. */
   shape: 'root' | 'close';
-  rhythm: 'whole' | 'half' | 'quarter';
+  rhythm: RepsRhythm;
   keySet: KeySet;
   /** The key being played now (one of the key set). */
   key: string;
@@ -89,7 +106,7 @@ export function drillPattern(d: Drill, tempo: number): Pattern {
     mode: 'major',
     progression: progById(d.prog).numerals,
     texture: 'block',
-    rhythm: d.rhythm as Rhythm,
+    rhythm: rhythmById(d.rhythm).pattern,
     voicing: d.shape,
     tempo,
     bars,
@@ -115,7 +132,7 @@ export function drillName(d: Pick<Drill, 'kind' | 'prog' | 'shape' | 'rhythm' | 
   const k = keyById(d.key).label;
   if (d.kind === 'scale') return `${k} scale`;
   const parts = [progById(d.prog).label.replace(/^7ths: |^All six: /, ''), d.shape === 'close' ? 'inversions' : 'root position'];
-  if (d.rhythm !== 'whole') parts.push(d.rhythm === 'half' ? 'half notes' : 'quarter notes');
+  if (d.rhythm !== 'whole') parts.push(rhythmById(d.rhythm).name);
   return `${parts.join(' · ')} · ${k}`;
 }
 
@@ -125,7 +142,7 @@ export function drillFromKey(k: string): Pick<Drill, 'kind' | 'prog' | 'shape' |
   const p = k.split('.');
   if (p[0] === 's' && p.length === 2) return { kind: 'scale', prog: '145', shape: 'root', rhythm: 'whole', key: p[1] };
   if (p.length !== 4 || !REPS_PROGS.some((x) => x.id === p[0])) return null;
-  return { kind: 'chords', prog: p[0], shape: p[1] === 'c' ? 'close' : 'root', rhythm: p[2] === 'h' ? 'half' : p[2] === 'q' ? 'quarter' : 'whole', key: p[3] };
+  return { kind: 'chords', prog: p[0], shape: p[1] === 'c' ? 'close' : 'root', rhythm: rhythmFromLetter(p[2]), key: p[3] };
 }
 
 /**
@@ -136,13 +153,14 @@ export type Step = { label: string; drill?: Partial<Drill>; tempo?: number; scre
 export function nextSteps(d: Drill, tempo: number, screen: 'blocks' | 'names'): Step[] {
   const out: Step[] = [];
   if (tempo < 160) out.push({ label: `Faster: ${tempo + 10} BPM`, tempo: tempo + 10 });
-  if (d.kind === 'chords' && screen === 'blocks') out.push({ label: 'Chord names only (no falling blocks)', screen: 'names' });
+  if (d.kind === 'chords' && screen === 'blocks') out.push({ label: 'Chord names only', screen: 'names' });
   if (d.kind === 'chords' && d.shape === 'root') out.push({ label: 'Smooth moves with inversions', drill: { shape: 'close' } });
-  if (d.kind === 'chords' && d.rhythm === 'whole') out.push({ label: 'Half notes (2 a bar)', drill: { rhythm: 'half' } });
-  if (d.keySet === 'C') out.push({ label: 'More keys: C, G and F', drill: { keySet: 'CGF' } });
-  else if (d.keySet === 'CGF') out.push({ label: 'All 12 keys', drill: { keySet: 'all' } });
+  const ri = RHYTHMS.findIndex((r) => r.id === d.rhythm);
+  if (d.kind === 'chords' && ri < RHYTHMS.length - 1) out.push({ label: `Rhythm: ${RHYTHMS[ri + 1].name}`, drill: { rhythm: RHYTHMS[ri + 1].id } });
+  const ki = KEY_SETS.findIndex((k) => k.id === d.keySet);
+  if (ki < KEY_SETS.length - 1) out.push({ label: `More keys: ${KEY_SETS[ki + 1].label}`, drill: { keySet: KEY_SETS[ki + 1].id } });
   const i = REPS_PROGS.findIndex((p) => p.id === d.prog);
-  if (d.kind === 'chords' && i >= 0 && i < REPS_PROGS.length - 1) out.push({ label: `Next loop: ${REPS_PROGS[i + 1].label}`, drill: { prog: REPS_PROGS[i + 1].id } });
+  if (d.kind === 'chords' && i >= 0 && i < REPS_PROGS.length - 1) out.push({ label: `Next loop: ${REPS_PROGS[i + 1].label.replace(/^All six: /, 'all six')}`, drill: { prog: REPS_PROGS[i + 1].id } });
   return out;
 }
 

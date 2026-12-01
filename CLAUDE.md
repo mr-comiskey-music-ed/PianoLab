@@ -604,6 +604,14 @@ About page; no composition rubric):
   loops / time / streak; opened = each day's drills). Assignment key `r` locks a drill (kind, loop, shape, rhythm, key set,
   goal, slowest tempo; opens the Practice Room on Reps; only "Faster" / "Chord names" suggestions). Builder: "Set a Reps
   drill". Tests: `reps.test.ts`, assignment round trip, `e94` (a set end to end), `e95` (link -> drill -> code -> batch).
+- **Reps round 2** (his answers): words = Reps (the mode) · routine (what you pick or a link sets) · set (one run) ·
+  loop (once through) · "Set goal". Keys add **C, G, F, D and A** (`CGFDA`). Rhythms (`RHYTHMS` in reps.ts, a dropdown):
+  whole, half, quarter, 8th, tresillo (`sync:tresillo`), upbeats (`sync:offbeats`); the first letter is saved (w h q e t u).
+  **Backing** dropdown: Clicks or a groove (`REPS_GROOVES`: no swung styles, no Trap), never changes the grade; a link can
+  start it on one (`v` in the link's `r`); PlayLevel follows `level.groove` changes and hides its own Backing toggle
+  (`backingPick: false`). Note Names start on Hide. A finished set opens its own result screen (`SetResult`, solid, on the
+  Stage): the result, "Ready for more? Pick any" (tick any number of steps, 3 columns; 2 on phones), then "Next set with N
+  changes" goes back to the start screen. `e97` (Chromebook) / `e97p` (phone).
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

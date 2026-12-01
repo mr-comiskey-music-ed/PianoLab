@@ -543,7 +543,7 @@ export default function App() {
           {(assignment.levels.length > 0 || !!assignment.learn?.length) && <span>Lesson{lessons.length > 1 ? 's' : ''} {lessons.map((l) => l.number).join(', ')}</span>}
           {assignment.jam && <span>Jam Room set up by your teacher</span>}
           {assignment.reps ? (
-            <span data-testid="assignment-reps">Reps drill in the Practice Room. Turn in your Grade Report code to show your practice.</span>
+            <span data-testid="assignment-reps">Reps routine in the Practice Room. Turn in your Grade Report code to show your practice.</span>
           ) : (
             openTab(assignment) === 'sandbox' && <span>Record it in the Practice Room, then Save performance and turn in the code.</span>
           )}

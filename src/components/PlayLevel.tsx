@@ -45,6 +45,8 @@ export function usePlayLevel(
     blurb?: React.ReactNode;
     /** Shown instead of the chords-and-bars line (Reps: "C – F – G – C, looped"). */
     summary?: string;
+    /** false: no Backing (groove / clicks) toggle on the start screen; the screen picks the groove itself (Reps). */
+    backingPick?: boolean;
   },
 ) {
   const pattern = level.pattern;
@@ -119,6 +121,13 @@ export function usePlayLevel(
     stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level.id, floorTempo, songBpm]);
+
+  // The groove picked outside the start screen (Reps' Backing list; its level id stays the same): follow it.
+  useEffect(() => {
+    setGroovePick(level.groove);
+    setWithGroove(true);
+    if (level.groove) Groove.preloadKit(GROOVES.find((g) => g.id === level.groove)?.kit);
+  }, [level.groove]);
 
   const timeline: Timeline | null = useMemo(() => (pattern ? buildTimeline(pattern, tempo) : song ? midiTimeline(song, tempo) : null), [pattern, song, tempo]);
 
@@ -355,7 +364,7 @@ export function usePlayLevel(
             </button>
           ))}
         </span>
-      ) : grooveStyle && (
+      ) : grooveStyle && opts.backingPick !== false && (
         <span className="flex items-center gap-1.5" role="radiogroup" aria-label="Backing">
           <span className="h text-[12px] uppercase tracking-wider text-brass">Backing</span>
           {([true, false] as const).map((on) => (
