@@ -587,6 +587,7 @@ About page; no composition rubric):
 - Sixth merge to `main` on 2026-12-01 (his say-so): Load a code, Reps (round 2 included; time goals dropped).
 - Seventh merge to `main` on 2026-12-01 (his say-so): Reps links open Learn/Challenges first when those are assigned too.
 - Eighth merge to `main` on 2026-12-01 (his say-so): chords keep their shape off-screen, assignment next-step buttons.
+- Ninth merge to `main` on 2026-12-01 (his say-so): Reps goal-met screen (every step-up, Done for today).
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
