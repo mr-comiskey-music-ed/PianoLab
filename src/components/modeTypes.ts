@@ -1,3 +1,4 @@
+import type { NextStep } from '../utils/nextStep';
 import { ReactNode } from 'react';
 import { AudioEngine } from '../audio/audioEngine';
 import { Lesson, LevelResult } from '../types';
@@ -58,6 +59,12 @@ export interface ModeCtx {
   learnMax: number;
   setLearnStep: (n: number) => void;
   goTo: (mode: 'learn' | 'challenge' | 'sandbox' | 'jam' | 'report') => void;
+  /** With an assignment: the next unfinished part (`assume` = count this as done already). Null without one. */
+  next: (assume?: { reps?: boolean }) => NextStep | null;
+  /** Go to a next step (lesson, tab, Reps). */
+  goNext: (s: NextStep) => void;
+  /** Reps finished a set (the assignment's next step may have changed). */
+  repsChanged: () => void;
 }
 
 /** What a mode gives back to App: a left panel, a stage, and what to light on the piano. */

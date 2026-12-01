@@ -158,6 +158,12 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   const tryNext = fingersNow[scaleCount] ?? null;
   const tryTuck = crossing(fingersNow[scaleCount - 2], tryFinger);
   const last = i === steps.length - 1;
+  // The end of a lesson's Learn: with an assignment, on to its next unfinished part (another lesson's Learn, Challenges,
+  // Reps, or turning in the code); without one, to the Challenges as before.
+  const after = last ? ctx.next() : null;
+  const toNext = after && !(after.mode === 'learn' && after.lessonId === ctx.lesson.id) ? after : null;
+  const endLabel = toNext ? (toNext.mode === 'report' ? 'All done: get your code' : `Next: ${toNext.label}`) : 'Go to Challenges';
+  const endGo = () => (toNext ? ctx.goNext(toNext) : ctx.goTo('challenge'));
   const stepRef = useRef(step);
   stepRef.current = step;
   const doneRef = useRef(stepDone);
@@ -488,8 +494,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
           </button>
         )}
         {last && stepDone && (
-          <button className="btn btn-brass flex-1" onClick={() => ctx.goTo('challenge')}>
-            Go to Challenges
+          <button className="btn btn-brass flex-1" onClick={endGo}>
+            {endLabel}
           </button>
         )}
       </div>
@@ -501,8 +507,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
       Next step ›
     </button>
   ) : (
-    <button className="btn btn-brass text-[18px]" data-testid="stage-next" onClick={() => ctx.goTo('challenge')}>
-      Go to Challenges ›
+    <button className="btn btn-brass text-[18px]" data-testid="stage-next" onClick={endGo}>
+      {endLabel} ›
     </button>
   );
 

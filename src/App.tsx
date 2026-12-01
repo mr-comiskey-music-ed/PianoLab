@@ -11,6 +11,9 @@ import { AssignModal, BatchModal, LatencyModal } from './components/Modals';
 import { ChartSongModal } from './components/ChartSong';
 import { Assignment, applyAssignment, decodeAssignment, openTab } from './utils/assignment';
 import { ALL_LEVELS } from './utils/batch';
+import { NextMode, NextStep, isHere, nextStep } from './utils/nextStep';
+import { passed } from './utils/grading';
+import { dayTotals, goalById, loadLog as loadRepsLog, today as repsToday } from './utils/reps';
 import { GradeReport } from './components/GradeReport';
 import { LessonPicker } from './components/LessonPicker';
 import { ChordStrip } from './components/ChordStrip';
@@ -312,6 +315,37 @@ export default function App() {
   const midiStatus = useInputs({ noteOn: (m, v, s) => noteOn(m, v, s), noteOff: (m) => noteOff(m), octave }, viewStart);
 
   // ---- Modes ----
+  // ---- Assignment "next step" (his request: the end of each part sends the student on to the next one) ----
+  const [visited, setVisited] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (mode === 'jam' || mode === 'sandbox') setVisited((v) => (v.has(mode) ? v : new Set(v).add(mode)));
+  }, [mode]);
+  const [repsTick, setRepsTick] = useState(0);
+  // Reps counts as done once today's clean loops reach the routine's goal (read from this browser's practice log).
+  const repsDone = useMemo(
+    () => !!assignment?.reps && dayTotals(loadRepsLog(), [repsToday()]).clean >= goalById(assignment.reps.drill.goal).goal.loops,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [assignment, repsTick, mode],
+  );
+  const assignmentNext = (assume: { reps?: boolean } = {}): NextStep | null =>
+    assignment
+      ? nextStep(assignment, lessons, {
+          learnDone: (id) => !!learnMap[id]?.done,
+          levelPassed: (id) => {
+            const lv = ALL_LEVELS.find((l) => l.id === id);
+            return !!lv && results.some((r) => r.levelId === id && passed(r.raw, lv));
+          },
+          visited: (m) => visited.has(m),
+          repsDone: repsDone || !!assume.reps,
+        }, mode as NextMode)
+      : null;
+  const goNext = (s: NextStep) => {
+    if (s.lessonId) setLessonId(s.lessonId);
+    if (s.mode === 'sandbox') setRepsOn(!!s.reps);
+    setMode(s.mode);
+  };
+  const nextNow = assignmentNext();
+
   const ctx: ModeCtx = {
     engine,
     subscribe,
@@ -337,6 +371,9 @@ export default function App() {
     learnMax,
     setLearnStep,
     goTo: setMode,
+    next: assignmentNext,
+    goNext,
+    repsChanged: () => setRepsTick((t) => t + 1),
   };
   const learn = useLearn(ctx);
   const challenge = useChallenge(ctx, mode === 'challenge');
@@ -539,6 +576,11 @@ export default function App() {
       {assignment && (
         <div className={`flex items-center gap-x-3 gap-y-0.5 border-b border-brass2 bg-[#fbeecb] px-3 py-1 text-[13px] text-wal3 ${compact ? 'overflow-hidden whitespace-nowrap' : 'flex-wrap'}`} data-testid="assignment-banner">
           <span className="h text-[14px]">Assignment: {assignment.title}</span>
+          {nextNow && !isHere(nextNow, mode, lesson.id, repsOn) && (
+            <button className="btn btn-brass shrink-0 px-2 py-0.5 text-[13px]" onClick={() => goNext(nextNow)} data-testid="assignment-next">
+              {nextNow.mode === 'report' ? 'All done: get your code ›' : `Next: ${nextNow.label} ›`}
+            </button>
+          )}
           {assignment.note && <span className="text-wal2" data-testid="assignment-note">{assignment.note}</span>}
           {(assignment.levels.length > 0 || !!assignment.learn?.length) && <span>Lesson{lessons.length > 1 ? 's' : ''} {lessons.map((l) => l.number).join(', ')}</span>}
           {assignment.jam && <span>Jam Room set up by your teacher</span>}

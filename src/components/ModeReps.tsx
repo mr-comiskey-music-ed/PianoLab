@@ -33,6 +33,7 @@ import { buildTimeline } from '../utils/patternEngine';
 import { Labels, ModeCtx, ModeParts } from './modeTypes';
 import { GROOVES } from '../audio/groove';
 import { Col, StageBox } from './StageRow';
+import type { NextStep } from '../utils/nextStep';
 
 /** The slowest tempo a drill starts at (a teacher's link can raise it). */
 const FLOOR_BPM = 60;
@@ -166,6 +167,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       });
       setPicked([]);
       setShowResult(true);
+      ctx.repsChanged();
       // More than one key: the next set moves on to the next key (his "additional keys").
       if (rotate && goalMet) {
         const ks = keysIn(drill.keySet);
@@ -422,6 +424,9 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   );
 
   const g = goal.goal;
+  // With an assignment: once a set meets the goal, point on to the next unfinished part (or turning in the code).
+  const afterRaw = last?.goalMet ? ctx.next({ reps: true }) : null;
+  const afterReps = afterRaw && !(afterRaw.mode === 'sandbox' && afterRaw.reps) ? afterRaw : null;
   const stage = (
     <div className="relative h-full w-full" data-testid="reps-stage">
       {play.stage}
@@ -433,6 +438,11 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           picked={picked}
           toggle={(l) => setPicked((p) => (p.includes(l) ? p.filter((x) => x !== l) : [...p, l]))}
           next={nextSet}
+          after={afterReps}
+          go={(s) => {
+            setShowResult(false);
+            ctx.goNext(s);
+          }}
         />
       )}
       {play.running && (
@@ -468,7 +478,10 @@ const SetResult: React.FC<{
   picked: string[];
   toggle: (label: string) => void;
   next: () => void;
-}> = ({ phone, last, steps, picked, toggle, next }) => (
+  /** An assignment's next part, once this set met the goal. */
+  after: NextStep | null;
+  go: (s: NextStep) => void;
+}> = ({ phone, last, steps, picked, toggle, next, after, go }) => (
   <div className="absolute inset-0 z-20 bg-[#1e1710]" data-testid="reps-result-screen">
     <StageBox phone={phone} className={phone ? '' : 'gap-6 px-6'}>
       <Col phone={phone} className="max-w-[34%]">
@@ -513,9 +526,14 @@ const SetResult: React.FC<{
         </Col>
       )}
       <Col phone={phone}>
-        <button className="btn btn-brass px-5 py-2 text-[16px]" onClick={next} data-testid="reps-next-set">
+        <button className={`btn px-5 py-2 text-[16px] ${after ? 'btn-dark' : 'btn-brass'}`} onClick={next} data-testid="reps-next-set">
           {picked.length ? `Next set with ${picked.length} change${picked.length === 1 ? '' : 's'}` : 'Next set'}
         </button>
+        {after && (
+          <button className="btn btn-brass px-5 py-2 text-[16px]" onClick={() => go(after)} data-testid="reps-next-step">
+            {after.mode === 'report' ? 'All done: get your code ›' : `Next: ${after.label} ›`}
+          </button>
+        )}
       </Col>
     </StageBox>
   </div>

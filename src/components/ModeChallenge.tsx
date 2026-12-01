@@ -598,6 +598,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   if (finished) {
     const ok = passed(finished.raw, finished.level);
     const li = levels.findIndex((l) => l.id === finished.level.id);
+    // An assignment's next part once this lesson's assigned levels are passed (another lesson's levels, Reps, the code...).
+    const after = ctx.next();
+    const toNext = after && !(after.mode === 'challenge' && after.lessonId === ctx.lesson.id) ? after : null;
     stage = (
       <StageBox phone={ctx.phone} className="pop gap-2" testid="result">
         <Col phone={ctx.phone}>
@@ -667,6 +670,11 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
               }}
             >
               Next level
+            </button>
+          )}
+          {toNext && (
+            <button className="btn btn-brass" onClick={() => ctx.goNext(toNext)} data-testid="result-next-step">
+              {toNext.mode === 'report' ? 'All done: get your code ›' : `Next: ${toNext.label} ›`}
             </button>
           )}
         </div>

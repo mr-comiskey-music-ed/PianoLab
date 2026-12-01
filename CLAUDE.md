@@ -586,6 +586,7 @@ About page; no composition rubric):
 - Fifth merge to `main` on 2026-11-30 (his say-so): synth pitch fix, Electric Piano default, phone Learn strips.
 - Sixth merge to `main` on 2026-12-01 (his say-so): Load a code, Reps (round 2 included; time goals dropped).
 - Seventh merge to `main` on 2026-12-01 (his say-so): Reps links open Learn/Challenges first when those are assigned too.
+- Eighth merge to `main` on 2026-12-01 (his say-so): chords keep their shape off-screen, assignment next-step buttons.
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
@@ -620,6 +621,15 @@ About page; no composition rubric):
   an octave off, and the waterfall moved each off-screen note to the same letter in view, so G B D became D G B). Now the
   whole chord moves by octaves (`viewShift` in Waterfall.tsx), and PlayLevel lights the keys in that same octave (chords
   only; single notes as before). Grading is note names in any octave, so it counts. `waterfall.test.ts`, `e99`.
+- **Assignment next step** (his request: "make sure it directs them to the next step for completion";
+  `utils/nextStep.ts`): parts in order = each assigned lesson's Learn · its assigned levels · Jam Room (done once
+  opened) · Reps (done when today's clean loops reach the routine's goal; Practice Room recording = once opened) · get your
+  code. The next step looks FORWARD from where the student is (his call: the end of the Challenges goes to Reps, not back
+  to Learn); unfinished earlier parts come after, then the code. Shown as: a brass "Next: … ›" button in the banner (hidden
+  when already there; "All done: get your code ›" at the end), the end of a lesson's Learn (instead of "Go to Challenges"),
+  the Challenges result screen (once that lesson's assigned levels are passed, this try or before), and the Reps result
+  screen (once the goal is met; "Next set" turns dark beside it). `ctx.next` / `ctx.goNext` / `ctx.repsChanged`.
+  `nextStep.test.ts`, `e100`-`e102`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)
