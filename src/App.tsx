@@ -13,6 +13,7 @@ import { Assignment, applyAssignment, decodeAssignment, openTab } from './utils/
 import { ALL_LEVELS } from './utils/batch';
 import { NextStep, Progress, assignmentSteps, isHere, nextStep } from './utils/nextStep';
 import { StepChips } from './components/AssignmentSteps';
+import { AssignMemo, openMemo, saveMemo } from './utils/assignProgress';
 import { passed } from './utils/grading';
 import { dayTotals, goalById, loadLog as loadRepsLog, today as repsToday } from './utils/reps';
 import { GradeReport } from './components/GradeReport';
@@ -225,6 +226,12 @@ export default function App() {
     if (!q) return;
     void decodeAssignment(q, ALL_LEVELS.map((l) => l.id), LESSONS.map((l) => l.id)).then((a) => {
       if (!a) return;
+      // The link's id = its checksum (the part after the last dot).
+      const id = q.split('.').pop() ?? q;
+      const m = openMemo(id, repsToday());
+      memoRef.current = { id, m };
+      setSavedPerf(new Set(m.s));
+      setCodeCopiedState(!!m.c);
       setAssignment(a);
       if (a.reps) setRepsOn(true);
       const shown = applyAssignment(LESSONS, a);
@@ -328,13 +335,37 @@ export default function App() {
   // ---- Modes ----
   // ---- Assignment steps (his request: lesson by lesson Learn then Challenges, then Reps, then the Jam Room, then the code;
   // students are always pointed at the next unfinished step, and the banner shows the checklist) ----
+  // This browser's memo of the link (first opened, saved performances, code copied), so the ticks survive a reload.
+  const memoRef = useRef<{ id: string; m: AssignMemo } | null>(null);
   const [savedPerf, setSavedPerf] = useState<Set<string>>(new Set());
-  const markSaved = useCallback((m: 'jam' | 'sandbox') => setSavedPerf((v) => (v.has(m) ? v : new Set(v).add(m))), []);
-  const [codeCopied, setCodeCopied] = useState(false);
+  const markSaved = useCallback((m: 'jam' | 'sandbox') => {
+    setSavedPerf((v) => (v.has(m) ? v : new Set(v).add(m)));
+    const memo = memoRef.current;
+    if (memo && !memo.m.s.includes(m)) {
+      memo.m = { ...memo.m, s: [...memo.m.s, m] };
+      saveMemo(memo.id, memo.m);
+    }
+  }, []);
+  const [codeCopied, setCodeCopiedState] = useState(false);
+  const setCodeCopied = (v: boolean) => {
+    setCodeCopiedState(v);
+    const memo = memoRef.current;
+    if (memo && v && !memo.m.c) {
+      memo.m = { ...memo.m, c: 1 };
+      saveMemo(memo.id, memo.m);
+    }
+  };
   const [repsTick, setRepsTick] = useState(0);
-  // Reps counts as done once today's clean loops reach the routine's goal (read from this browser's practice log).
+  // Reps counts as done once one day's clean loops reach the routine's goal, on any day since the link was first opened
+  // here (his call: not only today; read from this browser's practice log).
   const repsDone = useMemo(
-    () => !!assignment?.reps && dayTotals(loadRepsLog(), [repsToday()]).clean >= goalById(assignment.reps.drill.goal).goal.loops,
+    () => {
+      if (!assignment?.reps) return false;
+      const log = loadRepsLog();
+      const from = memoRef.current?.m.o ?? repsToday();
+      const goal = goalById(assignment.reps.drill.goal).goal.loops;
+      return Object.keys(log).some((d) => d >= from && dayTotals(log, [d]).clean >= goal);
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [assignment, repsTick, mode],
   );

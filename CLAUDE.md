@@ -10,7 +10,9 @@ Drills are the means; students making music is the goal.
   pasted next to the code.
 - Only things kept in the browser: autosave (`pianolab:v1:autosave`), latency (`pianolab:v1:latency`), personal bests
   (`pianolab:v1:best`), Custom Synth patches (`pianolab:v1:synths`: sound settings + patch names), welcome seen (`pianolab:v1:welcomed` = "1"),
-  the Reps practice log (`pianolab:v1:reps`: dates, drill ids, loops, seconds, tempo; his OK). Never a student name.
+  the Reps practice log (`pianolab:v1:reps`: dates, drill ids, loops, seconds, tempo; his OK), assignment step memos
+  (`pianolab:v1:steps`: per link checksum, the day first opened, performances saved, code copied; 20 links; his OK).
+  Never a student name.
   A Sandbox recording lives in memory only (gone on reload) unless saved as a code/link/.mid. "Restore your last session?" prompt first; autosave stays off until answered.
 - **Chromebooks first**: each student has a Chromebook, a **25-key USB MIDI keyboard** and headphones. Keep it light and
   fast. Sounds load only when picked. Mobile is nice-to-have only.
@@ -588,6 +590,8 @@ About page; no composition rubric):
 - Seventh merge to `main` on 2026-12-01 (his say-so): Reps links open Learn/Challenges first when those are assigned too.
 - Eighth merge to `main` on 2026-12-01 (his say-so): chords keep their shape off-screen, assignment next-step buttons.
 - Ninth merge to `main` on 2026-12-01 (his say-so): Reps goal-met screen (every step-up, Done for today).
+- Tenth merge to `main` on 2026-12-01 (his say-so): assignment checklist bar, lesson-by-lesson order, Grade Report
+  "Not finished yet!", ticks that survive a reload.
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
@@ -627,7 +631,10 @@ About page; no composition rubric):
   order = lesson by lesson, its Learn then its Challenges; then Reps; then the Jam Room (or a Practice Room recording);
   then Get your code. Done = Learn finished · every assigned level of that lesson passed · today's clean loops reach the
   Reps goal · a performance saved (code/link copied or .mid; `ctx.markSaved` from `SavePerformance onSaved`) · the
-  Grade Report code copied once everything else was done (`CodePanel onCopied`). Nothing new is stored.
+  Grade Report code copied once everything else was done (`CodePanel onCopied`). **Ticks survive a reload** (his OK):
+  `utils/assignProgress.ts` keeps, per link (its checksum), the day it was first opened here, saved performances and
+  code copied (`pianolab:v1:steps`); Reps counts if ANY day since that first opening reached the goal (not only today).
+  `e105`.
   The next step looks FORWARD from where the student is (`Spot`: tab + lesson + Reps), then wraps to anything skipped.
   Shown as: the **assignment bar checklist** under the tabs (`AssignmentSteps.tsx` `StepChips`: one checkbox chip per
   step, green and ticked when done, brass for the next one, click to go; phones: "Step 2 of 5"; the old explanatory
