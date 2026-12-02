@@ -1424,7 +1424,7 @@
         {
           "id": "l3-key-chord",
           "title": "Chords in other keys",
-          "blurb": "A numeral and a key: which chord is it? Count up the scale from the key's name. Stuck? The chord chart has every answer, but each question you open it on takes 2% off your score.",
+          "blurb": "A numeral and a key: which chord is it? Count up the scale from the key's name. Stuck? The chord chart has every answer, but each question you open it on takes 2% off your score for this level.",
           "type": "quiz",
           "octave": "any",
           "pass": 80,
@@ -1593,7 +1593,7 @@
         {
           "id": "l3-key-numeral",
           "title": "Numerals, other keys",
-          "blurb": "A chord and a key: which numeral is it? Count up the scale from the key's name. Stuck? The chord chart has every answer, but each question you open it on takes 2% off your score.",
+          "blurb": "A chord and a key: which numeral is it? Count up the scale from the key's name. Stuck? The chord chart has every answer, but each question you open it on takes 2% off your score for this level.",
           "type": "quiz",
           "octave": "any",
           "pass": 80,

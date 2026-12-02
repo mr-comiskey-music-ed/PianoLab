@@ -593,6 +593,7 @@ About page; no composition rubric):
 - Tenth merge to `main` on 2026-12-01 (his say-so): assignment checklist bar, lesson-by-lesson order, Grade Report
   "Not finished yet!", ticks that survive a reload.
 - Eleventh merge to `main` on 2026-12-01 (his say-so): Reps school-week boxes, colours by the routine's goal, nudge line.
+- Twelfth merge to `main` on 2026-12-02 (his say-so): his Lesson 3 round (slower demos, Show the chords, chord chart).
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
@@ -663,7 +664,8 @@ About page; no composition rubric):
   chords" (`reveal`: chord names appear under the numerals). Challenges: all Show Cs; Numerals in A minor now comes before
   the other-keys quizzes (ids unchanged); `l3-key-chord` / `l3-key-numeral` ask 10 of their 12 (`count` below the list =
   a random handful) and have a **Chord chart** button (`chart`; `ChordChart.tsx`: C, G, D, A, F, B♭ down the left, I to vii°
-  across; each question it is opened on takes 2% off, `CHART_COST`; said on the button, the start screen and the result).
+  across; each question it is opened on takes 2% off, `CHART_COST`; the button says "−2% for this level" (his wording); said
+  on the button, the start screen and the result).
   **The lesson script is now in the repo: `tools/lessons.py`** (run `python3 tools/lessons.py` from the repo root; it
   rewrites `src/data/lessons.json`), with `tools/sample_midi.py`. `e109`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).

@@ -17,7 +17,7 @@ import { HandDiagram, crossing } from './HandDiagram';
 import { ALL_LESSONS } from '../utils/batch';
 import { ChordChart } from './ChordChart';
 
-/** Percent off the score for each question the chord chart is opened on. */
+/** Percent off the level's score for each question the chord chart is opened on. */
 const CHART_COST = 2;
 
 const ALL_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -798,11 +798,12 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
             className="btn btn-dark px-3 py-1 text-[13px]"
             data-testid="show-chart"
             onClick={() => {
+              // 2% off this level's score for each question it is opened on (opening it again on the same question is free).
               setRunNow({ ...run, chartAt: run.idx, charted: (run.charted ?? 0) + (run.chartAt === run.idx ? 0 : 1) });
               setChartOpen(true);
             }}
           >
-            {run.chartAt === run.idx ? 'Show the chord chart again' : `Show chord chart (−${CHART_COST}% for this question)`}
+            {run.chartAt === run.idx ? 'Show the chord chart again' : `Show chord chart (−${CHART_COST}% for this level)`}
           </button>
         )}
         </Col>
