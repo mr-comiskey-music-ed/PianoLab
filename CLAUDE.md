@@ -628,6 +628,11 @@ About page; no composition rubric):
   an octave off, and the waterfall moved each off-screen note to the same letter in view, so G B D became D G B). Now the
   whole chord moves by octaves (`viewShift` in Waterfall.tsx), and PlayLevel lights the keys in that same octave (chords
   only; single notes as before). Grading is note names in any octave, so it counts. `waterfall.test.ts`, `e99`.
+  **Round 2 (his Lesson 3 doo-wop report: "confusing", "inversions" with the keyboard in another octave):** a part with
+  chords now moves as ONE piece (`timelineShift`: one octave shift for the whole timeline, roots and chords alike), so the
+  written root-position progression keeps its shape and its octaves; before, each chord moved on its own, so chords jumped
+  between octaves and the doo-wop root could sit above its chord. Parts of single notes only (bass, scales, riffs) still
+  move note by note. PlayLevel lights the keys with the same shift. `e110`.
 - **Assignment steps** (his requests: "make sure students are directed through the site to the next thing assigned and
   then to the code generation. A lot of students thought they were done before they actually were"; `utils/nextStep.ts`):
   order = lesson by lesson, its Learn then its Challenges; then Reps; then the Jam Room (or a Practice Room recording);

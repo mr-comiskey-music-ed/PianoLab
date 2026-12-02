@@ -121,6 +121,8 @@ export const Waterfall: React.FC<{
       }
       // Blocks.
       if (L.screen === 'blocks') {
+        // A part with chords moves by one shift, so the progression keeps its shape and its octaves.
+        const runShift = timelineShift(L.timeline.hits, L.viewStart);
         L.timeline.hits.forEach((h, i) => {
           const bottom = yOf(h.beat * bm);
           const top = yOf((h.beat + h.dur * 0.9) * bm);
@@ -130,7 +132,7 @@ export const Waterfall: React.FC<{
           const alpha = r ? (r.status === 'miss' && !r.notesRight ? 0.25 : 0.95) : 0.85;
           // Off the keys on screen (a low bass line before Oct −, or the view moved an octave): move the whole chord by
           // octaves so it keeps its shape (note by note, G B D in C2–C4 was drawn as D G B, a 2nd inversion: his report).
-          const shift = viewShift(h.notes, L.viewStart);
+          const shift = runShift ?? viewShift(h.notes, L.viewStart);
           for (const n of h.notes) {
             // Anything still off the keys (a chord wider than the view) is drawn on the same letter in view.
             let m = n + shift;
@@ -168,6 +170,16 @@ export const Waterfall: React.FC<{
 
   return <canvas ref={canvas} className="block h-full w-full" data-testid="waterfall" aria-label="Waterfall: the chords to play fall onto the line above the keys" />;
 };
+
+/**
+ * A part with chords moves as ONE piece when the view is an octave off (his report: chords jumping between octaves, and
+ * a root above its chord, looked like inversions). Parts of single notes only (bass lines, scales, riffs) return null:
+ * each note is moved on its own, as before.
+ */
+export function timelineShift(hits: { notes: number[] }[], viewStart: number): number | null {
+  if (!hits.some((h) => h.notes.length > 1)) return null;
+  return viewShift(hits.flatMap((h) => h.notes), viewStart);
+}
 
 /** Whole octaves to move a chord so as many of its notes as possible are on the keys in view (the smallest move wins). */
 export function viewShift(notes: number[], viewStart: number): number {

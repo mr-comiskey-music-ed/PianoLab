@@ -8,7 +8,7 @@ import { MidiSong, loadMidiSong, midiTimeline } from '../utils/midiSong';
 import { playMidiBand, preloadBand } from '../audio/midiBand';
 import { pc } from '../utils/music';
 import { ModeCtx } from './modeTypes';
-import { Waterfall, viewShift } from './Waterfall';
+import { Waterfall, timelineShift, viewShift } from './Waterfall';
 import { MiniKeys } from './MiniKeys';
 import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
@@ -328,7 +328,8 @@ export function usePlayLevel(
           lastKey = key;
           // A chord lights in the octave the falling blocks show it in (moved as a whole when the view is moved), so the
           // keys keep the chord's shape. Single notes light where they are, as before.
-          const shift = h && h.notes.length > 1 ? viewShift(h.notes, viewRef.current) : 0;
+          const run = timelineShift(timeline.hits, viewRef.current);
+          const shift = !h ? 0 : run !== null ? run : h.notes.length > 1 ? viewShift(h.notes, viewRef.current) : 0;
           setLitNow(h ? new Set(h.notes.map((n) => n + shift)) : undefined);
         }
       }
