@@ -87,6 +87,7 @@ describe('reps drills', () => {
   it('suggests harder steps', () => {
     const s = nextSteps(d({}), 80, 'blocks').map((x) => x.label);
     expect(s[0]).toBe('Faster: 90 BPM');
+    expect(s[1]).toBe('Much faster: 100 BPM');
     expect(s).toContain('Smooth moves with inversions');
     expect(s).toContain('More keys: C, G and F');
     expect(s).toContain('Rhythm: half notes');

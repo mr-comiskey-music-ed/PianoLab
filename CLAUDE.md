@@ -652,6 +652,10 @@ About page; no composition rubric):
 - **Reps result once the goal is met** (his call): every step-up shows ("Make it harder? Pick any", not only after a
   strong set), then "Next level: N changes ›" (or "Same again"), the assignment's next part if one is left, and
   "Done for today: get my code ›" (opens the Grade Report). A set that missed the goal shows only "Next set". `e103`.
+  **His round 2:** a teacher's routine is the MINIMUM (his pick): an assigned (locked) routine now offers every step-up too
+  (inversions, next rhythm, more keys, next loop), not only Faster / Chord names; they only make it harder. New step
+  **"Much faster: +20 BPM"** (`nextSteps`, under 150 BPM); ticking both tempo steps takes the faster. Up to 7 options in 3
+  columns (2 on phones); the result screen's gaps tightened to fit a Chromebook. `e95`.
 - **Reps day boxes** (his calls): 15 boxes = three school weeks, Monday to Friday (`lastSchoolDays`); weekend practice is
   added to that week's Friday box (`schoolDay`); the streak counts school days, so weekends never break it
   (`schoolStreak`). Each box shows that day's clean loops. Colours (`TIER_BOX`, shared with the batch grader): 1-4 = red

@@ -148,6 +148,7 @@ export type Step = { label: string; drill?: Partial<Drill>; tempo?: number; scre
 export function nextSteps(d: Drill, tempo: number, screen: 'blocks' | 'names'): Step[] {
   const out: Step[] = [];
   if (tempo < 160) out.push({ label: `Faster: ${tempo + 10} BPM`, tempo: tempo + 10 });
+  if (tempo < 150) out.push({ label: `Much faster: ${tempo + 20} BPM`, tempo: tempo + 20 });
   if (d.kind === 'chords' && screen === 'blocks') out.push({ label: 'Chord names only', screen: 'names' });
   if (d.kind === 'chords' && d.shape === 'root') out.push({ label: 'Smooth moves with inversions', drill: { shape: 'close' } });
   const ri = RHYTHMS.findIndex((r) => r.id === d.rhythm);

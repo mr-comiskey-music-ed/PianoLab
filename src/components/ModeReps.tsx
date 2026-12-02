@@ -123,9 +123,10 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
     (drill.kind === 'scale'
       ? `${loopTimeline.key.label} scale, up and down, looped`
       : `${loopTimeline.bars.map((b) => b.symbol).join(' – ')}, looped · until ${goal.label}`) + grooveName;
-  // Goal met: offer every step up (his call; a link's routine can only go faster or drop the blocks).
   const [screenNow, setScreenNow] = useState<ScreenHelp>('blocks');
-  const steps = last?.goalMet ? nextSteps(drill, tempoNow, screenNow === 'names' ? 'names' : 'blocks').filter((s) => !locked || !s.drill) : [];
+  // Goal met: offer every step up (his call). A teacher's routine is the minimum: its step-ups are offered too; they
+  // only ever make it harder.
+  const steps = last?.goalMet ? nextSteps(drill, tempoNow, screenNow === 'names' ? 'names' : 'blocks') : [];
   const play = usePlayLevel(ctx, level, {
     minTempo: floor,
     summary: loopSummary,
@@ -233,7 +234,8 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   /** "Next set": take every step ticked on the result screen at once, then back to the start screen. */
   const nextSet = () => {
     const take = steps.filter((s) => picked.includes(s.label));
-    const tempo = take.find((s) => s.tempo)?.tempo;
+    // "Faster" and "Much faster" both ticked: the faster one wins.
+    const tempo = Math.max(0, ...take.map((s) => s.tempo ?? 0)) || undefined;
     if (tempo) play.setTempo(tempo);
     if (take.some((s) => s.screen)) play.setScreen('names');
     const d = Object.assign({}, ...take.map((s) => s.drill ?? {})) as Partial<Drill>;
@@ -524,7 +526,7 @@ const SetResult: React.FC<{
   done: () => void;
 }> = ({ phone, last, steps, picked, toggle, next, after, go, done }) => (
   <div className="absolute inset-0 z-20 bg-[#1e1710]" data-testid="reps-result-screen">
-    <StageBox phone={phone} className={phone ? '' : 'gap-6 px-6'}>
+    <StageBox phone={phone} className={phone ? '' : 'gap-4 px-6'}>
       <Col phone={phone} className="max-w-[34%]">
         <div className="flex flex-col items-center gap-1">
           <div className="h text-[13px] uppercase tracking-wider text-brass">Set done</div>
