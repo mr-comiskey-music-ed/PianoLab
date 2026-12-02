@@ -594,6 +594,8 @@ About page; no composition rubric):
   "Not finished yet!", ticks that survive a reload.
 - Eleventh merge to `main` on 2026-12-01 (his say-so): Reps school-week boxes, colours by the routine's goal, nudge line.
 - Twelfth merge to `main` on 2026-12-02 (his say-so): his Lesson 3 round (slower demos, Show the chords, chord chart).
+- Thirteenth merge to `main` on 2026-12-02 (his say-so): chord parts move as one piece in the waterfall, every Reps
+  step-up for assigned routines + Much faster.
 - **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
   code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
   (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
