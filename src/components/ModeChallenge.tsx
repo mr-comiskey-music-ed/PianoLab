@@ -15,6 +15,10 @@ import { Col, StageBox } from './StageRow';
 import { MAJOR_SCALE, fingering, scaleStep } from '../utils/scales';
 import { HandDiagram, crossing } from './HandDiagram';
 import { ALL_LESSONS } from '../utils/batch';
+import { ChordChart } from './ChordChart';
+
+/** Percent off the score for each question the chord chart is opened on. */
+const CHART_COST = 2;
 
 const ALL_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 /** Echo difficulty, easiest first: See Notes (keys light up), See First Note (only the first key lights up), By Ear (nothing lights up, only 2 replays). */
@@ -39,6 +43,9 @@ interface Run {
   count?: number;
   moved?: number;
   bestMoves?: number;
+  /** Chord chart: how many questions it was opened on, and the question it was last opened on. */
+  charted?: number;
+  chartAt?: number;
 }
 interface Finished {
   level: Level;
@@ -54,6 +61,8 @@ interface Finished {
   bestMoves?: number;
   /** Songs: bars right out of bars graded. */
   song?: SongDone;
+  /** Questions the chord chart was opened on (2% each came off the score). */
+  charted?: number;
 }
 
 /** The keys in view, low to high. */
@@ -108,6 +117,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   const [selected, setSelected] = useState<string>(levels[0].id);
   const [run, setRun] = useState<Run | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
+  /** The chord chart is open (quiz levels with `chart`). */
+  const [chartOpen, setChartOpen] = useState(false);
   /** Feedback under the question: green when right, red when wrong (with a tip). */
   const [fb, setFbState] = useState<{ kind: 'good' | 'bad'; text: string } | null>(null);
   const fbTimer = useRef<number | undefined>(undefined);
@@ -264,7 +275,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     // Smooth Mover keeps its order: each chord follows the last one.
     // A level that asks the same thing every time (Lesson 7: play the G major scale three times) keeps it as written.
     const allSame = level.prompts.every((p) => sameQuestion(p) === sameQuestion(level.prompts[0]));
-    const ordered = level.type === 'smooth' || allSame ? level.prompts : prompts;
+    // `count` below the number of questions (his call for Lesson 3's other-keys quizzes): a random 10 of the 12.
+    const asked = level.count && level.count < prompts.length ? prompts.slice(0, level.count) : prompts;
+    const ordered = level.type === 'smooth' || allSame ? level.prompts : asked;
     let prev = level.type === 'smooth' ? (level.start ?? ['C4', 'E4', 'G4']).map((n) => parseNote(n)!).filter((n) => n !== null) : undefined;
     // The starting chord sits on the keys on screen (moved by whole octaves if the view has moved).
     if (prev) {
@@ -359,7 +372,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     const next = { ...r, ...extra };
     if (idx >= r.prompts.length) {
       lastAsked.current[r.level.id] = sameQuestion(r.prompts[r.idx]);
-      recordResult(r.level, accuracy(points, r.prompts.length), { moved: next.moved, bestMoves: next.bestMoves });
+      // The chord chart costs 2% for each question it was opened on.
+      const charted = next.charted ?? 0;
+      recordResult(r.level, Math.max(0, accuracy(points, r.prompts.length) - CHART_COST * charted), { moved: next.moved, bestMoves: next.bestMoves, ...(charted ? { charted } : {}) });
     } else {
       setRunNow({ ...next, idx, points, misses: 0 });
       if (listens(r.level)) window.setTimeout(() => playChord(r.level, r.prompts[idx], idx), 400);
@@ -654,6 +669,11 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
             {finished.speedCount} right in {finished.level.seconds ?? 60} seconds (the goal: {finished.level.target ?? 12})
           </div>
         )}
+        {finished.charted ? (
+          <div className="text-[14px] text-line2" data-testid="result-charted">
+            Chord chart opened on {finished.charted} question{finished.charted === 1 ? '' : 's'}: −{CHART_COST * finished.charted}%
+          </div>
+        ) : null}
         <div className="text-[14px] text-line2">Your best on this device: {floored(finished.best)}%</div>
         </Col>
         <Col phone={ctx.phone}>
@@ -773,6 +793,18 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
             ))}
           </div>
         )}
+        {run.level.chart && (
+          <button
+            className="btn btn-dark px-3 py-1 text-[13px]"
+            data-testid="show-chart"
+            onClick={() => {
+              setRunNow({ ...run, chartAt: run.idx, charted: (run.charted ?? 0) + (run.chartAt === run.idx ? 0 : 1) });
+              setChartOpen(true);
+            }}
+          >
+            {run.chartAt === run.idx ? 'Show the chord chart again' : `Show chord chart (−${CHART_COST}% for this question)`}
+          </button>
+        )}
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
         {/* Green when right; red (with a tip) when wrong. */}
@@ -872,6 +904,15 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
       navLabel: 'Challenges',
       labels: 'off',
     };
+
+  // The chord chart sits over the Stage until closed or the next question comes up.
+  if (run && chartOpen && run.chartAt === run.idx)
+    stage = (
+      <div className="relative h-full w-full">
+        {stage}
+        <ChordChart phone={ctx.phone} onClose={() => setChartOpen(false)} />
+      </div>
+    );
 
   return {
     left,

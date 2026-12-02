@@ -657,6 +657,15 @@ About page; no composition rubric):
   4x goal (goal 5 -> 5/10/20; 3 -> 3/10/20; 10 -> 10/20/40); the key and the nudge follow it. The batch grader can't know
   the goal, so it uses 5. The practice log belongs to the browser, not to a link: every Grade Report code carries the last
   60 days, whatever link it was made from (`e108`).
+- **His Lesson 3 round** (2026-12-02): Learn 4-5 demos at half speed (step `demoSlow: 2`; rests keep their length) and a
+  2 s pause between the C and G progressions (`_*4.5`). Learn 8 (A minor numerals) climbs from A2 (`demoFixed`: no
+  octave move, keys below the view sound but don't light, so no "press Oct −" note). Learn 6, 7, 9 have "Stuck? Show the
+  chords" (`reveal`: chord names appear under the numerals). Challenges: all Show Cs; Numerals in A minor now comes before
+  the other-keys quizzes (ids unchanged); `l3-key-chord` / `l3-key-numeral` ask 10 of their 12 (`count` below the list =
+  a random handful) and have a **Chord chart** button (`chart`; `ChordChart.tsx`: C, G, D, A, F, B♭ down the left, I to vii°
+  across; each question it is opened on takes 2% off, `CHART_COST`; said on the button, the start screen and the result).
+  **The lesson script is now in the repo: `tools/lessons.py`** (run `python3 tools/lessons.py` from the repo root; it
+  rewrites `src/data/lessons.json`), with `tools/sample_midi.py`. `e109`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
 
 ## Open items (last updated end of Phase 1 testing)

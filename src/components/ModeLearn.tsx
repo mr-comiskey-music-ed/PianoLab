@@ -129,9 +129,12 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   const [msg, setMsg] = useState<{ kind: 'good' | 'hint'; text: string } | null>(null);
   /** The keys the demo is playing right now, and which demo entry that is. */
   const [demoLit, setDemoLit] = useState<Set<number> | null>(null);
+  /** The progression step whose chord names are showing ("Stuck? Show the chords"); any other step hides them. */
+  const [revealFor, setRevealFor] = useState<string | null>(null);
   const [demoIdx, setDemoIdx] = useState(-1);
   const [demoing, setDemoing] = useState(false);
   const step = steps[Math.min(i, steps.length - 1)];
+  const revealed = revealFor === step.id;
   // Done: show steps, a try that was just passed, or any step before the furthest one reached (or the whole Learn is
   // finished): no redoing play-alongs when going back (his request).
   // A finished try can be done again (his request): "↻ Try again" (`redo`) counts only this new try.
@@ -178,7 +181,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   const showMe = useCallback(async () => {
     const s = stepRef.current;
     // Keep the demo on the keys you can see: move it by whole octaves if it would run off either end.
-    const shift = demoShift(s.demo, viewRef.current);
+    const shift = s.demoFixed ? 0 : demoShift(s.demo, viewRef.current);
+    const slow = s.demoSlow ?? 1;
     // Rests ("_") stay in the list (as empty entries) so the Stage's labels line up with what is playing.
     const entries = (s.demo ?? []).map((e) => ({ notes: isRest(e) ? [] : entryNotes(e).map((n) => n + shift), len: entryLength(e) }));
     if (!entries.some((e) => e.notes.length)) return;
@@ -199,7 +203,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         await wait(450 * len);
         continue;
       }
-      const gap = (notes.length > 1 ? 950 : singles > 8 ? 420 : 560) * len;
+      const gap = (notes.length > 1 ? 950 : singles > 8 ? 420 : 560) * len * slow;
       setDemoLit(new Set(notes));
       setDemoIdx(k);
       notes.forEach((n) => ctx.engine.noteOn(n, 0.75));
@@ -592,7 +596,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
       </div>
       {step.tryProgression && (
         // The progression as numerals; each lights up once it has been played.
-        <div className="flex gap-1.5" data-testid="prog-chips">
+        <div className="flex items-center gap-1.5" data-testid="prog-chips">
           {step.tryProgression.map((c, k) => {
             const key = keyById(step.tryKey ?? 'C');
             const ch = parseChord(c);
@@ -601,10 +605,16 @@ export function useLearn(ctx: ModeCtx): ModeParts {
             return (
               <span key={k} className={`h rounded-md px-3 py-1 text-[22px] ${done ? '' : 'opacity-40'} ${k === progIdx && !stepDone ? 'ring-2 ring-panel' : ''}`} style={{ background: d?.color ?? '#66584a', color: textOn(d?.color ?? '#66584a') }}>
                 {d?.numeral ?? (ch ? chordName(ch) : c)}
+                {step.reveal && revealed && d && <span className="block text-center text-[16px] leading-tight opacity-90">{chordName(ch!)}</span>}
               </span>
             );
           })}
         </div>
+      )}
+      {step.tryProgression && step.reveal && !revealed && (
+        <button className="btn btn-dark px-3 py-1 text-[14px]" onClick={() => setRevealFor(step.id)} data-testid="reveal-chords">
+          Stuck? Show the chords
+        </button>
       )}
       {step.rhythm && (
         <RhythmBox
@@ -675,7 +685,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
     // Nothing is lit or labelled while the student is working it out. Only the note the app is playing shows.
     // Show-and-tell steps put the names on every key (step.labels).
     labels: step.labels ?? 'off',
-    lit: demoLit ?? undefined,
+    // A fixed demo may play below the keys on screen: light only what is in view (no "press Oct −" note).
+    lit: demoLit ? (step.demoFixed ? new Set([...demoLit].filter((m) => m >= ctx.viewStart && m < ctx.viewStart + KEY_COUNT)) : demoLit) : undefined,
     forceLabel: demoLit ?? undefined,
     keyText,
   };

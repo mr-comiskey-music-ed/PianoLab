@@ -1111,6 +1111,7 @@
             "F3+A3+C4",
             "C3+E3+G3"
           ],
+          "demoSlow": 2,
           "strip": [
             "C"
           ],
@@ -1128,6 +1129,7 @@
             "G3+B3+D4",
             "A3+C4+E4",
             "F3+A3+C4",
+            "_*4.5",
             "G3+B3+D4",
             "D4+F#4+A4",
             "E3+G3+B3",
@@ -1141,8 +1143,10 @@
             "G",
             "G",
             "G",
+            "G",
             "G"
           ],
+          "demoSlow": 2,
           "strip": [
             "C",
             "G"
@@ -1164,6 +1168,7 @@
             "F"
           ],
           "tryKey": "C",
+          "reveal": true,
           "hint": "In C: I = C, V = G, vi = Am, IV = F."
         },
         {
@@ -1180,6 +1185,7 @@
             "G"
           ],
           "tryKey": "C",
+          "reveal": true,
           "hint": "In C: I = C, vi = Am, IV = F, V = G."
         },
         {
@@ -1189,8 +1195,8 @@
           "say": "In a minor key the numerals count from the minor home chord. In A minor: i = Am, ii° = B°, III = C, iv = Dm, v = Em, VI = F, VII = G. Same white keys as C major, but now Am is home.",
           "need": 0,
           "demo": [
-            "A3+C4+E4",
-            "B3+D4+F4",
+            "A2+C3+E3",
+            "B2+D3+F3",
             "C3+E3+G3",
             "D3+F3+A3",
             "E3+G3+B3",
@@ -1198,6 +1204,7 @@
             "G3+B3+D4",
             "A3+C4+E4"
           ],
+          "demoFixed": true,
           "strip": [
             "Am"
           ],
@@ -1218,6 +1225,7 @@
             "G"
           ],
           "tryKey": "Am",
+          "reveal": true,
           "hint": "In A minor: i = Am, VI = F, III = C, VII = G."
         }
       ],
@@ -1280,7 +1288,7 @@
           "type": "nameChord",
           "octave": "any",
           "pass": 80,
-          "labels": "off",
+          "labels": "c",
           "prompts": [
             {
               "text": "Which numeral is lit (in C)?",
@@ -1363,13 +1371,64 @@
           ]
         },
         {
+          "id": "l3-play-minor",
+          "title": "Numerals in A minor",
+          "blurb": "Play the chord for each numeral in A minor.",
+          "type": "buildIt",
+          "octave": "any",
+          "pass": 80,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Play the i chord in A minor.",
+              "chord": "Am"
+            },
+            {
+              "text": "Play the iv chord in A minor.",
+              "chord": "Dm"
+            },
+            {
+              "text": "Play the v chord in A minor.",
+              "chord": "Em"
+            },
+            {
+              "text": "Play the VI chord in A minor.",
+              "chord": "F"
+            },
+            {
+              "text": "Play the VII chord in A minor.",
+              "chord": "G"
+            },
+            {
+              "text": "Play the III chord in A minor.",
+              "chord": "C"
+            },
+            {
+              "text": "Play the i chord in A minor.",
+              "chord": "Am"
+            },
+            {
+              "text": "Play the iv chord in A minor.",
+              "chord": "Dm"
+            },
+            {
+              "text": "Play the VI chord in A minor.",
+              "chord": "F"
+            },
+            {
+              "text": "Play the v chord in A minor.",
+              "chord": "Em"
+            }
+          ]
+        },
+        {
           "id": "l3-key-chord",
           "title": "Chords in other keys",
-          "blurb": "A numeral and a key: which chord is it? Count up the scale from the key's name.",
+          "blurb": "A numeral and a key: which chord is it? Count up the scale from the key's name. Stuck? The chord chart has every answer, but each question you open it on takes 2% off your score.",
           "type": "quiz",
           "octave": "any",
           "pass": 80,
-          "labels": "off",
+          "labels": "c",
           "prompts": [
             {
               "text": "What is ii in G major?",
@@ -1527,16 +1586,18 @@
               ],
               "tip": "In G major: I = G, ii = Am, iii = Bm, IV = C, V = D, vi = Em."
             }
-          ]
+          ],
+          "count": 10,
+          "chart": true
         },
         {
           "id": "l3-key-numeral",
           "title": "Numerals, other keys",
-          "blurb": "A chord and a key: which numeral is it? Count up the scale from the key's name.",
+          "blurb": "A chord and a key: which numeral is it? Count up the scale from the key's name. Stuck? The chord chart has every answer, but each question you open it on takes 2% off your score.",
           "type": "quiz",
           "octave": "any",
           "pass": 80,
-          "labels": "off",
+          "labels": "c",
           "prompts": [
             {
               "text": "What is Em in G major?",
@@ -1630,58 +1691,9 @@
             "IV",
             "V",
             "vi"
-          ]
-        },
-        {
-          "id": "l3-play-minor",
-          "title": "Numerals in A minor",
-          "blurb": "Play the chord for each numeral in A minor.",
-          "type": "buildIt",
-          "octave": "any",
-          "pass": 80,
-          "labels": "c",
-          "prompts": [
-            {
-              "text": "Play the i chord in A minor.",
-              "chord": "Am"
-            },
-            {
-              "text": "Play the iv chord in A minor.",
-              "chord": "Dm"
-            },
-            {
-              "text": "Play the v chord in A minor.",
-              "chord": "Em"
-            },
-            {
-              "text": "Play the VI chord in A minor.",
-              "chord": "F"
-            },
-            {
-              "text": "Play the VII chord in A minor.",
-              "chord": "G"
-            },
-            {
-              "text": "Play the III chord in A minor.",
-              "chord": "C"
-            },
-            {
-              "text": "Play the i chord in A minor.",
-              "chord": "Am"
-            },
-            {
-              "text": "Play the iv chord in A minor.",
-              "chord": "Dm"
-            },
-            {
-              "text": "Play the VI chord in A minor.",
-              "chord": "F"
-            },
-            {
-              "text": "Play the v chord in A minor.",
-              "chord": "Em"
-            }
-          ]
+          ],
+          "count": 10,
+          "chart": true
         },
         {
           "id": "l3-play-pop",

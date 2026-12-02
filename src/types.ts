@@ -104,8 +104,11 @@ export interface Level {
   pad?: boolean;
   /** play: besides each hit, every bar needs more notes after beat 1 (the root, any octave, or the 5th); half the score. */
   fill?: boolean;
-  /** How many questions per try when it's more than the list: each once, then random repeats (Lesson 11 maj7/m7). */
+  /** How many questions per try: more than the list = each once, then random repeats (Lesson 11 maj7/m7); fewer = a
+   *  random handful (Lesson 3's other-keys quizzes ask 10 of 12). */
   count?: number;
+  /** quiz: a "Chord chart" button showing every key's chords; each question it is opened on costs 2% (his call). */
+  chart?: boolean;
   /** play: grooves the student picks from on the start screen (style ids); `groove` is the first pick. */
   grooves?: string[];
   /** play: each bar's chord is played on this sound (e.g. "rhodes"), mid-keyboard, while the student plays the bass. */
@@ -141,6 +144,14 @@ export interface LearnStep {
    * Leave out when a demo would not teach anything.
    */
   demo?: string[];
+  /** Demo pace: 2 = half speed (every entry twice as long; rests keep their length). */
+  demoSlow?: number;
+  /** Play the demo exactly where it is written, even partly off the keys on screen (no octave move, no "press Oct" note):
+   *  Lesson 3's A minor numerals start on A2 so the run climbs without jumping back down. */
+  demoFixed?: boolean;
+  /** With tryProgression: a "Show the chords" button that reveals the chord names under the numerals (his call: a
+   *  helper, not the answer up front). */
+  reveal?: boolean;
   /** Show-and-tell step: the app demos with note names on the keys, no "now you try". Next is open right away. */
   show?: boolean;
   /** Note labels on the piano during this step (default: off). */
