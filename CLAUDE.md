@@ -597,6 +597,7 @@ About page; no composition rubric):
 - Thirteenth merge to `main` on 2026-12-02 (his say-so): chord parts move as one piece in the waterfall, every Reps
   step-up for assigned routines + Much faster.
 - **Load a code** (Teacher tools) was removed at his request (only the batch grader is needed there).
+- Fourteenth merge to `main` on 2026-12-03 (his say-so): Load a code removed.
 - **Reps** (his request and answers: a Practice Room switch, goals of clean loops (time goals dropped later, his call), a daily log in the code, the
   student picks and a link can lock): Practice Room has **Free play / Reps** at the top of its left panel (`repsOn` in App;
   Free play is the old Practice Room). `utils/reps.ts` + `components/ModeReps.tsx`. A drill = chord loop (`REPS_PROGS`:
