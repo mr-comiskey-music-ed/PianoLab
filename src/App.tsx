@@ -29,9 +29,9 @@ import { useChallenge } from './components/ModeChallenge';
 import { useScreenKind } from './utils/screen';
 import { useJam } from './components/ModeJam';
 import { Labels, ModeCtx, NoteEvent } from './components/modeTypes';
-import { LevelResult, Submission } from './types';
+import { LevelResult } from './types';
 import { DEFAULT_START, KEY_COUNT, clampStart, inView, letterOf, noteName, startFor } from './utils/music';
-import { LearnProgress, WorkSnapshot, clearSaved, hasWork, loadLatency, loadSaved, saveBest, writeSaved } from './utils/autosave';
+import { LearnProgress, WorkSnapshot, clearSaved, hasWork, loadLatency, loadSaved, writeSaved } from './utils/autosave';
 import lessonsData from './data/lessons.json';
 import { Lesson } from './types';
 import { levelInfo } from './utils/batch';
@@ -163,36 +163,6 @@ export default function App() {
   const [autosaveOn, setAutosaveOn] = useState(!saved);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [savedAt, setSavedAt] = useState<number | null>(null);
-
-  /** Grade Report > Load a code: the code's scores (better score wins per level) and finished Learn lessons. */
-  const loadCode = (s: Submission) => {
-    const got = s.results.filter((r) => levelInfo(r.levelId));
-    let levels = 0;
-    got.forEach((r) => {
-      const old = results.find((x) => x.levelId === r.levelId);
-      if (!old || r.raw > old.raw) levels++;
-      saveBest(r.levelId, r.raw);
-    });
-    setResults((prev) => {
-      const map = new Map(prev.map((r) => [r.levelId, r]));
-      got.forEach((r) => {
-        const old = map.get(r.levelId);
-        if (!old || r.raw > old.raw) map.set(r.levelId, r);
-      });
-      return [...map.values()];
-    });
-    const lessons = (s.learned ?? []).filter((id) => LESSONS.some((l) => l.id === id) && !learnMap[id]?.done);
-    setLearnMap((prev) => {
-      const next = { ...prev };
-      lessons.forEach((id) => {
-        const steps = LESSONS.find((l) => l.id === id)!.learn.length;
-        next[id] = { done: true, step: prev[id]?.step ?? 0, max: steps - 1 };
-      });
-      return next;
-    });
-    setAutosaveOn(true);
-    return { levels, lessons: lessons.length };
-  };
 
   const restore = (snap: WorkSnapshot) => {
     // Drop results for levels that no longer exist (e.g. the removed octave level), so they don't go into new codes.
@@ -635,7 +605,7 @@ export default function App() {
       )}
       {mode === 'report' ? (
         <main className="min-h-0 flex-1 overflow-auto">
-          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onLoad={loadCode} />
+          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} />
         </main>
       ) : (
       <div className={`grid min-h-0 flex-1 grid-cols-1 ${phone ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)_250px]'}`}>

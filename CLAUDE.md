@@ -596,10 +596,7 @@ About page; no composition rubric):
 - Twelfth merge to `main` on 2026-12-02 (his say-so): his Lesson 3 round (slower demos, Show the chords, chord chart).
 - Thirteenth merge to `main` on 2026-12-02 (his say-so): chord parts move as one piece in the waterfall, every Reps
   step-up for assigned routines + Much faster.
-- **Load a code** (his request; Grade Report > Teacher tools, `LoadCode` in GradeReport.tsx, `loadCode` in App): paste a
-  code, it shows "Name's code: N levels, M Learn lessons", Load it / Cancel; each level keeps the better score
-  (`saveBest` too), the code's finished Learn lessons are marked done; nothing is taken away; the name is shown, never
-  saved. Behind Teacher tools because a student could load a friend's code. `e93` (an all-passed code round trip).
+- **Load a code** (Teacher tools) was removed at his request (only the batch grader is needed there).
 - **Reps** (his request and answers: a Practice Room switch, goals of clean loops (time goals dropped later, his call), a daily log in the code, the
   student picks and a link can lock): Practice Room has **Free play / Reps** at the top of its left panel (`repsOn` in App;
   Free play is the old Practice Room). `utils/reps.ts` + `components/ModeReps.tsx`. A drill = chord loop (`REPS_PROGS`:
