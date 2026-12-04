@@ -85,8 +85,9 @@ Learn steps with `show: true` are show and tell (the musical alphabet): the demo
 ## How Mr. Comiskey works (important)
 - Very little coding knowledge. Explain in plain words, keep changes small, say what to click when something needs testing.
 - He tests on **Vercel preview links** from the branch, on a real Chromebook with a 25-key MIDI keyboard.
-- **Work on a branch. Never push or merge to `main` unless he says so, and only AFTER class, never while students are
-  using the app.** Do not open a PR unless asked.
+- **Work on a branch. Never push or merge to `main` unless he says so.** When he says "merge to main", merge right
+  away, whatever the time or day: don't ask about class or students (his override, 2026-12-04; he judges whether it's
+  safe). Do not open a PR unless asked.
 - Suggest ideas and angles before building. Ask before big changes.
 
 ## Status
@@ -726,5 +727,5 @@ About page; no composition rubric):
 - Second merge to `main` on 2026-11-25 (his say-so, after the debug pass; a fast-forward): Chord rhythms lesson, everything
   assignable, welcome walkthrough, YouTube chord sheet, phone fixes.
 - Phases 1-4 merged to `main` on 2026-11-24 (his say-so; a fast-forward, main had only his uploaded files). Keep working
-  on the branch; merge again only when he says, after class. Check that Vercel's production build (main) works.
+  on the branch; merge again only when he says (then right away, no questions). Check that Vercel's production build (main) works.
 - Latency: the old 88-141 ms readings included a 100 ms bug (fixed). Expect much smaller numbers now; re-check on the Chromebook.
