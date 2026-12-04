@@ -609,6 +609,8 @@ About page; no composition rubric):
   step-up for assigned routines + Much faster.
 - **Load a code** (Teacher tools) was removed at his request (only the batch grader is needed there).
 - Fourteenth merge to `main` on 2026-12-03 (his say-so): Load a code removed.
+- Fifteenth merge to `main` on 2026-12-04 (his say-so, mid-morning; he confirmed no one was using it): Slate & Rust
+  colours, new logo, Lane Tech colour-way button, wired-headphones notes.
 - **Reps** (his request and answers: a Practice Room switch, goals of clean loops (time goals dropped later, his call), a daily log in the code, the
   student picks and a link can lock): Practice Room has **Free play / Reps** at the top of its left panel (`repsOn` in App;
   Free play is the old Practice Room). `utils/reps.ts` + `components/ModeReps.tsx`. A drill = chord loop (`REPS_PROGS`:
