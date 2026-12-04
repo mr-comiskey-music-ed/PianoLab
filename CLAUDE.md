@@ -612,6 +612,9 @@ About page; no composition rubric):
 - Twelfth merge to `main` on 2026-12-02 (his say-so): his Lesson 3 round (slower demos, Show the chords, chord chart).
 - Thirteenth merge to `main` on 2026-12-02 (his say-so): chord parts move as one piece in the waterfall, every Reps
   step-up for assigned routines + Much faster.
+- Sixteenth merge to `main` on 2026-12-04 (his say-so, ~1:15 pm; he confirmed no one was using it): Pad as muffled
+  strings, quieter Soft Piano hiss, Square Bass + glide fix, Space stops timed levels, grooves end on the 1, octave lines
+  shown as octaves, bouncing low-bass hint.
 - **Load a code** (Teacher tools) was removed at his request (only the batch grader is needed there).
 - Fourteenth merge to `main` on 2026-12-03 (his say-so): Load a code removed.
 - Fifteenth merge to `main` on 2026-12-04 (his say-so, mid-morning; he confirmed no one was using it): Slate & Rust
