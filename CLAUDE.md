@@ -31,7 +31,7 @@ Drills are the means; students making music is the goal.
 - Inputs: Web MIDI, computer keyboard (A row = white, W row = black, Z/X = octave), touch/mouse (`src/input/`).
 
 ## Reused from other apps (copied, not shared packages)
-- `src/audio/synthEngine.ts` = SynthLab's engine. **Local changes**: `setOutput()` so it feeds the Mix panel; notes
+- `src/audio/synthEngine.ts` = SynthLab's engine. **Local changes**: glide (see Square Bass below); `setOutput()` so it feeds the Mix panel; notes
   start/stop at `Tone.immediate()` instead of `Tone.now()` (no 100 ms look-ahead on played keys); and `setPitch` sets the
   new pitch at that same moment (`setValueAtTime`, not `.value`, which lands at Tone.now(): every synth note began 100 ms
   at the voice's previous pitch, his "jumping back to a lower note" report on Lesson 1's alphabet demo). Optional `at` for
@@ -181,7 +181,10 @@ layer, low-pass 1.4 kHz, -5 dB at 550 Hz, own reverb, and generated tape hiss (d
 crackles, fading in while playing and out ~1 s after (`makeHissBuffer`; hiss cut ~9 dB on 2026-12-04, his "too much" report).
 **Synth Keys**: Warm, Bright, Pad (now **muffled strings**, his 2026-12-04 request: two detuned saws, dark 4-pole filter
 that barely moves (the old square pad's filter swell was harsh), bowed attack, `PAD_EXTRAS` in audioEngine = ensemble
-chorus + delayed vibrato, Pad only), Custom Synth. All samples hosted with the app.
+chorus + delayed vibrato, Pad only), Custom Synth. **Square Bass** (id `bass-square`, Bass list, his SynthLab settings
+2026-12-04, `SYNTH_SQUARE_BASS`): mono, 20 ms glide. **Glide fix** (synthEngine, PianoLab changes): mono glide only when keys
+overlap or the gap is under 40 ms (`LEGATO_GAP_MS`; SynthLab glided during the old note's release tail too), and slides
+start at Tone.immediate() (they started 100 ms late, so overlapped notes hung on the old pitch). All samples hosted with the app.
 Switching sounds: the old sound keeps playing until the new one has loaded; each note's release goes to the instrument
 that started it (`noteVoice`), so no stuck/mixed notes. Drum samples likewise load only when a groove is first needed. Sounds still load only when picked (25 Chromebooks pulling ~12 MB
 each at the start of class would choke school Wi-Fi).

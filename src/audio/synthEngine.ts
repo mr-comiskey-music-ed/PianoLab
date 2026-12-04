@@ -34,6 +34,9 @@ export const lfoCutoffHz = (depth: number) => depth * LFO_CUTOFF_HZ;
  */
 export const LFO_CUTOFF_CENTS = 3600;
 
+/** Mono glide: a gap between notes shorter than this still slides (PianoLab change). */
+const LEGATO_GAP_MS = 40;
+
 /** Filter envelope swing in Hz at 100% amount. */
 const FILTER_ENV_HZ = 8000;
 
@@ -170,6 +173,8 @@ class Voice {
   /** When this voice was last started; used to steal the oldest voice. */
   startedAt = 0;
   running = false;
+  /** When the key was let go (performance.now()), so a new note after a real gap doesn't glide. */
+  releasedAt = 0;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private engine: SubtractiveEngine, out: Tone.ToneAudioNode, noise: Tone.Noise) {
@@ -334,11 +339,23 @@ class Voice {
         param.setValueAtTime(v, t);
       }
     } else {
-      this.osc1?.frequency.exponentialRampTo(f1, ramp);
-      this.osc2?.frequency.exponentialRampTo(f2, ramp);
-      this.sub.frequency.exponentialRampTo(f1 / 2, ramp);
-      this.sine.frequency.exponentialRampTo(f1, ramp);
-      this.filter.frequency.exponentialRampTo(cutoff, ramp);
+      // PianoLab change: the slide starts NOW (Tone.immediate()), from wherever the pitch is. `exponentialRampTo` starts at
+      // Tone.now(), 100 ms late, so a glided note sat on the old pitch for 100 ms before moving (the old note seemed to
+      // hang over into the new one).
+      const t = at ?? Tone.immediate();
+      for (const [param, v] of [
+        [this.osc1?.frequency, f1],
+        [this.osc2?.frequency, f2],
+        [this.sub.frequency, f1 / 2],
+        [this.sine.frequency, f1],
+        [this.filter.frequency, cutoff],
+      ] as const) {
+        if (!param) continue;
+        const cur = param.getValueAtTime(t);
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(cur, t);
+        param.exponentialRampToValueAtTime(v, t + ramp);
+      }
     }
   }
 
@@ -358,7 +375,11 @@ class Voice {
       this.setPitch(from, 0);
       this.setPitch(freq, glide);
     } else {
-      this.setPitch(freq, glide > 0 && this.running ? glide : 0, at);
+      // PianoLab change: a new note after a gap starts on its own pitch. SynthLab glided whenever the old note was still
+      // ringing out (its release tail, ~0.7 s), so even detached notes slid. Now it only slides when the keys overlap
+      // (legato, `slideTo`) or the gap is tiny (LEGATO_GAP_MS: a "legato" player's fingers rarely overlap exactly).
+      const legato = this.running && performance.now() - this.releasedAt < LEGATO_GAP_MS;
+      this.setPitch(freq, glide > 0 && legato ? glide : 0, at);
     }
     if (!this.running) {
       this.osc1?.start();
@@ -406,6 +427,7 @@ class Voice {
   release(at?: number) {
     if (!this.held) return;
     this.held = false;
+    this.releasedAt = performance.now();
     const now = at ?? Tone.immediate(); // PianoLab change: see triggerAttack
     this.ampEnv.triggerRelease(now);
     this.filterEnv.triggerRelease(now);

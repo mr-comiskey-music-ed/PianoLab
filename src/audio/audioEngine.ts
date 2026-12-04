@@ -1,7 +1,7 @@
 import * as Tone from 'tone';
 import { EngineExtras, SubtractiveEngine } from './synthEngine';
 import { SynthParams } from '../types';
-import { SYNTH_BASS, SYNTH_KEYS_BRIGHT, SYNTH_KEYS_WARM, SYNTH_PAD } from '../data/defaults';
+import { SYNTH_BASS, SYNTH_KEYS_BRIGHT, SYNTH_KEYS_WARM, SYNTH_PAD, SYNTH_SQUARE_BASS } from '../data/defaults';
 import { noteName } from '../utils/music';
 
 /**
@@ -12,7 +12,7 @@ import { noteName } from '../utils/music';
  * The metronome goes straight to master so the Mix panel never changes its level.
  */
 
-export type SoundKind = 'accurate' | 'soft' | 'rhodes' | 'synthWarm' | 'synthBright' | 'synthPad' | 'synthCustom' | 'synthBass' | 'sample808';
+export type SoundKind = 'accurate' | 'soft' | 'rhodes' | 'synthWarm' | 'synthBright' | 'synthPad' | 'synthCustom' | 'synthBass' | 'synthSquareBass' | 'sample808';
 export type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface SoundDef {
@@ -34,6 +34,7 @@ export const SOUNDS: SoundDef[] = [
   { id: 'custom', kind: 'synthCustom', category: 'Synth Keys', label: 'Custom Synth', note: 'Build your own sound with the Modern Synth panel' },
   // Bass sounds (the Bass lines lesson picks them by itself): sounding an octave (Analog Bass) or two (808) below the keys.
   { id: 'bass-analog', kind: 'synthBass', category: 'Bass', label: 'Analog Bass', note: 'SynthLab engine' },
+  { id: 'bass-square', kind: 'synthSquareBass', category: 'Bass', label: 'Square Bass', note: 'SynthLab engine, one note at a time' },
   { id: '808', kind: 'sample808', category: 'Bass', label: '808', note: "808 sample (Mr. Comiskey's)" },
 ];
 
@@ -238,6 +239,8 @@ export class AudioEngine {
         return this.buildSynth(this.customParams);
       case 'synthBass':
         return this.buildSynth(SYNTH_BASS);
+      case 'synthSquareBass':
+        return this.buildSynth(SYNTH_SQUARE_BASS);
       case 'sample808':
         return this.build808();
     }
@@ -410,6 +413,7 @@ export class AudioEngine {
     else if (kind === 'synthPad') this.synthEngine.applyParams(SYNTH_PAD);
     else if (kind === 'synthCustom') this.synthEngine.applyParams(this.customParams);
     else if (kind === 'synthBass') this.synthEngine.applyParams(SYNTH_BASS);
+    else if (kind === 'synthSquareBass') this.synthEngine.applyParams(SYNTH_SQUARE_BASS);
     this.synthEngine.setExtras(kind === 'synthPad' ? PAD_EXTRAS : {});
   }
 

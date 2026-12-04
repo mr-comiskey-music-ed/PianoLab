@@ -57,3 +57,18 @@ export const SYNTH_BASS: SynthParams = {
   modAttack: 0.003, modDecay: 0.22, modSustain: 0.15, modRelease: 0.12,
   voiceMode: 'poly', glide: 0,
 };
+
+/** Square Bass (his settings, from his SynthLab screenshot, 2026-12-04): a square an octave down with a triangle two octaves
+ *  down, a low 2-pole filter that opens a little on each note, short plucky envelopes. Mono with a quick 20 ms glide
+ *  that only happens when one key is still held as the next goes down (legato), never after a gap. */
+export const SYNTH_SQUARE_BASS: SynthParams = {
+  ...DEFAULT_SYNTH_PARAMS,
+  vco1Waveform: 'square', vco1Octave: -1, vco1Semi: 0, vco1Fine: 0, vco1Level: 0.8, vco1PulseWidth: 0.5,
+  vco2Waveform: 'triangle', vco2Octave: -2, vco2Semi: 0, vco2Fine: 0, vco2Level: 0.7, vco2PulseWidth: 0.5,
+  noiseLevel: 0, oscBalance: 0,
+  filterCutoff: 296, filterResonance: 0.1, filterEnvAmount: 40, filterKeyTracking: 0.5, filterRolloff: -12,
+  ampAttack: 0.01, ampDecay: 0.128, ampSustain: 0.49, ampRelease: 0.3,
+  modAttack: 0.01, modDecay: 0.145, modSustain: 0.14, modRelease: 0.4,
+  lfoRate: 4, lfoWaveform: 'triangle', lfoDepth: 0, lfoDestination: 'pitch',
+  voiceMode: 'mono', glide: 0.02,
+};
