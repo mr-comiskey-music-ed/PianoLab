@@ -1,5 +1,5 @@
 import * as Tone from 'tone';
-import { SubtractiveEngine } from './synthEngine';
+import { EngineExtras, SubtractiveEngine } from './synthEngine';
 import { SynthParams } from '../types';
 import { SYNTH_BASS, SYNTH_KEYS_BRIGHT, SYNTH_KEYS_WARM, SYNTH_PAD } from '../data/defaults';
 import { noteName } from '../utils/music';
@@ -59,7 +59,7 @@ const ACCURATE_ROOTS = [...Array.from({ length: 16 }, (_, i) => 36 + i * 3), 84]
 
 /**
  * Four seconds of very quiet tape hiss with a few soft vinyl crackles, made in code (no file to download). Looped under
- * the Soft Piano. Mostly hiss (about -50 dB), with only a few faint crackles.
+ * the Soft Piano. Mostly hiss (about -59 dB; cut by ~9 dB at his request, 2026-12-04), with only a few faint crackles.
  */
 function makeHissBuffer(sampleRate: number): Tone.ToneAudioBuffer {
   const n = Math.round(sampleRate * 4);
@@ -68,13 +68,13 @@ function makeHissBuffer(sampleRate: number): Tone.ToneAudioBuffer {
   for (let i = 0; i < n; i++) {
     // White noise through a gentle low-pass: soft "tape" hiss rather than a sharp fizz.
     lp += 0.25 * ((Math.random() * 2 - 1) - lp);
-    data[i] = lp * 0.007;
+    data[i] = lp * 0.0025;
   }
   // Mostly hiss: just a few faint crackles (about 1.5 a second), each a tiny decaying click.
   const crackles = 6;
   for (let c = 0; c < crackles; c++) {
     const at = Math.floor(Math.random() * (n - 400));
-    const amp = (0.002 + Math.random() * 0.004) * (Math.random() < 0.5 ? -1 : 1);
+    const amp = (0.001 + Math.random() * 0.002) * (Math.random() < 0.5 ? -1 : 1);
     const len = 40 + Math.floor(Math.random() * 160);
     for (let k = 0; k < len; k++) data[at + k] += amp * Math.exp(-k / (len / 5)) * (Math.random() * 2 - 1);
   }
@@ -87,6 +87,10 @@ function makeHissBuffer(sampleRate: number): Tone.ToneAudioBuffer {
   }
   return Tone.ToneAudioBuffer.fromArray(data);
 }
+
+/** The Pad's string-section extras: Juno-style ensemble chorus, and a gentle vibrato (about ±8 cents) that fades in
+ *  after 0.7 s like a string player's. Every other synth sound gets none of this. */
+const PAD_EXTRAS: EngineExtras = { chorus: 1, lfoDelay: 0.7, lfoAmounts: { pitch: 0.1, cutoff: 0, pwm: 0 } };
 
 interface Voice {
   /** `at`: an audio-clock time to start/stop at (scheduled playback); left out = right now (a played key). */
@@ -314,7 +318,7 @@ export class AudioEngine {
 
   /**
    * Soft Piano: the Grand Piano's soft layer through a low-pass, a dip at 550 Hz (less boxy), its own reverb, and a
-   * very quiet tape hiss + vinyl crackle that fades in while you play and fades out a few seconds after you stop.
+   * very quiet tape hiss + vinyl crackle that fades in while you play and fades out about a second after you stop.
    */
   private async buildSoft(): Promise<Voice> {
     const lp = new Tone.Filter(1400, 'lowpass');
@@ -329,6 +333,9 @@ export class AudioEngine {
     const hissGain = new Tone.Gain(0);
     hiss.chain(hissGain, this.bus);
     const HISS_LEVEL = 1;
+    // Fades out with the piano's own tail (his report: it hung on ~4.5 s after the notes stopped).
+    const HISS_HOLD_MS = 400;
+    const HISS_FADE = 0.7;
     let held = 0;
     let fadeTimer: number | null = null;
     const piano = await this.buildLayered(ACCURATE_URL, ACCURATE_ROOTS, [7], 1.4, lp);
@@ -346,7 +353,7 @@ export class AudioEngine {
         held = Math.max(0, held - 1);
         if (held === 0) {
           if (fadeTimer !== null) window.clearTimeout(fadeTimer);
-          fadeTimer = window.setTimeout(() => hissGain.gain.rampTo(0, 1.5), 3000);
+          fadeTimer = window.setTimeout(() => hissGain.gain.rampTo(0, HISS_FADE), HISS_HOLD_MS);
         }
       },
       allOff: () => {
@@ -365,6 +372,7 @@ export class AudioEngine {
     const eng = (this.synthEngine ??= SubtractiveEngine.getInstance(params));
     eng.setOutput(this.bus);
     eng.applyParams(params);
+    eng.setExtras(params === SYNTH_PAD ? PAD_EXTRAS : {});
     this.appliedSynth = null; // the next note applies the right patch
     return {
       on: (midi, vel, at) => eng.noteOn(noteName(midi), vel, at),
@@ -402,6 +410,7 @@ export class AudioEngine {
     else if (kind === 'synthPad') this.synthEngine.applyParams(SYNTH_PAD);
     else if (kind === 'synthCustom') this.synthEngine.applyParams(this.customParams);
     else if (kind === 'synthBass') this.synthEngine.applyParams(SYNTH_BASS);
+    this.synthEngine.setExtras(kind === 'synthPad' ? PAD_EXTRAS : {});
   }
 
   /** `at` (audio clock): schedule it exactly (the app playing a part in time with a groove); left out = now. */

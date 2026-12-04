@@ -178,8 +178,10 @@ Sounds (all decided by Mr. Comiskey; no more comparing, the Compare box is gone)
 jRhodes3d (CC BY-NC 4.0, ~1.8 MB; bell attack tamed with a -4 dB dip at 2.5 kHz + roll-off above 6 kHz; he likes it now).
 Removed: Salamander (Tone.js), Splendid Grand (and smplr), Wurlitzer. **Soft Piano** (id stays `felt`): Accurate soft
 layer, low-pass 1.4 kHz, -5 dB at 550 Hz, own reverb, and generated tape hiss (does most of the work) with only a few faint
-crackles, fading in while playing and out ~3 s after (`makeHissBuffer`). **Synth Keys**: Warm, Bright, Pad (his settings,
-`SYNTH_PAD`, swell softened to 0.35 s amp / 0.25 s filter attack), Custom Synth. All samples hosted with the app.
+crackles, fading in while playing and out ~1 s after (`makeHissBuffer`; hiss cut ~9 dB on 2026-12-04, his "too much" report).
+**Synth Keys**: Warm, Bright, Pad (now **muffled strings**, his 2026-12-04 request: two detuned saws, dark 4-pole filter
+that barely moves (the old square pad's filter swell was harsh), bowed attack, `PAD_EXTRAS` in audioEngine = ensemble
+chorus + delayed vibrato, Pad only), Custom Synth. All samples hosted with the app.
 Switching sounds: the old sound keeps playing until the new one has loaded; each note's release goes to the instrument
 that started it (`noteVoice`), so no stuck/mixed notes. Drum samples likewise load only when a groove is first needed. Sounds still load only when picked (25 Chromebooks pulling ~12 MB
 each at the start of class would choke school Wi-Fi).
