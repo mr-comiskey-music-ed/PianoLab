@@ -591,13 +591,13 @@ export default function App() {
             {compact ? 'How it works' : '?'}
           </button>
           <button
-            className={`h flex items-center gap-1.5 rounded-md border px-1 py-0 text-line hover:bg-white/10 ${colors === 'lt' ? 'border-brass bg-white/10' : 'border-wal1'}`}
+            className={`h flex items-center gap-1.5 rounded-md border px-1.5 py-[3px] text-line hover:bg-white/10 ${colors === 'lt' ? 'border-brass bg-white/10' : 'border-wal1'}`}
             onClick={toggleColors}
             aria-pressed={colors === 'lt'}
             data-testid="lt-colors"
             title={colors === 'lt' ? 'Back to the usual colours' : 'Lane Tech colours'}
           >
-            <LtMark className="h-[24px] w-[22px]" />
+            <LtMark className="h-[19px] w-[18px]" />
             {compact && (colors === 'lt' ? 'Usual colours' : 'Lane Tech colours')}
           </button>
           <button className="h rounded-md border border-wal1 px-2 py-1 text-line hover:bg-white/10" onClick={() => setModal('latency')} data-testid="latency-chip">
