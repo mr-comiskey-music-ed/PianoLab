@@ -276,7 +276,9 @@ Metronome sounds are in `audioEngine.ts` `tick()`.
 - Latency check result says "Steady ✓", or (taps wandering more than 30 ms around their own middle, `tapSpread` in
   timing.ts) "Your taps were uneven..." with Try once more. Being steadily early/late is fine (that IS the latency).
   First timed challenge: if latency was never checked on this device, the start screen asks for it first (Check latency /
-  Skip for now; skip lasts this visit only, nothing saved). His call instead of putting it in assignment links. (He asked
+  Skip for now; skip lasts this visit only, nothing saved).
+  **Wired headphones** (his request): the latency check, the first-timed-challenge box, the welcome card and the
+  "usually late" hint (late only) say to use wired headphones, not Bluetooth (Bluetooth lags). His call instead of putting it in assignment links. (He asked
   about Soundtrap-style mic loopback: decided against: it measures speaker+mic delay, not the MIDI keyboard or the
   student's feel; mic permission prompts and 25 Chromebooks clicking in one room.)
 - Level titles on the Stage are no longer in capitals (capitals turned "vi" into "VI").

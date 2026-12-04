@@ -653,6 +653,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
               <span>
                 If it felt on time, your latency setting may be off ({ctx.latency ? `it's set to ${ctx.latency} ms` : 'not checked yet'}).
               </span>
+              {finished.timing.offset > 0 && <span>Bluetooth headphones? They lag. Wired ones keep you in time.</span>}
             </span>
             <button className="btn btn-dark shrink-0 px-2 py-1 text-[13px]" onClick={ctx.openLatency} data-testid="check-latency">
               Check latency

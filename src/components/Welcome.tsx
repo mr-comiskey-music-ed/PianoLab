@@ -74,7 +74,7 @@ export const Welcome: React.FC<{ phone?: boolean; onClose: () => void }> = ({ ph
         <>
           <p>Some Challenges are timed: notes fall toward the keys and you play them on the beat.</p>
           <p>
-            Do the <b>latency check</b> first ({phone ? 'in the ⋯ menu' : 'the Latency button at the top right'}). It measures your keyboard and speakers so the timing is fair. It takes about 20 seconds.
+            Do the <b>latency check</b> first ({phone ? 'in the ⋯ menu' : 'the Latency button at the top right'}). It measures your keyboard and speakers so the timing is fair. It takes about 20 seconds. Use <b>wired headphones</b>: Bluetooth ones lag too much to play in time.
           </p>
         </>
       ),

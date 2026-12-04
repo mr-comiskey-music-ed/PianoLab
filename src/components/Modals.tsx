@@ -158,7 +158,9 @@ export const LatencyModal: React.FC<{
       {phase === 'ready' && (
         <>
           <p className="flex flex-col gap-1 text-[15px] text-wal1">
-            <span>Put on headphones and play any key with each click.</span>
+            <span className="h text-wal3">Use wired headphones, not Bluetooth.</span>
+            <span>Bluetooth headphones lag, so your timing would be off.</span>
+            <span>Play any key with each click.</span>
             <span>It measures your keyboard’s delay, so grades stay fair.</span>
           </p>
           <button className="btn btn-brass mt-3 w-full" onClick={start} data-testid="latency-start">

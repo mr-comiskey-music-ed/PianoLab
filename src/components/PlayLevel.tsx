@@ -436,6 +436,7 @@ export function usePlayLevel(
             <div className="flex max-w-[560px] flex-col items-center gap-2 rounded-lg bg-[#f6e3b8] px-4 py-3 text-[15px] text-wal2" data-testid="latency-first">
               <span className="h text-[17px] text-wal3">First, a quick latency check (about 10 seconds).</span>
               <span>It makes your timing grades fair for your keyboard and headphones.</span>
+              <span>Use wired headphones: Bluetooth ones lag too much to play in time.</span>
               <div className="mt-1 flex gap-2">
                 <button className="btn btn-brass" onClick={ctx.openLatency} data-testid="latency-first-check">
                   Check latency
