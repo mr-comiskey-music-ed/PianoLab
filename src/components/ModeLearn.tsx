@@ -651,7 +651,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         ))}
       </div>
       <div
-        className={`min-h-[28px] max-w-[640px] rounded-lg px-3 py-1 text-[16px] ${msg ? (msg.kind === 'good' ? 'bg-[#cfe3b4] text-good' : 'bg-[#f6e3b8] text-wal1') : 'text-transparent'}`}
+        className={`min-h-[28px] max-w-[640px] rounded-lg px-3 py-1 text-[16px] ${msg ? (msg.kind === 'good' ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1') : 'text-transparent'}`}
         data-testid="learn-msg"
       >
         {msg?.text ?? '.'}

@@ -33,13 +33,13 @@ export const HandDiagram: React.FC<{ finger: number | null; next?: number | null
         const tr = `rotate(${f.tilt} ${f.bx} ${f.by})`;
         return (
           <g key={k} transform={tr}>
-            {on && <rect x={f.bx - f.w / 2 - 4} y={f.by - f.len - 4} width={f.w + 8} height={f.len + 8} rx={(f.w + 8) / 2} fill="#d9a441" opacity={0.7} filter="url(#hand-glow)" />}
-            <rect x={f.bx - f.w / 2} y={f.by - f.len} width={f.w} height={f.len} rx={f.w / 2} fill={on ? '#d9a441' : '#f7f1e6'} stroke={on ? '#8f6620' : '#a8987f'} strokeWidth={1.5} />
+            {on && <rect x={f.bx - f.w / 2 - 4} y={f.by - f.len - 4} width={f.w + 8} height={f.len + 8} rx={(f.w + 8) / 2} style={{ fill: 'var(--color-brass)' }} opacity={0.7} filter="url(#hand-glow)" />}
+            <rect x={f.bx - f.w / 2} y={f.by - f.len} width={f.w} height={f.len} rx={f.w / 2} style={{ fill: on ? 'var(--color-brass)' : 'var(--color-panel)', stroke: on ? 'var(--color-brass3)' : 'var(--color-line2)' }} strokeWidth={1.5} />
           </g>
         );
       })}
       {/* the palm, over the finger bases */}
-      <path d="M 44 96 Q 46 86 58 86 L 128 88 Q 141 89 140 102 L 137 138 Q 135 156 118 156 L 70 156 Q 52 156 46 140 Z" fill="#efe6d8" stroke="#a8987f" strokeWidth={1.5} />
+      <path d="M 44 96 Q 46 86 58 86 L 128 88 Q 141 89 140 102 L 137 138 Q 135 156 118 156 L 70 156 Q 52 156 46 140 Z" style={{ fill: 'var(--color-page)', stroke: 'var(--color-line2)' }} strokeWidth={1.5} />
       {/* numbers on the fingertips (drawn upright) */}
       {FINGERS.map((f, k) => {
         const n = k + 1;
@@ -49,8 +49,8 @@ export const HandDiagram: React.FC<{ finger: number | null; next?: number | null
         const y = f.by - Math.cos(rad(f.tilt)) * d;
         return (
           <g key={n}>
-            {n === next && !on && <circle cx={x} cy={y} r={f.w / 2 + 3} fill="none" stroke="#b8862c" strokeWidth={1.6} strokeDasharray="3 2.5" />}
-            <text x={x} y={y + 5.5} textAnchor="middle" fontFamily="'Barlow Semi Condensed', sans-serif" fontWeight={700} fontSize={16} fill={on ? '#2a1e08' : '#4d3f31'}>
+            {n === next && !on && <circle cx={x} cy={y} r={f.w / 2 + 3} fill="none" style={{ stroke: 'var(--color-brass2)' }} strokeWidth={1.6} strokeDasharray="3 2.5" />}
+            <text x={x} y={y + 5.5} textAnchor="middle" fontFamily="'Barlow Semi Condensed', sans-serif" fontWeight={700} fontSize={16} style={{ fill: on ? 'var(--color-brasstext)' : 'var(--color-wal1)' }}>
               {n}
             </text>
           </g>

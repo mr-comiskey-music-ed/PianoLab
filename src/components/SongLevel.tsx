@@ -199,12 +199,12 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
         <div className="flex max-w-full flex-wrap justify-center gap-[3px]" data-testid="song-marks">
           {units.map((u, i) =>
             graded(song.part, u) ? (
-              <span key={i} className={`h-2.5 w-2.5 rounded-sm ${i === cur ? 'bg-brass' : (cur < 0 ? beatNow >= u.at + u.len : i < cur) ? (done(i) ? 'bg-[#7fb04f]' : 'bg-[#c0574f]') : 'bg-[#66584a]'}`} />
+              <span key={i} className={`h-2.5 w-2.5 rounded-sm ${i === cur ? 'bg-brass' : (cur < 0 ? beatNow >= u.at + u.len : i < cur) ? (done(i) ? 'bg-[#7fb04f]' : 'bg-[#c0574f]') : 'bg-muted'}`} />
             ) : null,
           )}
         </div>
         {beatNow < 0 ? (
-          <div className="h rounded-xl bg-[#1e1710]/85 px-5 py-2 text-center text-panel" data-testid="song-countdown">
+          <div className="h rounded-xl bg-fall/85 px-5 py-2 text-center text-panel" data-testid="song-countdown">
             <div className="text-[15px] text-line2">{text.play}{song.part === 'melody' ? ` in ${key.label}` : ''}</div>
             <div className="text-[44px] leading-none">{toGo <= beats ? toGo : 'Get ready'}</div>
           </div>
@@ -228,10 +228,10 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
             })}
           </div>
         )}
-        {song.part === 'melody' && beatNow >= 0 && <div className="h rounded-md bg-[#1e1710]/80 px-2 py-0.5 text-[14px] text-line2">Melody in {key.label}</div>}
+        {song.part === 'melody' && beatNow >= 0 && <div className="h rounded-md bg-fall/80 px-2 py-0.5 text-[14px] text-line2">Melody in {key.label}</div>}
       </div>
       <div className="absolute bottom-2 right-3 z-10 flex items-center gap-3">
-        <span className="h rounded-md bg-[#1e1710]/85 px-2 py-1 text-[15px] text-panel" data-testid="song-score">
+        <span className="h rounded-md bg-fall/85 px-2 py-1 text-[15px] text-panel" data-testid="song-score">
           {right} of {sofar.length} bars
         </span>
         <button className="btn btn-dark px-3 py-1" onClick={() => { control.current?.pause(); stop(); }} data-testid="song-stop">
@@ -242,7 +242,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   ) : (
     <div className="relative h-full w-full overflow-hidden">
       {video}
-      <div className="absolute inset-0 z-10 bg-[#1e1710]/55">
+      <div className="absolute inset-0 z-10 bg-fall/55">
         <StageBox phone={ctx.phone} className="gap-2 px-6" testid="song-start">
           <div className="h text-[14px] tracking-wide text-brass">Song: {level.title}</div>
           <div className="h text-[28px] leading-tight text-panel">{level.blurb}</div>
@@ -258,7 +258,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
             <input type="checkbox" checked={clicks} onChange={(e) => { setClicks(e.target.checked); e.currentTarget.blur(); }} data-testid="song-clicks" />
             Clicks along with the beat
           </label>
-          {note && <div className="max-w-[560px] rounded-lg bg-[#f6e3b8] px-3 py-1 text-[14px] text-wal2" data-testid="song-note">{note}</div>}
+          {note && <div className="max-w-[560px] rounded-lg bg-tint2 px-3 py-1 text-[14px] text-wal2" data-testid="song-note">{note}</div>}
           <button className="btn btn-brass mt-1 text-[18px]" data-testid="start" onClick={start}>
             Start
           </button>

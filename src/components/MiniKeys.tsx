@@ -13,13 +13,13 @@ export const MiniKeys: React.FC<{ start: number; keys: number[]; color: string; 
   return (
     <div className={`flex flex-col items-start gap-0.5 ${faint ? 'opacity-70' : ''}`} data-testid={testid}>
       <span className="h text-[11px] uppercase tracking-wider text-brass">{label}</span>
-      <div className="relative h-[44px] rounded-sm bg-[#140f0a] p-[2px]" style={{ width: whites.length * W + 4 }}>
+      <div className="relative h-[44px] rounded-sm bg-ebony p-[2px]" style={{ width: whites.length * W + 4 }}>
         {whites.map((n, i) => (
-          <div key={n} className="absolute bottom-[2px] top-[2px] rounded-b-[2px] border-r border-[#c4b49b]" style={{ left: 2 + i * W, width: W, background: on.has(n) ? color : '#fbf6ec' }} />
+          <div key={n} className="absolute bottom-[2px] top-[2px] rounded-b-[2px] border-r border-line2" style={{ left: 2 + i * W, width: W, background: on.has(n) ? color : 'var(--color-keywhite)' }} />
         ))}
         {notes.filter(isBlack).map((n) => {
           const i = whites.filter((w) => w < n).length;
-          return <div key={n} className="absolute top-[2px] h-[25px] rounded-b-[2px]" style={{ left: 2 + i * W - 4.5, width: 9, background: on.has(n) ? color : '#2a2118', outline: on.has(n) ? '1px solid #140f0a' : undefined }} />;
+          return <div key={n} className="absolute top-[2px] h-[25px] rounded-b-[2px]" style={{ left: 2 + i * W - 4.5, width: 9, background: on.has(n) ? color : 'var(--color-wal3)', outline: on.has(n) ? '1px solid var(--color-ebony)' : undefined }} />;
         })}
       </div>
     </div>

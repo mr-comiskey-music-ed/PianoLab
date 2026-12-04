@@ -13,7 +13,7 @@ export const ChordChart: React.FC<{ onClose: () => void; phone?: boolean }> = ({
   const keys = CHART_TONICS.map((t) => KEYS.find((k) => k.mode === 'major' && k.tonic === t)!).filter(Boolean);
   const numerals = diatonic(keys[0]).map((d) => d.numeral);
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#1e1710]/90 p-2" data-testid="chord-chart">
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-fall/90 p-2" data-testid="chord-chart">
       <div className={`rounded-lg bg-panel p-3 shadow-xl ${phone ? 'scale-90' : ''}`}>
         <div className="mb-2 flex items-center justify-between gap-4">
           <span className="h text-[16px] text-wal3">Chord chart</span>

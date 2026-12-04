@@ -289,7 +289,7 @@ export function schoolStreak(log: RepsLog, end = today()): number {
 }
 /** Day boxes by clean loops (his call: under 5 is started but not done = red; 5+ green; 10+ darker; 20+ gold). The Reps
  *  panel and the batch grader share them. */
-export const TIER_BOX = ['bg-[#e6dccb] text-muted', 'bg-[#e9b3a4] text-[#7a2618]', 'bg-[#b5d69a] text-[#2f4b17]', 'bg-[#4f7a2c] text-white', 'bg-[#d9a441] text-[#2a1e08]'];
+export const TIER_BOX = ['bg-line text-muted', 'bg-[#e9b3a4] text-[#7a2618]', 'bg-[#b5d69a] text-[#2f4b17]', 'bg-[#4f7a2c] text-white', 'bg-[#d9a441] text-[#2a1e08]'];
 /** Clean loops a day for each colour, from the routine's goal (his call: "done" = the goal): started (1), done (goal),
  *  strong (10, or twice the goal), gold (20, or four times the goal). Goal 5 -> 1 / 5 / 10 / 20. */
 export const DONE_LOOPS = 5;

@@ -166,7 +166,7 @@ export const RhythmBox: React.FC<{
   const stageEl = typeof document !== 'undefined' ? document.querySelector('[data-testid=stage]') : null;
   return (
     <div className="flex w-full max-w-[760px] flex-col items-center gap-1.5" data-testid="rhythm-box">
-      <div className={`w-full rounded-lg bg-[#2a2118] ${ctx.phone ? 'px-1.5 pb-1 pt-0.5' : 'px-2 pb-1.5 pt-1'}`} data-testid="rhythm-grid">
+      <div className={`w-full rounded-lg bg-wal3 ${ctx.phone ? 'px-1.5 pb-1 pt-0.5' : 'px-2 pb-1.5 pt-1'}`} data-testid="rhythm-grid">
         <div className="relative">
           {/* Lines: bar lines strong, beats medium, the +s faint. */}
           {Array.from({ length: slots }, (_, k) => (
@@ -199,7 +199,7 @@ export const RhythmBox: React.FC<{
           </div>
           {phase !== 'idle' && pos >= 0 && <div className="absolute bottom-0 top-0 w-0.5 bg-panel" style={{ left: at(Math.min(gridBeats, pos)) }} />}
           {counting > 0 && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#2a2118]/70">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-wal3/70">
               <span className="h text-[32px] text-brass" data-testid="rhythm-count">
                 {counting}
               </span>
@@ -210,7 +210,7 @@ export const RhythmBox: React.FC<{
       {showFall &&
         stageEl &&
         createPortal(
-          <div className="absolute inset-0 z-30 bg-[#1e1710]" data-testid="rhythm-fall">
+          <div className="absolute inset-0 z-30 bg-fall" data-testid="rhythm-fall">
             <div className="absolute inset-y-0 left-[2px] right-[2px]">
               <Waterfall timeline={tl} tempo={tl.tempo} startAt={startAt} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" results={hitResults} />
             </div>
@@ -245,7 +245,7 @@ export const RhythmBox: React.FC<{
         <span className="h text-[12px] uppercase tracking-wider text-brass">{tl.tempo} BPM</span>
       </div>
       {result && !(tryIt && result.right / result.total >= RHYTHM_PASS) && (
-        <div className={`rounded-lg px-3 py-1 text-[15px] ${result.right / result.total >= RHYTHM_PASS ? 'bg-[#cfe3b4] text-good' : 'bg-[#f6e3b8] text-wal1'}`} data-testid="rhythm-result">
+        <div className={`rounded-lg px-3 py-1 text-[15px] ${result.right / result.total >= RHYTHM_PASS ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`} data-testid="rhythm-result">
           {result.right} of {result.total} on time with the right notes.{' '}
           {result.right / result.total >= RHYTHM_PASS ? 'Nice!' : 'Listen once more, then try again. Count out loud.'}
         </div>

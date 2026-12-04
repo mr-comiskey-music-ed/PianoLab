@@ -415,7 +415,7 @@ export function usePlayLevel(
         <Waterfall timeline={timeline} tempo={tempo} startAt={startAt} now={() => performance.now()} viewStart={ctx.viewStart} screen={running ? screen : 'blocks'} results={results} />
       </div>
       {!running && (
-        <div className="absolute inset-0 bg-[#1e1710]/80">
+        <div className="absolute inset-0 bg-fall/80">
         <StageBox phone={ctx.phone} className="gap-3 px-6">
           <Col phone={ctx.phone} className="max-w-[40%]">
           <div className="h text-[14px] tracking-wide text-brass">{level.title}</div>
@@ -433,7 +433,7 @@ export function usePlayLevel(
           </Col>
           {!ctx.latencySet && !ctx.latencySkipped ? (
             // First timed challenge on this device: check latency first, so the timing grades are fair.
-            <div className="flex max-w-[560px] flex-col items-center gap-2 rounded-lg bg-[#f6e3b8] px-4 py-3 text-[15px] text-wal2" data-testid="latency-first">
+            <div className="flex max-w-[560px] flex-col items-center gap-2 rounded-lg bg-tint2 px-4 py-3 text-[15px] text-wal2" data-testid="latency-first">
               <span className="h text-[17px] text-wal3">First, a quick latency check (about 10 seconds).</span>
               <span>It makes your timing grades fair for your keyboard and headphones.</span>
               <span>Use wired headphones: Bluetooth ones lag too much to play in time.</span>
@@ -468,7 +468,7 @@ export function usePlayLevel(
       )}
       {shapes && running && timeline && (
         // This bar's chord and the next one (during the count-in: the first chord, and the one after it).
-        <div className="pointer-events-none absolute left-3 top-2 z-10 flex gap-3 rounded-md bg-[#1e1710]/85 px-2 py-1.5" data-testid="chord-shapes">
+        <div className="pointer-events-none absolute left-3 top-2 z-10 flex gap-3 rounded-md bg-fall/85 px-2 py-1.5" data-testid="chord-shapes">
           {[0, 1].map((k) => {
             const b = Math.max(0, barNow) + k;
             const bar = timeline.bars[b];
@@ -494,7 +494,7 @@ export function usePlayLevel(
       )}
       {pop && phase === 'run' && (
         <div key={pop.id} className={`pop pointer-events-none absolute -translate-x-1/2 ${shapes ? 'left-3/4' : 'left-1/2'} ${screen === 'names' ? 'top-3' : 'bottom-8'}`} data-testid="hit-pop">
-          <span className={`h rounded-lg px-3 py-1 text-[22px] ${pop.kind === 'perfect' ? 'bg-[#cfe3b4] text-good' : pop.kind === 'good' ? 'bg-[#f6e3b8] text-wal2' : pop.kind === 'off' ? 'bg-[#efd6a8] text-wal2' : 'bg-[#f0c4bf] text-[#7a2420]'}`}>{pop.text}</span>
+          <span className={`h rounded-lg px-3 py-1 text-[22px] ${pop.kind === 'perfect' ? 'bg-[#cfe3b4] text-good' : pop.kind === 'good' ? 'bg-tint2 text-wal2' : pop.kind === 'off' ? 'bg-[#efd6a8] text-wal2' : 'bg-[#f0c4bf] text-[#7a2420]'}`}>{pop.text}</span>
         </div>
       )}
     </div>

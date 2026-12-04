@@ -590,7 +590,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
                 setFinished(null);
                 setMsg('');
               }}
-              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 ${sections ? 'py-px' : 'py-[3px]'} text-left ${sel ? 'border-brass2 bg-[#fbeecb]' : 'border-line bg-panel hover:bg-[#fff8ea]'}`}
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 ${sections ? 'py-px' : 'py-[3px]'} text-left ${sel ? 'border-brass2 bg-tint' : 'border-line bg-panel hover:bg-hover'}`}
             >
               {/* One line per level ("1 · Name C, F and G"), so a lesson with 6 levels still fits a Chromebook screen. */}
               <span className="min-w-0 text-[14px] font-semibold leading-tight text-wal3">
@@ -636,7 +636,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         {finished.timing && (
           <div className="flex flex-col items-center gap-0.5 text-[15px] text-line2" data-testid="timing-total">
             <div>
-              <span className="text-[#cfe3b4]">Perfect {finished.timing.perfect}</span> · <span className="text-[#f6e3b8]">Good {finished.timing.good}</span> · <span className="text-[#efd6a8]">Early/Late {finished.timing.off}</span> · <span className="text-[#f0c4bf]">Miss {finished.timing.miss}</span>
+              <span className="text-[#cfe3b4]">Perfect {finished.timing.perfect}</span> · <span className="text-tint2">Good {finished.timing.good}</span> · <span className="text-[#efd6a8]">Early/Late {finished.timing.off}</span> · <span className="text-[#f0c4bf]">Miss {finished.timing.miss}</span>
             </div>
             <div>
               Timing {finished.timing.timing}% · Right notes {finished.timing.notes}%{finished.timing.fill ? ` · More notes in ${finished.timing.fill[0]} of ${finished.timing.fill[1]} bars` : ''} · {finished.tempo} BPM
@@ -645,7 +645,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         )}
         {finished.timing?.offset !== undefined && (
           // Steadily early or late by about the same amount: often the latency setting, not the student.
-          <div className="flex max-w-[640px] items-center gap-3 rounded-lg bg-[#f6e3b8] px-3 py-1.5 text-left text-[14px] text-wal2" data-testid="latency-hint">
+          <div className="flex max-w-[640px] items-center gap-3 rounded-lg bg-tint2 px-3 py-1.5 text-left text-[14px] text-wal2" data-testid="latency-hint">
             <span className="flex flex-col">
               <span>
                 You were usually about {Math.abs(finished.timing.offset)} ms {finished.timing.offset > 0 ? 'late' : 'early'}.

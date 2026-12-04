@@ -149,7 +149,7 @@ export function readChordSheet(k: KeyDef, text: string): SheetChord[] {
 
 /** A small level meter (0-1), updated by the parent's animation loop. */
 const Meter: React.FC<{ level: number }> = ({ level }) => (
-  <div className="h-2 w-full overflow-hidden rounded-full bg-[#ddd0bc]">
+  <div className="h-2 w-full overflow-hidden rounded-full bg-line">
     <div className={`h-full ${level > 0.9 ? 'bg-bad' : 'bg-brass2'}`} style={{ width: `${Math.round(level * 100)}%` }} />
   </div>
 );
@@ -175,7 +175,7 @@ const BeatGrid: React.FC<{ pattern: CustomPattern; onToggle: (row: keyof CustomP
       {row === 'b' && (
         // The bass row plays notes (each chord's root), not a drum: a gap and a line keep it apart from the drums.
         <div className={`flex items-center ${compact ? 'h-3.5 pl-11' : 'h-5 pl-[68px]'}`} aria-hidden="true">
-          <div className="h-[2px] w-full rounded bg-[#8a7a66]" />
+          <div className="h-[2px] w-full rounded bg-muted" />
         </div>
       )}
       <div className="flex items-center gap-1">
@@ -191,7 +191,7 @@ const BeatGrid: React.FC<{ pattern: CustomPattern; onToggle: (row: keyof CustomP
                 data-testid={`beat-${row}-${k}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onToggle(row, k)}
-                className={`${compact ? 'h-3.5 w-[11px]' : 'h-5 w-6'} rounded-[3px] ${k % 4 === 0 ? 'ml-1 first:ml-0' : ''} ${on ? 'bg-brass' : k % 4 === 0 ? 'bg-[#5a4a3a]' : 'bg-[#3a2f24]'} ${k === step ? 'ring-2 ring-panel' : ''}`}
+                className={`${compact ? 'h-3.5 w-[11px]' : 'h-5 w-6'} rounded-[3px] ${k % 4 === 0 ? 'ml-1 first:ml-0' : ''} ${on ? 'bg-brass' : k % 4 === 0 ? 'bg-wal1' : 'bg-wal2'} ${k === step ? 'ring-2 ring-panel' : ''}`}
               />
             );
           })}
@@ -745,7 +745,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
           <div key={label} className="flex items-center gap-2">
             <span className="h w-14 shrink-0 text-wal3">{label}</span>
             <div className="flex flex-1 flex-col gap-0.5">
-              <input type="range" min={0} max={1.5} step={0.05} value={v} onChange={(e) => set(Number(e.target.value))} onDoubleClick={() => set(1)} aria-label={`${label} volume`} data-testid={`jam-vol-${label.toLowerCase()}`} className="accent-[#b8862c]" />
+              <input type="range" min={0} max={1.5} step={0.05} value={v} onChange={(e) => set(Number(e.target.value))} onDoubleClick={() => set(1)} aria-label={`${label} volume`} data-testid={`jam-vol-${label.toLowerCase()}`} className="accent-brass2" />
               <Meter level={lvl} />
             </div>
           </div>
@@ -796,7 +796,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
           {track?.title} · {keyLabel}
           {midiSong && midiSongFor.current === track?.id ? ` · you play: ${midiSong.partName}` : ''}
         </div>
-        {!midiOn && <div className="h rounded-lg bg-[#1e1710]/80 px-4 py-2 text-[20px] text-line2">Press Play. Your part falls onto the keys; the band plays the rest.</div>}
+        {!midiOn && <div className="h rounded-lg bg-fall/80 px-4 py-2 text-[20px] text-line2">Press Play. Your part falls onto the keys; the band plays the rest.</div>}
       </div>
     </div>
   );

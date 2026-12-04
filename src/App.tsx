@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LtMark } from './components/LtMark';
+import { applyColorway, loadColorway, logoFor, type Colorway } from './utils/colorway';
 import { AudioEngine, DEFAULT_SOUND, INSTANT_SOUND, LoadState, SOUNDS } from './audio/audioEngine';
 import { useInputs } from './input/useInputs';
 import { Piano } from './components/Piano';
@@ -138,6 +140,13 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   // The welcome walkthrough: on a first visit (not for a returning student, who gets "Restore your last session?").
   const [welcome, setWelcome] = useState(() => !welcomeSeen() && !loadSaved());
+  // Colour-way: Slate & Rust, or Lane Tech's green and gold (the LT button). A look only; remembered in this browser.
+  const [colors, setColors] = useState<Colorway>(loadColorway);
+  const toggleColors = () => {
+    const next: Colorway = colors === 'lt' ? 'slate' : 'lt';
+    applyColorway(next);
+    setColors(next);
+  };
   // Phones: a hint under the lesson-menu button, shown once per visit, gone after a few seconds or the first tap.
   const [navHint, setNavHint] = useState(true);
   useEffect(() => {
@@ -539,7 +548,7 @@ export default function App() {
         ) : (
           // (On a phone's Grade tab the logo takes the menu button's place and width, so the tabs stay put.)
           <div className={`h flex shrink-0 items-center gap-2 tracking-wide ${compact ? 'h-9 w-[92px] text-[16px]' : 'text-[22px]'}`}>
-            <img src="/favicon.svg?v=5" alt="" className={compact ? 'h-6 w-6' : 'h-7 w-7'} />
+            <img src={logoFor(colors)} alt="" className={compact ? 'h-6 w-6' : 'h-7 w-7'} />
             {!compact && 'PianoLab'}
           </div>
         )}
@@ -573,13 +582,23 @@ export default function App() {
             ⋯
           </button>
         )}
-        <div className={compact ? (menuOpen ? 'absolute right-2 top-full z-50 mt-1 flex flex-col items-stretch gap-1.5 rounded-lg bg-[#2a2118] p-2 text-[12px] shadow-xl' : 'hidden') : 'ml-auto flex flex-wrap items-center gap-2 text-[12px]'} onClick={() => compact && setMenuOpen(false)}>
+        <div className={compact ? (menuOpen ? 'absolute right-2 top-full z-50 mt-1 flex flex-col items-stretch gap-1.5 rounded-lg bg-wal3 p-2 text-[12px] shadow-xl' : 'hidden') : 'ml-auto flex flex-wrap items-center gap-2 text-[12px]'} onClick={() => compact && setMenuOpen(false)}>
           <SaveIndicator status={saveStatus} savedAt={savedAt} />
           <span className={`h rounded-md border px-2 py-1 ${midiChip.ok ? 'border-[#7aa65a] text-[#cfe3b4]' : 'border-wal1 text-line2'}`} data-testid="midi-status">
             {midiChip.text}
           </span>
           <button className="h rounded-md border border-wal1 px-2 py-1 text-line hover:bg-white/10" onClick={() => setWelcome(true)} data-testid="help-chip" title="How PianoLab works">
             {compact ? 'How it works' : '?'}
+          </button>
+          <button
+            className={`h flex items-center gap-1.5 rounded-md border px-1 py-0 text-line hover:bg-white/10 ${colors === 'lt' ? 'border-brass bg-white/10' : 'border-wal1'}`}
+            onClick={toggleColors}
+            aria-pressed={colors === 'lt'}
+            data-testid="lt-colors"
+            title={colors === 'lt' ? 'Back to the usual colours' : 'Lane Tech colours'}
+          >
+            <LtMark className="h-[24px] w-[22px]" />
+            {compact && (colors === 'lt' ? 'Usual colours' : 'Lane Tech colours')}
           </button>
           <button className="h rounded-md border border-wal1 px-2 py-1 text-line hover:bg-white/10" onClick={() => setModal('latency')} data-testid="latency-chip">
             {latency === null ? 'Latency: not set. Tap to check' : `Latency: ${latency} ms`}
@@ -588,7 +607,7 @@ export default function App() {
       </header>
 
       {assignment && (
-        <div className={`flex items-center gap-x-3 gap-y-0.5 border-b border-brass2 bg-[#fbeecb] px-3 py-1 text-[13px] text-wal3 ${compact ? 'overflow-hidden whitespace-nowrap' : 'flex-wrap'}`} data-testid="assignment-banner">
+        <div className={`flex items-center gap-x-3 gap-y-0.5 border-b border-brass2 bg-tint px-3 py-1 text-[13px] text-wal3 ${compact ? 'overflow-hidden whitespace-nowrap' : 'flex-wrap'}`} data-testid="assignment-banner">
           <span className="h text-[14px]">Assignment: {assignment.title}</span>
           <StepChips steps={stepList} next={nextNow} go={goNext} compact={compact} />
           {nextNow && !isHere(nextNow, mode, lesson.id, repsOn) && (
@@ -717,7 +736,7 @@ export default function App() {
           )}
           <div className={`flex shrink-0 ${phone ? 'h-[36vh]' : 'h-[clamp(150px,24vh,210px)]'}`}>
             <div className="wood-v w-3 rounded-bl-lg" />
-            <div className="min-w-0 flex-1 bg-[#2a2118] pt-1">
+            <div className="min-w-0 flex-1 bg-wal3 pt-1">
               <Piano
                 start={viewStart}
                 pressed={pressed}

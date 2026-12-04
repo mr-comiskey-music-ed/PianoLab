@@ -12,6 +12,7 @@ Drills are the means; students making music is the goal.
   (`pianolab:v1:best`), Custom Synth patches (`pianolab:v1:synths`: sound settings + patch names), welcome seen (`pianolab:v1:welcomed` = "1"),
   the Reps practice log (`pianolab:v1:reps`: dates, drill ids, loops, seconds, tempo; his OK), assignment step memos
   (`pianolab:v1:steps`: per link checksum, the day first opened, performances saved, code copied; 20 links; his OK).
+  The colour-way (`pianolab:v1:colors` = "lt" for Lane Tech colours; nothing saved for the default).
   Never a student name.
   A Sandbox recording lives in memory only (gone on reload) unless saved as a code/link/.mid. "Restore your last session?" prompt first; autosave stays off until answered.
 - **Chromebooks first**: each student has a Chromebook, a **25-key USB MIDI keyboard** and headphones. Keep it light and
@@ -59,12 +60,20 @@ Learn steps only get a "Show me" demo when it teaches something (no demos for "p
 Learn steps with `show: true` are show and tell (the musical alphabet): the demo plays by itself with names on every key
 (`labels: "all"`), no "now you try". Next step also appears in the center once a step is done. Leaving a step stops its demo.
 
-## Design tokens (Studio Warm v2) - defined in `src/index.css`
-- AudioPlot palette: creams `#f7f1e6` (panels) / `#efe6d8` (page, chips); lines `#ddd0bc`, `#c4b49b`; walnut browns
-  `#66584a` muted text, `#4d3f31`, `#3a2f24`, `#2a2118` (text, keyboard bed), `#1e1710` (waterfall), `#140f0a` (black keys);
-  brass `#d9a441` with `#2a1e08` text, darker brass `#b8862c`, `#8f6620`.
+## Design tokens - defined in `src/index.css`
+- **Colour-ways (his pick, 2026-12-04): Slate & Rust** is the default: panels `#f4f4f2`, page `#e5e6e4`, lines `#d3d5d2`
+  / `#adb0ac`, slate text/bars `#575b5a` muted, `#3f4546`, `#2e3335`, `#202426`, `#16191a` (Stage), `#0d0f10` (black keys);
+  accent rust `#c4703f` with `#fff6ef` text, darker `#a35a2f`, `#7d4424`. The token names are still the old walnut ones
+  (`wal1-3`, `brass`, `brass2`...) so the code didn't change; "brass" means the accent colour. Extra tokens: `tint`,
+  `tint2`, `press`, `litkey`, `keywhite`, `hover`, `dimw`, `dimb`, `wood`. **Never hard-code a theme colour**: use the
+  tokens (canvas: `themeColor()` in colors.ts; SVG: `style={{ fill: 'var(--color-…)' }}`). Pitch colours, the green/red
+  right/wrong boxes and the Oct button lights are not theme colours.
+- **Lane Tech colour-way** (his "fun button"): the LT monogram button right of "?" in the top bar (phones: ⋯ menu, "Lane
+  Tech colours" / "Usual colours") sets `data-colors="lt"` on `<html>` (`utils/colorway.ts`, `components/LtMark.tsx`):
+  green `#1e4421`/`#163418`, gold `#f2b52b`, near-white panels. Remembered in `pianolab:v1:colors` ("lt"); the favicon
+  and top-bar logo switch too (`public/favicon.svg` slate tile + rust notch keys, `public/favicon-lt.svg` green + gold).
 - Fonts: **Barlow** (body), **Barlow Semi Condensed** (headings/numbers). Nothing else.
-- Walnut wood (`.wood`, `.wood-v`): ambientCG "Wood 067" photo texture (CC0, `public/textures/`, ~100 KB) under a soft shade.
+- Wood (`.wood`, `.wood-v`): ambientCG "Wood 067" walnut photo (CC0, `public/textures/`, ~100 KB) tinted by `--color-wood`.
 - Pitch colours (`src/utils/colors.ts`): C-to-B round the colour wheel like Shared Piano, slightly toned down. Piano-roll
   notes use them (keys stay plain for now). Roman numerals will use the C major scale's colours (`DEGREE_COLORS`).
 - Layout: walnut top bar with tabs Learn / Practice / Challenges / Sandbox / Jam Room / Grade Report; left panel

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { KEY_COUNT, letterOf } from '../utils/music';
 import { Timeline, beatMs } from '../utils/patternEngine';
 import { HitResult } from '../utils/timing';
-import { withAlpha } from '../utils/colors';
+import { themeColor, withAlpha } from '../utils/colors';
 import { pcName } from '../utils/chords';
 import { ScreenHelp } from '../types';
 import { keyBox } from './PianoRoll';
@@ -48,15 +48,16 @@ export const Waterfall: React.FC<{
       g.clearRect(0, 0, W, H);
       const L = live.current;
       const lineY = H - 6;
+      const accent = themeColor('brass');
       // Key guides: faint lines between keys, stronger at every C.
       for (let m = L.viewStart; m < L.viewStart + KEY_COUNT; m++) {
         const k = keyBox(m, L.viewStart);
         if (!k || letterOf(m).length > 1) continue;
-        g.fillStyle = letterOf(m) === 'C' ? 'rgba(217,164,65,0.16)' : 'rgba(255,255,255,0.04)';
+        g.fillStyle = letterOf(m) === 'C' ? withAlpha(accent, 0.16) : 'rgba(255,255,255,0.04)';
         g.fillRect(Math.round(k.x * W), 0, 1, lineY);
       }
-      // The brass hit line.
-      g.fillStyle = '#d9a441';
+      // The hit line, in the colour-way's accent.
+      g.fillStyle = accent;
       g.fillRect(0, lineY, W, 3);
       const bm = beatMs(L.tempo);
       const pxPerMs = lineY / (BEATS_VISIBLE * bm);

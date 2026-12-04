@@ -18,7 +18,7 @@ const Slider: React.FC<{ label: string; value: number; min: number; max: number;
   <label className="block text-[13px]" title="Double-click to reset">
     <span className="h text-wal3">{label}</span>
     {/* Double-click puts it back to where it started. */}
-    <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} onDoubleClick={() => onChange(def)} className="w-full accent-[#b8862c]" />
+    <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} onDoubleClick={() => onChange(def)} className="w-full accent-brass2" />
     {(left || right) && (
       <span className="flex justify-between text-[11px] text-muted">
         <span>{left}</span>
@@ -88,7 +88,7 @@ const MetronomeButton: React.FC<{ engine: AudioEngine; on: boolean; onToggle: ()
       aria-pressed={on}
       aria-label={on ? 'Metronome on. Tap to turn off' : 'Metronome off. Tap to turn on'}
       title="Metronome on/off"
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${on ? 'border-wal3 bg-wal2 text-brass' : 'border-line2 bg-panel text-wal1 hover:bg-[#fff8ea]'}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${on ? 'border-wal3 bg-wal2 text-brass' : 'border-line2 bg-panel text-wal1 hover:bg-hover'}`}
     >
       <MetronomeIcon angle={angle} />
     </button>
@@ -239,7 +239,7 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
                   data-testid={`sound-${s.id}`}
                   disabled={soundLocked && !sel}
                   onClick={() => (s.id === 'custom' ? onOpenCustom() : onSelect(s.id))}
-                  className={`mt-0.5 flex w-full items-center justify-between rounded-lg border px-2 py-1.5 text-left text-[14px] ${sel ? 'border-brass2 bg-[#fbeecb]' : 'border-line bg-panel hover:bg-[#fff8ea]'} disabled:opacity-45 disabled:hover:bg-panel`}
+                  className={`mt-0.5 flex w-full items-center justify-between rounded-lg border px-2 py-1.5 text-left text-[14px] ${sel ? 'border-brass2 bg-tint' : 'border-line bg-panel hover:bg-hover'} disabled:opacity-45 disabled:hover:bg-panel`}
                   title={s.note}
                 >
                   <span className="font-semibold text-wal3">{s.label}</span>
@@ -255,7 +255,7 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
         <div className="flex items-center gap-2">
           <MetronomeButton engine={engine} on={metro.on} onToggle={() => onMetro({ ...metro, on: !metro.on })} />
           <BpmBox bpm={metro.bpm} onChange={(bpm) => onMetro({ ...metro, bpm })} />
-          <input type="range" min={BPM_MIN} max={BPM_MAX} step={1} value={metro.bpm} onChange={(e) => onMetro({ ...metro, bpm: Number(e.target.value) })} aria-label="Tempo slider" data-testid="bpm-slider" className="min-w-0 flex-1 accent-[#b8862c]" />
+          <input type="range" min={BPM_MIN} max={BPM_MAX} step={1} value={metro.bpm} onChange={(e) => onMetro({ ...metro, bpm: Number(e.target.value) })} aria-label="Tempo slider" data-testid="bpm-slider" className="min-w-0 flex-1 accent-brass2" />
           {/* 0-150%, default 100%. Double-click goes back to 100%. */}
           <Knob
             value={metro.vol / METRO_VOL_MAX}

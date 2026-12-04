@@ -43,3 +43,13 @@ export const textOn = (hex: string) => {
   const lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   return lum > 150 ? '#2a1e08' : '#fff8ea';
 };
+
+/** A colour from the current colour-way (index.css tokens), for canvas drawing. Falls back to the given hex. */
+export const themeColor = (name: string, fallback = '#c4703f') => {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
+  } catch {
+    return fallback;
+  }
+};

@@ -1,7 +1,7 @@
 import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
 import { KEY_COUNT, isBlack, letterOf } from '../utils/music';
 import { PerfNote } from '../utils/performance';
-import { pitchColor, withAlpha } from '../utils/colors';
+import { pitchColor, themeColor, withAlpha } from '../utils/colors';
 
 /** Pixels per second the notes rise. */
 export const ROLL_SPEED = 110;
@@ -142,7 +142,7 @@ export const PianoRoll: React.FC<{
       g.clearRect(0, 0, W, H);
       const { notes: list, start: s, now: clock } = live.current;
       // Faint lines at every C (left edge of the key), so bars are easy to match to keys.
-      g.fillStyle = 'rgba(217,164,65,0.10)';
+      g.fillStyle = withAlpha(themeColor('brass'), 0.1);
       for (let m = s; m < s + KEY_COUNT; m++) {
         if (letterOf(m) !== 'C') continue;
         const k = keyBox(m, s);

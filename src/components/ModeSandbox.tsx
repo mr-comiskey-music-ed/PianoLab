@@ -474,7 +474,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
       )}
       {atStart && !playing && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
-          <div className="h rounded-lg bg-[#1e1710]/80 px-4 py-2 text-[20px] leading-snug text-line2">
+          <div className="h rounded-lg bg-fall/80 px-4 py-2 text-[20px] leading-snug text-line2">
             {fromFile ? (
               <>
                 Ready. Press Play back or the space bar.
@@ -502,7 +502,7 @@ export function useSandbox(ctx: ModeCtx, active: boolean): ModeParts {
     labelControl: { value: labels, allowed: LABEL_ORDER, set: setLabels },
     leftBottom: (
       // Practice tips from each lesson (the old Practice tab's one job, his call), under Note Names.
-      <div className="mt-3 flex flex-col gap-2 rounded-lg border-2 border-brass bg-[#fbeecb] p-2.5 shadow-sm" data-testid="practice-tips">
+      <div className="mt-3 flex flex-col gap-2 rounded-lg border-2 border-brass bg-tint p-2.5 shadow-sm" data-testid="practice-tips">
         <div className="h text-[18px] leading-none text-wal3">Practice tips</div>
         {/* The lesson picker: a wrapping title (a plain dropdown cuts long titles off) with the real dropdown laid
             invisibly over it, so a click still opens the normal list. */}

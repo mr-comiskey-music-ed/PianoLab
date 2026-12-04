@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-/* Studio Warm v2: the AudioPlot palette + Barlow type (same two families as SynthLab). */
+/* Colour-ways. Default = Slate & Rust (his pick, 2026-12-04). Lane Tech = the "LT" button in the top bar
+   (data-colors="lt" on <html>, see utils/colorway.ts). Every app colour comes from these tokens. */
 @theme {
   --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
   --font-head: 'Barlow Semi Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
 
-  --color-panel: #f7f1e6;
-  --color-page: #efe6d8;
-  --color-line: #ddd0bc;
-  --color-line2: #c4b49b;
-  --color-muted: #66584a;
-  --color-wal1: #4d3f31;
-  --color-wal2: #3a2f24;
-  --color-wal3: #2a2118;
-  --color-fall: #1e1710;
-  --color-ebony: #140f0a;
-  --color-brass: #d9a441;
-  --color-brasstext: #2a1e08;
-  --color-brass2: #b8862c;
-  --color-brass3: #8f6620;
+  --color-panel: #f4f4f2;
+  --color-page: #e5e6e4;
+  --color-line: #d3d5d2;
+  --color-line2: #adb0ac;
+  --color-muted: #575b5a;
+  --color-wal1: #3f4546;
+  --color-wal2: #2e3335;
+  --color-wal3: #202426;
+  --color-fall: #16191a;
+  --color-ebony: #0d0f10;
+  /* "brass" = the accent colour (rust here, gold in Lane Tech); the names stayed so the code didn't have to change. */
+  --color-brass: #c4703f;
+  --color-brasstext: #fff6ef;
+  --color-brass2: #a35a2f;
+  --color-brass3: #7d4424;
+  --color-tint: #f5e6dc;    /* selected rows, tip cards */
+  --color-tint2: #eed7c8;   /* notices on the Stage */
+  --color-press: #e8b998;   /* a white key being pressed */
+  --color-litkey: #f0cdb5;  /* bottom of a lit white key */
+  --color-keywhite: #fcfcfb;
+  --color-hover: #fbfbfa;
+  --color-dimw: #c9cbc8;
+  --color-dimb: #4c5153;
+  --color-wood: #222628;    /* tints the wood grain photo */
   --color-good: #46632a;
   --color-bad: #8a2f2a;
+}
+
+/* Lane Tech: the school's green and gold, on near-white. */
+:root[data-colors='lt'] {
+  --color-panel: #fdfdfb;
+  --color-page: #f0f2ec;
+  --color-line: #dbe1d3;
+  --color-line2: #afbba3;
+  --color-muted: #4d5a48;
+  --color-wal1: #2b5a2d;
+  --color-wal2: #1e4421;
+  --color-wal3: #163418;
+  --color-fall: #0f2210;
+  --color-ebony: #0a140a;
+  --color-brass: #f2b52b;
+  --color-brasstext: #14290f;
+  --color-brass2: #cf9614;
+  --color-brass3: #7a5806;
+  --color-tint: #fdf2cf;
+  --color-tint2: #fae7ad;
+  --color-press: #f7d36e;
+  --color-litkey: #fbe39a;
+  --color-keywhite: #ffffff;
+  --color-hover: #ffffff;
+  --color-dimw: #cdd3c6;
+  --color-dimb: #3f5440;
+  --color-wood: #1c3f1f;
 }
 
 html, body, #root { height: 100%; }
@@ -39,26 +77,27 @@ button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 2px solid var(--color-brass2); outline-offset: 2px; }
 textarea, input { user-select: text; -webkit-user-select: text; }
 
-/* Walnut wood. Placeholder generated with CSS; swap for a CC0 walnut photo in the real build (SPEC section 14). */
-/* Walnut: ambientCG "Wood 067" (CC0, see public/textures/CREDITS.txt) under a soft shade so text stays easy to read. */
+/* Wood: ambientCG "Wood 067" walnut photo (CC0, see public/textures/CREDITS.txt), tinted by the colour-way's --color-wood. */
 .wood {
   background:
-    linear-gradient(180deg, rgba(255,235,205,0.06), rgba(20,12,6,0.18) 55%, rgba(20,12,6,0.38)),
+    linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.3)),
+    linear-gradient(color-mix(in srgb, var(--color-wood) 84%, transparent), color-mix(in srgb, var(--color-wood) 84%, transparent)),
     url('/textures/walnut-h.jpg') center / 520px auto repeat,
-    #3a2f24;
+    var(--color-wal2);
 }
 .wood-v {
   background:
-    linear-gradient(90deg, rgba(20,12,6,0.40), rgba(255,235,205,0.05) 45%, rgba(20,12,6,0.30)),
+    linear-gradient(90deg, rgba(0,0,0,0.30), rgba(255,255,255,0.04) 45%, rgba(0,0,0,0.25)),
+    linear-gradient(color-mix(in srgb, var(--color-wood) 84%, transparent), color-mix(in srgb, var(--color-wood) 84%, transparent)),
     url('/textures/walnut-v.jpg') center / auto 520px repeat,
-    #2a2118;
+    var(--color-wal3);
 }
 
-/* Waterfall stage: dark with faint key-boundary guides and a brass hit line along the bottom. */
+/* Waterfall stage: dark with faint key-boundary guides and an accent hit line along the bottom. */
 .stage {
   background:
-    linear-gradient(0deg, rgba(217,164,65,0.9) 0 3px, rgba(217,164,65,0) 3px),
-    repeating-linear-gradient(90deg, rgba(247,241,230,0.05) 0 1px, rgba(0,0,0,0) 1px calc(100% / 15)),
+    linear-gradient(0deg, var(--color-brass) 0 3px, transparent 3px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, rgba(0,0,0,0) 1px calc(100% / 15)),
     var(--color-fall);
 }
 
@@ -66,8 +105,8 @@ textarea, input { user-select: text; -webkit-user-select: text; }
 .pop { animation: pop 0.14s ease-out; }
 /* A lit key: warm gradient inside, and a soft blurred glow that breathes around it (no hard edge growing outward). */
 @keyframes lit-glow {
-  0%,100% { box-shadow: 0 0 6px 0 rgba(217,164,65,0.35), inset 0 -40px 30px -20px rgba(217,164,65,0.35); }
-  50%     { box-shadow: 0 0 18px 2px rgba(217,164,65,0.65), inset 0 -60px 40px -20px rgba(217,164,65,0.6); }
+  0%,100% { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--color-brass) 35%, transparent), inset 0 -40px 30px -20px color-mix(in srgb, var(--color-brass) 35%, transparent); }
+  50%     { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--color-brass) 65%, transparent), inset 0 -60px 40px -20px color-mix(in srgb, var(--color-brass) 60%, transparent); }
 }
 .lit { animation: lit-glow 1.2s ease-in-out infinite; z-index: 5; }
 .lit.bg-brass2 { z-index: 15; }
@@ -76,10 +115,10 @@ textarea, input { user-select: text; -webkit-user-select: text; }
   border-radius: 8px; padding: 7px 12px; font-family: var(--font-head); font-weight: 600; font-size: 14px;
   border: 1px solid var(--color-line2); background: var(--color-panel); color: var(--color-wal2);
 }
-.btn:hover:not(:disabled) { background: #fff8ea; }
+.btn:hover:not(:disabled) { background: var(--color-hover); }
 .btn-brass { background: var(--color-brass); color: var(--color-brasstext); border-color: var(--color-brass2); }
-.btn-brass:hover:not(:disabled) { background: #e3b155; }
-.btn-dark { background: var(--color-wal3); color: #f7f1e6; border-color: var(--color-ebony); }
+.btn-brass:hover:not(:disabled) { background: color-mix(in srgb, var(--color-brass) 88%, white); }
+.btn-dark { background: var(--color-wal3); color: var(--color-panel); border-color: var(--color-ebony); }
 .btn-dark:hover:not(:disabled) { background: var(--color-wal1); }
 .card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 12px; }
 .h { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.02em; }
@@ -94,11 +133,11 @@ textarea, input { user-select: text; -webkit-user-select: text; }
 
 /* Notes are sounding outside the keys on screen: the Oct button flashes (hard to miss) and a label says which way. */
 @keyframes oct-alert {
-  0%, 100% { background: #d9a441; color: #2a1e08; box-shadow: 0 0 0 2px #fff2c8, 0 0 18px 6px rgba(217,164,65,0.85); transform: scale(1.08); }
-  50%      { background: #3a2f24; color: #f7f1e6; box-shadow: 0 0 0 2px rgba(217,164,65,0.6), 0 0 4px 1px rgba(217,164,65,0.3); transform: scale(1); }
+  0%, 100% { background: var(--color-brass); color: var(--color-brasstext); box-shadow: 0 0 0 2px var(--color-tint), 0 0 18px 6px color-mix(in srgb, var(--color-brass) 85%, transparent); transform: scale(1.08); }
+  50%      { background: var(--color-wal2); color: var(--color-panel); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brass) 60%, transparent), 0 0 4px 1px color-mix(in srgb, var(--color-brass) 30%, transparent); transform: scale(1); }
 }
 .btn.oct-alert, .btn.oct-alert:hover:not(:disabled) { animation: oct-alert 0.55s ease-in-out infinite; position: relative; z-index: 1; }
-@keyframes oct-alert-label { 0%, 100% { background: #d9a441; color: #2a1e08; } 50% { background: #fff2c8; color: #2a1e08; } }
+@keyframes oct-alert-label { 0%, 100% { background: var(--color-brass); color: var(--color-brasstext); } 50% { background: var(--color-tint); color: var(--color-wal3); } }
 .oct-alert-label { animation: oct-alert-label 0.55s ease-in-out infinite; }
 
 /* Phones held sideways: the Stage is a short strip, so its contents are drawn smaller (the piano gets the room). */

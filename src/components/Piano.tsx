@@ -72,10 +72,10 @@ export const Piano: React.FC<Props> = ({ start, pressed, lit, forceLabel, marks,
     const on = pressed.has(midi);
     if (mark === 'ok') return black ? 'bg-[#5b8a3a]' : 'bg-[#cfe3b4]';
     if (mark === 'bad') return black ? 'bg-[#a3453f]' : 'bg-[#f0c4bf]';
-    if (on) return black ? 'bg-brass3' : 'bg-[#f1d58f]';
-    if (lit?.has(midi)) return (black ? 'bg-brass2' : 'bg-[linear-gradient(to_bottom,#fffaf0,#f6dea0)]') + ' lit';
-    if (dim?.has(midi)) return black ? 'bg-[#5a4f44]' : 'bg-[#cfc5b5]';
-    return black ? 'bg-ebony' : 'bg-[#fffaf0]';
+    if (on) return black ? 'bg-brass3' : 'bg-press';
+    if (lit?.has(midi)) return (black ? 'bg-brass2' : 'bg-[linear-gradient(to_bottom,var(--color-keywhite),var(--color-litkey))]') + ' lit';
+    if (dim?.has(midi)) return black ? 'bg-dimb' : 'bg-dimw';
+    return black ? 'bg-ebony' : 'bg-keywhite';
   };
 
   const label = (midi: number) => {

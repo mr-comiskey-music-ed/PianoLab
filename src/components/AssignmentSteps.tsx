@@ -35,7 +35,7 @@ export const StepChips: React.FC<{ steps: StepItem[]; next: NextStep | null; go:
               <span
                 aria-hidden
                 className={`grid h-[14px] w-[14px] shrink-0 place-items-center rounded-[3px] border text-[11px] leading-none ${
-                  s.done ? 'border-[#4f7a2c] bg-[#4f7a2c] text-white' : isNext ? 'border-[#2a1e08] bg-[#f7f1e6]' : 'border-[#9c8b72] bg-white'
+                  s.done ? 'border-[#4f7a2c] bg-[#4f7a2c] text-white' : isNext ? 'border-wal3 bg-panel' : 'border-muted bg-white'
                 }`}
               >
                 {s.done ? '✓' : ''}
@@ -65,7 +65,7 @@ export const ReportSteps: React.FC<{ steps: StepItem[]; go: (s: NextStep) => voi
       </div>
     );
   return (
-    <div className="mb-3 rounded-lg border-2 border-brass2 bg-[#fbeecb] p-3 text-[15px] text-wal3" data-testid="report-steps-left">
+    <div className="mb-3 rounded-lg border-2 border-brass2 bg-tint p-3 text-[15px] text-wal3" data-testid="report-steps-left">
       <div className="h text-[18px]">Not finished yet!</div>
       <p className="text-[14px] text-wal1">Your code only has what you have finished. Do these first, then come back here for your code:</p>
       <div className="mt-2 flex flex-col gap-1.5">

@@ -34,7 +34,7 @@ export const Knob: React.FC<{ value: number; onChange: (v: number) => void; onRe
         title={`${label}: ${shown}${onReset ? ' (double-click to reset)' : ''}`}
         data-testid="knob"
         style={{ width: size, height: size, touchAction: 'none' }}
-        className="relative cursor-ns-resize rounded-full border border-brass3 bg-[radial-gradient(circle_at_35%_30%,#4d3f31,#2a2118)] shadow-[0_2px_3px_rgba(0,0,0,0.4)]"
+        className="relative cursor-ns-resize rounded-full border border-brass3 bg-[radial-gradient(circle_at_35%_30%,var(--color-wal1),var(--color-wal3))] shadow-[0_2px_3px_rgba(0,0,0,0.4)]"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { y: e.clientY, x: e.clientX, v: value };

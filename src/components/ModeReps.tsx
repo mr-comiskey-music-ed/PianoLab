@@ -267,7 +267,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
     <div className="flex flex-col gap-2" data-testid="reps-panel">
       <p className="text-[14px] leading-snug text-wal1">A loop is clean at {CLEAN_PCT}% or better.</p>
       {locked && (
-        <div className="rounded-md border border-brass2 bg-[#fbeecb] px-2 py-1 text-[13px] text-wal3" data-testid="reps-locked">
+        <div className="rounded-md border border-brass2 bg-tint px-2 py-1 text-[13px] text-wal3" data-testid="reps-locked">
           Set by your teacher: {drillName(drill)} · {goal.label}
         </div>
       )}
@@ -487,7 +487,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
         />
       )}
       {play.running && (
-        <div className="pointer-events-none absolute left-3 top-2 z-10 rounded-md bg-[#1e1710]/85 px-3 py-1 text-[15px] text-panel" data-testid="reps-live">
+        <div className="pointer-events-none absolute left-3 top-2 z-10 rounded-md bg-fall/85 px-3 py-1 text-[15px] text-panel" data-testid="reps-live">
           Clean loops <span className="h text-[20px] text-brass">{live.clean}</span> / {g.loops}
         </div>
       )}
@@ -525,7 +525,7 @@ const SetResult: React.FC<{
   /** "Done for today": to the Grade Report for the code. */
   done: () => void;
 }> = ({ phone, last, steps, picked, toggle, next, after, go, done }) => (
-  <div className="absolute inset-0 z-20 bg-[#1e1710]" data-testid="reps-result-screen">
+  <div className="absolute inset-0 z-20 bg-fall" data-testid="reps-result-screen">
     <StageBox phone={phone} className={phone ? '' : 'gap-4 px-6'}>
       <Col phone={phone} className="max-w-[34%]">
         <div className="flex flex-col items-center gap-1">
@@ -556,7 +556,7 @@ const SetResult: React.FC<{
                     data-testid="reps-step"
                   >
                     <span
-                      className={`grid h-4 w-4 shrink-0 place-items-center rounded-sm border text-[11px] leading-none ${on ? 'border-[#2a1e08]' : 'border-line2'}`}
+                      className={`grid h-4 w-4 shrink-0 place-items-center rounded-sm border text-[11px] leading-none ${on ? 'border-wal3' : 'border-line2'}`}
                     >
                       {on ? '✓' : ''}
                     </span>

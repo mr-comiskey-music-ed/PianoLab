@@ -33,7 +33,7 @@ export const LessonPicker: React.FC<{ lessons: Lesson[]; current: string; learne
             data-testid={`lesson-${l.number}`}
             disabled={soon}
             onClick={() => onPick(l.id)}
-            className={`h relative flex h-8 items-center justify-center rounded-md border text-[15px] ${sel ? 'border-brass2 bg-brass text-brasstext' : soon ? 'cursor-default border-dashed border-line2 bg-panel text-line2' : 'border-line2 bg-panel text-wal2 hover:bg-[#fff8ea]'}`}
+            className={`h relative flex h-8 items-center justify-center rounded-md border text-[15px] ${sel ? 'border-brass2 bg-brass text-brasstext' : soon ? 'cursor-default border-dashed border-line2 bg-panel text-line2' : 'border-line2 bg-panel text-wal2 hover:bg-hover'}`}
           >
             {l.number}
             {soon ? (

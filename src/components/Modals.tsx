@@ -186,7 +186,7 @@ export const LatencyModal: React.FC<{
               Steady ✓
             </p>
           ) : (
-            <p className="mt-1 flex flex-col rounded-lg bg-[#f6e3b8] px-2 py-1 text-[14px] text-wal2" data-testid="latency-steady" data-steady="no">
+            <p className="mt-1 flex flex-col rounded-lg bg-tint2 px-2 py-1 text-[14px] text-wal2" data-testid="latency-steady" data-steady="no">
               <span>Your taps were uneven, so this number may be off.</span>
               <span>Try once more, tapping right with each click.</span>
             </p>
@@ -247,7 +247,7 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
               const withPerf = res.entries.filter((x) => x.submission.perf?.length);
               const next = withPerf[withPerf.findIndex((x) => x.id === listen.now!.id) + 1];
               return (
-                <div className="sticky top-0 z-10 mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-[#2a2118] px-3 py-2 text-[13px] text-line" data-testid="batch-now">
+                <div className="sticky top-0 z-10 mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-wal3 px-3 py-2 text-[13px] text-line" data-testid="batch-now">
                   <span className="h text-[14px] text-panel">▶ {cur?.label || `Student ${cur?.id}`}</span>
                   <input
                     type="range"
@@ -255,7 +255,7 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
                     max={Math.max(1, Math.round(listen.now.length))}
                     value={Math.round(listen.pos)}
                     onChange={(ev) => cur && void listen.play(cur, Number(ev.target.value))}
-                    className="min-w-[120px] flex-1 accent-[#d9a441]"
+                    className="min-w-[120px] flex-1 accent-brass"
                     aria-label="Jump to a moment"
                     data-testid="batch-seek"
                   />
@@ -380,7 +380,7 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           const avg = done.length ? Math.round(done.reduce((a, v) => a + v.grade, 0) / done.length) : null;
           const allPassed = done.length === les.levels.length && done.every((v) => v.passed);
           return (
-            <span key={les.id} title={`Lesson ${les.number}: ${les.title}. ${done.length}/${les.levels.length} levels${learnedIt ? ', Learn finished' : ''}`} className={`h rounded px-1.5 text-[12px] ${avg === null ? 'bg-page text-muted' : allPassed ? 'bg-[#cfe3b4] text-good' : 'bg-[#f6e3b8] text-wal1'}`}>
+            <span key={les.id} title={`Lesson ${les.number}: ${les.title}. ${done.length}/${les.levels.length} levels${learnedIt ? ', Learn finished' : ''}`} className={`h rounded px-1.5 text-[12px] ${avg === null ? 'bg-page text-muted' : allPassed ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`}>
               L{les.number}: {avg === null ? '–' : `${avg}%`}
               {learnedIt ? ' •' : ''}
             </span>
@@ -630,19 +630,19 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
               <div key={les.id} className="rounded-lg border border-line bg-page p-2">
                 <div className="flex items-center justify-between gap-2">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={all} onChange={(e) => toggle(ids, e.target.checked)} data-testid={`assign-lesson-${les.number}`} className="accent-[#b8862c]" />
+                    <input type="checkbox" checked={all} onChange={(e) => toggle(ids, e.target.checked)} data-testid={`assign-lesson-${les.number}`} className="accent-brass2" />
                     <span className="h text-wal3">
                       Lesson {les.number}: {les.title}
                     </span>
                   </label>
                   <label className="flex shrink-0 items-center gap-1 text-[12px]" title="Assign this lesson’s Learn steps (Practice opens with it)">
-                    <input type="checkbox" checked={learn.has(les.id)} onChange={(e) => toggleLearn(les.id, e.target.checked)} data-testid={`assign-learn-${les.number}`} className="accent-[#b8862c]" />
+                    <input type="checkbox" checked={learn.has(les.id)} onChange={(e) => toggleLearn(les.id, e.target.checked)} data-testid={`assign-learn-${les.number}`} className="accent-brass2" />
                     Learn
                   </label>
                 </div>
                 {les.levels.map((v) => (
                   <label key={v.id} className="ml-5 flex items-center gap-2 text-[13px]">
-                    <input type="checkbox" checked={picked.has(v.id)} onChange={(e) => toggle([v.id], e.target.checked)} data-testid={`assign-level-${v.id}`} className="accent-[#b8862c]" />
+                    <input type="checkbox" checked={picked.has(v.id)} onChange={(e) => toggle([v.id], e.target.checked)} data-testid={`assign-level-${v.id}`} className="accent-brass2" />
                     {v.title}
                   </label>
                 ))}
@@ -709,7 +709,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
         </div>
         <div className="rounded-lg border border-line bg-page p-2" data-testid="assign-reps">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={repsOn} onChange={(e) => setRepsOn(e.target.checked)} data-testid="assign-reps-on" className="accent-[#b8862c]" />
+            <input type="checkbox" checked={repsOn} onChange={(e) => setRepsOn(e.target.checked)} data-testid="assign-reps-on" className="accent-brass2" />
             <span className="h text-wal3">Set a Reps routine</span>
             <span className="text-[12px] text-muted">Opens the Practice Room on this routine. Their practice log comes in with their Grade Report code.</span>
           </label>
@@ -793,7 +793,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
         </div>
         <div className="rounded-lg border border-line bg-page p-2" data-testid="assign-jam">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={jamOn} onChange={(e) => setJamOn(e.target.checked)} data-testid="assign-jam-on" className="accent-[#b8862c]" />
+            <input type="checkbox" checked={jamOn} onChange={(e) => setJamOn(e.target.checked)} data-testid="assign-jam-on" className="accent-brass2" />
             <span className="h text-wal3">Set up the Jam Room</span>
             <span className="text-[12px] text-muted">Students play along and turn in a saved performance.</span>
           </label>
