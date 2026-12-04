@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Level, ScreenHelp } from '../types';
 import { Timeline, beatMs, buildTimeline, chordSummary, hitAlt } from '../utils/patternEngine';
 import { HitResult, NotesCheck, TimingJudge, TimingSummary, pitchClassCheck, steadyOffset, summarize } from '../utils/timing';
-import { chordPcs, moveDistance, moveSizes, parseChord } from '../utils/chords';
+import { chordName, chordPcs, diatonic, moveDistance, moveSizes, parseChord } from '../utils/chords';
 import { GROOVES, Groove, TRACKS, kickFollows, padChords } from '../audio/groove';
 import { MidiSong, loadMidiSong, midiTimeline } from '../utils/midiSong';
 import { playMidiBand, preloadBand } from '../audio/midiBand';
 import { pc } from '../utils/music';
 import { ModeCtx } from './modeTypes';
-import { Waterfall, timelineShift, viewShift } from './Waterfall';
+import { Waterfall, timelineShift } from './Waterfall';
 import { MiniKeys } from './MiniKeys';
 import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
@@ -169,7 +169,15 @@ export function usePlayLevel(
       const roots = timeline.bars.map((b) => parseChord(b.symbol)?.root ?? timeline.key.tonic);
       const style = level.grooveBass === false ? { ...backing, bass: [] } : backing;
       // Riff levels: soft chords low under the line, with the groove or the clicks.
-      const beat1 = g.startGroove(style, tempo, roots, LEAD_MS / 1000, -COUNT_IN, level.pad ? padChords(timeline.bars.map((b) => b.symbol)) : undefined, pattern ? kickFollows(backing.id, pattern) : undefined);
+      // It ends on the 1 after the last bar (or on the bass line's last note): one kick, the home root (and the home
+      // chord under a riff), then silence. It used to loop on until the result came up (his report).
+      const home = diatonic(timeline.key)[0];
+      const end = {
+        beat: pattern?.end ? pattern.bars * 4 : timeline.beats,
+        root: home.chord.root,
+        ...(level.pad ? { chord: padChords([chordName(home.chord)])[0] } : {}),
+      };
+      const beat1 = g.startGroove(style, tempo, roots, LEAD_MS / 1000, -COUNT_IN, level.pad ? padChords(timeline.bars.map((b) => b.symbol)) : undefined, pattern ? kickFollows(backing.id, pattern) : undefined, end);
       stopClicks.current = () => g.stop();
       firstHeardAt = beat1 - COUNT_IN * bm;
     } else {
@@ -302,6 +310,26 @@ export function usePlayLevel(
     timers.current.push(window.setTimeout(finish, t0 - performance.now() + (timeline.beats + 1) * bm + 300));
   };
 
+  // Space bar stops a run (his request), anywhere a falling-notes level runs (Challenges, Reps). Not while typing.
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  useEffect(() => {
+    if (phase === 'idle') return;
+    const isSpace = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return false;
+      const t = e.target as HTMLElement | null;
+      return !(t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes((t as HTMLInputElement).type))));
+    };
+    const onDown = (e: KeyboardEvent) => {
+      if (!isSpace(e)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) stopRef.current();
+    };
+    window.addEventListener('keydown', onDown, true);
+    return () => window.removeEventListener('keydown', onDown, true);
+  }, [phase]);
+
   // Key presses go to the judge (during the count-in too: an early first chord still counts if it's close enough).
   useNoteListener(ctx.subscribe, (midi) => {
     if (phaseRef.current !== 'run' && phaseRef.current !== 'count') return;
@@ -326,10 +354,9 @@ export function usePlayLevel(
         const key = h ? h.notes.join() : '';
         if (key !== lastKey) {
           lastKey = key;
-          // A chord lights in the octave the falling blocks show it in (moved as a whole when the view is moved), so the
-          // keys keep the chord's shape. Single notes light where they are, as before.
-          const run = timelineShift(timeline.hits, viewRef.current);
-          const shift = !h ? 0 : run !== null ? run : h.notes.length > 1 ? viewShift(h.notes, viewRef.current) : 0;
+          // The keys light in the octave the falling blocks show them in (the whole part moved as one when the view
+          // is off), so chords keep their shape and an octave line lights two different keys.
+          const shift = timelineShift(timeline.hits, viewRef.current);
           setLitNow(h ? new Set(h.notes.map((n) => n + shift)) : undefined);
         }
       }

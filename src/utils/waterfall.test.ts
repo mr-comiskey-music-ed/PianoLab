@@ -19,6 +19,6 @@ describe('a part with chords moves as one piece', () => {
     expect(timelineShift(hits, 36)).toBe(-12); // view C2-C4: everything down one octave together
     expect(timelineShift(hits, 48)).toBe(0);
     expect(timelineShift(hits, 60)).toBe(12);
-    expect(timelineShift([{ notes: [36] }, { notes: [43] }], 48)).toBeNull(); // single notes (a bass line): each on its own
+    expect(timelineShift([{ notes: [36] }, { notes: [48] }], 48)).toBe(12); // an octave line (C2, C3) keeps its octave: C3, C4
   });
 });

@@ -103,6 +103,9 @@ textarea, input { user-select: text; -webkit-user-select: text; }
 
 @keyframes pop { 0% { transform: scale(0.96); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
 .pop { animation: pop 0.14s ease-out; }
+/* A hint that has to be seen (the low-bass "press Oct −" bubble): drops in, then bounces a few times. */
+@keyframes hint-bounce { 0%,100% { transform: translateY(0) } 30% { transform: translateY(-10px) } 55% { transform: translateY(0) } 75% { transform: translateY(-4px) } }
+.hint-bounce { animation: pop 0.14s ease-out, hint-bounce 0.9s ease-in-out 0.2s 4; }
 /* A lit key: warm gradient inside, and a soft blurred glow that breathes around it (no hard edge growing outward). */
 @keyframes lit-glow {
   0%,100% { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--color-brass) 35%, transparent), inset 0 -40px 30px -20px color-mix(in srgb, var(--color-brass) 35%, transparent); }

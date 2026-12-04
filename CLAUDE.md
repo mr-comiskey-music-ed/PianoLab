@@ -696,6 +696,14 @@ About page; no composition rubric):
   **The lesson script is now in the repo: `tools/lessons.py`** (run `python3 tools/lessons.py` from the repo root; it
   rewrites `src/data/lessons.json`), with `tools/sample_midi.py`. `e109`.
 - Shuffle test allows 30 s (it timed out at 5 s on a slow run).
+- **His round, 2026-12-04 (after the Pad / Square Bass / glide changes):** Space bar stops any running falling-notes
+  level (Challenges and Reps; `PlayLevel`, capture listener, not while typing). Grooves in timed levels end on the 1
+  after the last bar (or the bass line's last note when the pattern has `end`): one kick, the home root on the bass,
+  the home chord on the riff pad, then silence (`startGroove(..., end)`; they used to loop until the result came up).
+  The waterfall moves EVERY part as one piece (`timelineShift` always; single-note parts used to move note by note, so
+  the Disco octaves C2/C3 fell on the same key with the view up), and PlayLevel lights keys with that shift. The low-bass
+  "press Oct −" bubble bounces (`.hint-bounce`) and shows every time a bass part opens with the view not lowered; its ×
+  is in the top-right corner and hides it until the part is left or Oct − is pressed. `e111` (scratch test).
 
 ## Open items (last updated end of Phase 1 testing)
 - Waiting on Mr. Comiskey's Chromebook test of: Soft Piano (gentler crackle), Pad (softer swell).

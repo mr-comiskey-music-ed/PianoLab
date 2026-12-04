@@ -264,7 +264,11 @@ export class Groove {
    * `chords`: soft pad chords per bar (riffs). `kickLine`: the kick follows a bass line instead of the style's own kick
    * (Trap: his rule that the kick and the 808 always hit together), as 16th-note steps over `span` bars.
    */
-  startGroove(style: GrooveStyle, bpm: number, roots: number[], lead = 0.3, fromBeat = -4, chords?: number[][], kickLine?: { span: number; steps: number[] }): number {
+  /**
+   * `end` (timed levels): stop on this beat with one last kick, the home `root` in the bass (unless the style has no
+   * bass) and `chord` on the pad, held, instead of looping on.
+   */
+  startGroove(style: GrooveStyle, bpm: number, roots: number[], lead = 0.3, fromBeat = -4, chords?: number[][], kickLine?: { span: number; steps: number[] }, end?: { beat: number; root: number; chord?: number[] }): number {
     this.stop();
     if (chords?.length && !this.pad) {
       this.pad = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.06, decay: 0.4, sustain: 0.55, release: 0.8 } });
@@ -294,6 +298,25 @@ export class Groove {
         let t = this.t0 + step * sixteenth;
         if (style.swing && s % 4 === 2) t += style.swing * sixteenth;
         if (t > horizon) break;
+        if (end && step >= end.beat * 4) {
+          // The ending: a last downbeat, then nothing more is scheduled.
+          try {
+            if (style.id !== 'click') {
+              this.hit('kick', t, 0.9);
+              (window as unknown as { __trace?: { kick: number[] } }).__trace?.kick.push(t);
+              if (style.open?.length) this.hit('open', t, 0.6);
+              if (style.bass.length) {
+                const midi = 36 + end.root;
+                if (style.id === 'trap' && this.eight08?.loaded) this.eight08.triggerAttackRelease(Tone.Frequency(midi - 12, 'midi').toNote(), this.spb * 2, t, 0.9);
+                else this.bass.triggerAttackRelease(Tone.Frequency(midi, 'midi').toFrequency(), this.spb * 2, t, 0.8);
+              }
+            }
+            if (end.chord && this.pad) this.pad.triggerAttackRelease(end.chord.map((m) => Tone.Frequency(m, 'midi').toFrequency()), this.spb * 2, t, 0.6);
+          } catch {
+            /* stopping */
+          }
+          return;
+        }
         if (style.id === 'click') {
           if (s % 4 === 0) engine.clickAt(t, s / 4);
           if (s === 0 && chords?.length && this.pad) this.pad.triggerAttackRelease(chords[bar % chords.length].map((m) => Tone.Frequency(m, 'midi').toFrequency()), this.spb * 3.85, t, 0.6);
