@@ -761,3 +761,5 @@ About page; no composition rubric):
   Jam Room: Sad pop listed only for minor keys (`minorOnly`; id kept so old links still play); new minor-key presets
   Andalusian (i VII VI V), Minor circle (i iv VII III), Minor ballad (i VI iv V), Minor vamp (i iv i iv). Same rule in
   the assignment-link maker. Then the seventeenth merge to `main` (his say-so).
+- **Tab click opens the panel (2026-12-10):** clicking the tab you're already on opens its slide-out left panel, where
+  the panel slides out (Teacher Mode, phones). Not on the Grade Report; on a normal computer view the panel is always there.

@@ -613,6 +613,12 @@ export default function App() {
               key={t.id}
               data-testid={`tab-${t.id}`}
               onClick={() => {
+                // Clicking the tab you're already on opens its slide-out panel (Teacher Mode and phones; his request).
+                if (t.id === mode && t.id !== 'report' && (phone || teacher)) {
+                  setDrawer('left');
+                  setNavHint(false);
+                  return;
+                }
                 setMode(t.id as Mode);
                 setDrawer(null);
               }}
