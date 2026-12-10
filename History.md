@@ -737,3 +737,12 @@ About page; no composition rubric):
 - Phases 1-4 merged to `main` on 2026-11-24 (his say-so; a fast-forward, main had only his uploaded files). Keep working
   on the branch; merge again only when he says (then right away, no questions). Check that Vercel's production build (main) works.
 - Latency: the old 88-141 ms readings included a 100 ms bug (fixed). Expect much smaller numbers now; re-check on the Chromebook.
+
+---
+
+## After the slim-down (new rounds go here)
+
+- **His welcome-walkthrough round (2026-12-10):** button + sentence pairs ("Learn", "Challenges", "Practice Room",
+  "Jam Room") are now rows split by a thin line with the button centred beside its text (`ChipRow` in `Welcome.tsx`).
+  Dropped "a second try on a question still earns half" (not worth saying). Lesson-picking line adds "or move through
+  the lessons as your teacher assigned them". The MIDI line says to click Allow if the browser asks.

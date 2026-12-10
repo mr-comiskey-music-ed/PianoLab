@@ -26,6 +26,14 @@ const Chip: React.FC<{ children: React.ReactNode; on?: boolean }> = ({ children,
   <span className={`h inline-block w-fit rounded-md px-2 py-0.5 text-[14px] ${on ? 'bg-brass text-brasstext' : 'bg-wal3 text-panel'}`}>{children}</span>
 );
 
+/** One button + sentence pair. Rows are split by a thin line and the button sits centred beside its text. */
+const ChipRow: React.FC<{ chip: React.ReactNode; on?: boolean; children: React.ReactNode }> = ({ chip, on, children }) => (
+  <div className="grid grid-cols-[112px_1fr] items-center gap-3 border-b border-line py-2.5 first:pt-0">
+    <Chip on={on}>{chip}</Chip>
+    <span>{children}</span>
+  </div>
+);
+
 interface Card {
   title: string;
   body: React.ReactNode;
@@ -43,7 +51,7 @@ export const Welcome: React.FC<{ phone?: boolean; onClose: () => void }> = ({ ph
             <p>Tap the keys to play (slide your finger for a glissando). A USB or Bluetooth MIDI keyboard works too on Android.</p>
           ) : (
             <>
-              <p>Plug in your MIDI keyboard and just play: PianoLab finds it by itself.</p>
+              <p>Plug in your MIDI keyboard and just play: PianoLab finds it by itself. If the browser asks, click <b>Allow</b> so your keyboard can connect.</p>
               <p>
                 No keyboard? Use the computer keys: <b>A S D F G H J K L</b> are white keys, <b>W E T Y U O P</b> are black keys, and <b>Z</b> / <b>X</b> move an octave. You can also click or tap the keys.
               </p>
@@ -56,15 +64,13 @@ export const Welcome: React.FC<{ phone?: boolean; onClose: () => void }> = ({ ph
       title: 'Every lesson has two parts',
       body: (
         <>
-          <p className="grid grid-cols-[96px_1fr] items-baseline gap-2">
-            <Chip on>Learn</Chip>
-            <span>walks you through it, one step at a time.</span>
+          <ChipRow chip="Learn" on>
+            walks you through it, one step at a time.
+          </ChipRow>
+          <ChipRow chip="Challenges">are the graded levels. 80% passes.</ChipRow>
+          <p>
+            {phone ? 'Pick a lesson with the menu button at the top left (“Lesson 1 ▾”)' : 'Pick a lesson with the numbers at the top left'}, or move through the lessons as your teacher assigned them.
           </p>
-          <p className="grid grid-cols-[96px_1fr] items-baseline gap-2">
-            <Chip>Challenges</Chip>
-            <span>are the graded levels. 80% passes. A second try on a question still earns half.</span>
-          </p>
-          <p>{phone ? 'Pick a lesson with the menu button at the top left (“Lesson 1 ▾”).' : 'Pick a lesson with the numbers at the top left.'}</p>
         </>
       ),
     },
@@ -83,14 +89,10 @@ export const Welcome: React.FC<{ phone?: boolean; onClose: () => void }> = ({ ph
       title: 'Make your own music',
       body: (
         <>
-          <p className="grid grid-cols-[96px_1fr] items-baseline gap-2">
-            <Chip>{phone ? 'Practice' : 'Practice Room'}</Chip>
-            <span>records everything you play, with chord names, the chord strip and a practice tip for each lesson. Scroll back, play it back, or import a MIDI file.</span>
-          </p>
-          <p className="grid grid-cols-[96px_1fr] items-baseline gap-2">
-            <Chip>{phone ? 'Jam' : 'Jam Room'}</Chip>
-            <span>plays a groove, a backing track or a YouTube video for you to play along with.</span>
-          </p>
+          <ChipRow chip={phone ? 'Practice' : 'Practice Room'}>
+            records everything you play, with chord names, the chord strip and a practice tip for each lesson. Scroll back, play it back, or import a MIDI file.
+          </ChipRow>
+          <ChipRow chip={phone ? 'Jam' : 'Jam Room'}>plays a groove, a backing track or a YouTube video for you to play along with.</ChipRow>
           <p>Press Save performance to keep what you played as a code, a link or a .mid file.</p>
         </>
       ),
