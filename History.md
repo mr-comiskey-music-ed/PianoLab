@@ -746,3 +746,13 @@ About page; no composition rubric):
   "Jam Room") are now rows split by a thin line with the button centred beside its text (`ChipRow` in `Welcome.tsx`).
   Dropped "a second try on a question still earns half" (not worth saying). Lesson-picking line adds "or move through
   the lessons as your teacher assigned them". The MIDI line says to click Allow if the browser asks.
+- **Teacher Mode (his request, 2026-12-10):** Grade Report > Teacher tools > Teacher Mode (computers only, not on
+  phones). Opens Practice Room Free play with the piano raised for a whiteboard: big chord strip on top, the piano roll
+  squeezed to a thin strip (12vh; other tabs' Stage 24vh; Learn's words go under the piano), taller piano, and a big
+  readout underneath (`TeacherBoard.tsx`): chord or interval name with notes held, Roman numeral, inversion, and an
+  optional "Chords played" trail (last 6, chord + numeral only). Right-panel switches (`TeacherPanel`): name, numeral,
+  inversion on; trail off; "Chords from outside the key" off = a second strip row under the matching scale step
+  (`utils/teacher.ts`: in major i, II, III, iv, v, ♭VI, ♭VII; in minor I, ♭II, IV, V, vii°; his list plus i and v,
+  which he can change), spelled as chords (B♭ not A♯). The readout stays up (faded) after letting go; letting go one key
+  at a time doesn't change it. "Teacher Mode ✕" badge in the top bar on every tab; the left panel slides out
+  ("☰ … panel" button). Nothing saved: a reload turns it off. Quizzing = switch the name off (no Reveal button, his call).

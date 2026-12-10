@@ -21,7 +21,9 @@ import { dayTotals, goalById, loadLog as loadRepsLog, today as repsToday } from 
 import { GradeReport } from './components/GradeReport';
 import { LessonPicker } from './components/LessonPicker';
 import { ChordStrip } from './components/ChordStrip';
-import { INVERSION_NAMES, detectChord, diatonic, keyById, stripVoicing } from './utils/chords';
+import { INVERSION_NAMES, detectChord, keyById } from './utils/chords';
+import { respell, stripEntry, stripSlotVoicing, teacherNumeral } from './utils/teacher';
+import { TEACHER_DEFAULTS, TRAIL_MAX, TeacherBoard, TeacherPanel, TeacherShow, TrailItem, plainSymbol } from './components/TeacherBoard';
 import { useSandbox } from './components/ModeSandbox';
 import { useReps } from './components/ModeReps';
 import { RestorePrompt, SaveIndicator, SaveStatus } from './components/SaveUI';
@@ -98,11 +100,12 @@ export default function App() {
   const [stripActive, setStripActive] = useState<number | null>(null);
   const playStripChord = useCallback(
     (degree: number) => {
-      const d = diatonic(stripKey)[degree];
+      // `degree` is the strip slot: 0-6 the key's chords, 7-13 Teacher Mode's row of chords from outside the key.
+      const d = stripEntry(stripKey, degree);
       if (!d) return;
       stripNotes.current.forEach((n) => engine.noteOff(n));
       window.clearTimeout(stripTimer.current);
-      const notes = stripVoicing(stripKey, degree);
+      const notes = stripSlotVoicing(stripKey, degree);
       stripNotes.current = notes;
       stripDegree.current = degree;
       setStripLit(new Set(notes));
@@ -137,6 +140,14 @@ export default function App() {
   const phone = screen === 'phone';
   const compact = screen !== 'full';
   const [drawer, setDrawer] = useState<null | 'left' | 'right'>(null);
+  /**
+   * Teacher Mode (Grade Report > Teacher tools): the piano moves up for a whiteboard, with a big readout under it.
+   * Chromebooks/computers only. Not saved: a reload turns it off, and its switches go back to their defaults.
+   */
+  const [teacherOn, setTeacherOn] = useState(false);
+  const teacher = teacherOn && screen === 'full';
+  const [teacherShow, setTeacherShow] = useState<TeacherShow>(TEACHER_DEFAULTS);
+  const [trail, setTrail] = useState<TrailItem[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   // The welcome walkthrough: on a first visit (not for a returning student, who gets "Restore your last session?").
   const [welcome, setWelcome] = useState(() => !welcomeSeen() && !loadSaved());
@@ -430,6 +441,46 @@ export default function App() {
   const detected = detectorOn ? detectChord([...pressed], stripKey) : null;
   const showStrip = mode === 'sandbox' && !repsOn;
 
+  // Teacher Mode's readout: what is held (piano keys, or a strip chord). It stays up after letting go, and letting go
+  // one key at a time doesn't change it (C-E-G stays C, not the interval C-E on the way out).
+  const heldNow = pressed.size ? [...pressed] : stripLit ? [...stripLit] : [];
+  const heldKey = [...heldNow].sort((a, b) => a - b).join(',');
+  const [shown, setShown] = useState<number[]>([]);
+  const heldCount = useRef(0);
+  useEffect(() => {
+    if (!teacher) return;
+    const n = heldNow.length;
+    if (n > 0 && n >= heldCount.current) setShown(heldNow);
+    heldCount.current = n;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heldKey, teacher]);
+  const teacherBoard = teacher && (mode === 'sandbox' || mode === 'jam');
+  const rawShown = teacherBoard && shown.length >= 3 ? detectChord(shown, stripKey) : null;
+  const spelled = rawShown ? respell(rawShown, stripKey) : null;
+  const shownChord = spelled?.det ?? null;
+  const trailSymbol = shownChord ? plainSymbol(shownChord) : '';
+  // The trail adds a chord once it has been held steady for a moment (not each key on the way to it).
+  useEffect(() => {
+    if (!trailSymbol || !shownChord) return;
+    const num = teacherNumeral(shownChord, stripKey);
+    const t = window.setTimeout(() => setTrail((tr) => (tr[tr.length - 1]?.symbol === trailSymbol ? tr : [...tr, { symbol: trailSymbol, numeral: num?.numeral, color: num?.color }].slice(-TRAIL_MAX))), 150);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trailSymbol, stripKey.id]);
+  const startTeacher = () => {
+    setTeacherOn(true);
+    setTeacherShow(TEACHER_DEFAULTS);
+    setTrail([]);
+    setShown([]);
+    setMode('sandbox');
+    setRepsOn(false);
+    setDrawer(null);
+  };
+  const stopTeacher = () => {
+    setTeacherOn(false);
+    setDrawer(null);
+  };
+
   // Number keys 1-7 play the strip's chords (only while the strip is showing; never while typing in a box).
   useEffect(() => {
     if (!showStrip) return;
@@ -571,6 +622,11 @@ export default function App() {
             </button>
           ))}
         </nav>
+        {teacher && (
+          <button className="h flex shrink-0 items-center gap-1.5 rounded-md bg-brass px-2.5 py-1 text-[14px] text-brasstext shadow" onClick={stopTeacher} title="Turn off Teacher Mode" data-testid="teacher-badge">
+            Teacher Mode <span aria-hidden="true">✕</span>
+          </button>
+        )}
         {phone && mode !== 'report' && (
           <span className="flex shrink-0 items-center gap-1">
             {octDown}
@@ -628,21 +684,22 @@ export default function App() {
       )}
       {mode === 'report' ? (
         <main className="min-h-0 flex-1 overflow-auto">
-          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} />
+          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onTeacherMode={screen === 'full' ? startTeacher : undefined} />
         </main>
       ) : (
-      <div className={`grid min-h-0 flex-1 grid-cols-1 ${phone ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)_250px]'}`}>
-        {phone && drawer && <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setDrawer(null)} data-testid="drawer-backdrop" />}
+      <div className={`grid min-h-0 flex-1 grid-cols-1 ${phone ? '' : teacher ? 'lg:grid-cols-[minmax(0,1fr)_250px]' : 'lg:grid-cols-[260px_minmax(0,1fr)_250px]'}`}>
+        {(phone || teacher) && drawer && <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setDrawer(null)} data-testid="drawer-backdrop" />}
         {/* Left panel (a pull-out drawer on phones) */}
+        {/* (In Teacher Mode it slides out too, so the piano gets the whole width.) */}
         <aside
           className={
-            phone
+            phone || teacher
               ? `fixed inset-y-0 left-0 z-50 w-[290px] max-w-[85vw] overflow-auto bg-page p-3 shadow-2xl transition-transform duration-200 ${drawer === 'left' ? 'translate-x-0' : '-translate-x-full'}`
               : 'min-h-0 overflow-auto border-r border-line bg-page p-3 order-2 lg:order-none'
           }
           data-testid="left-panel"
         >
-          {phone && (
+          {(phone || teacher) && (
             <button className="btn mb-2 w-full py-1 text-[13px]" onClick={() => setDrawer(null)}>
               ✕ Close
             </button>
@@ -700,17 +757,28 @@ export default function App() {
               playing={stripActive}
               onPlay={playStripChord}
               onRelease={stopStripChord}
+              big={teacher}
+              outside={teacher && teacherShow.outside}
             />
           )}
-          <div className={`stage flex-1 overflow-hidden border-transparent shadow-inner wood-v ${phone ? 'min-h-[60px] border-x-[10px] border-t-[6px]' : 'min-h-[150px] border-x-[10px] border-t-[10px]'} ${showStrip && (!phone || mode === 'sandbox') ? '' : 'rounded-t-lg'}`} style={{ borderImage: 'none' }}>
+          {/* Teacher Mode: the Stage is a thin strip above the piano (the piano roll, falling notes), except in Learn,
+              where the steps' words go under the piano instead. */}
+          {!(teacher && mode === 'learn') && (
+          <div className={`stage overflow-hidden border-transparent shadow-inner wood-v ${teacher ? (mode === 'sandbox' && !repsOn ? 'h-[12vh] min-h-[56px] flex-none' : 'h-[24vh] min-h-[110px] flex-none') : 'flex-1'} ${phone ? 'min-h-[60px] border-x-[10px] border-t-[6px]' : teacher ? 'border-x-[10px] border-t-[6px]' : 'min-h-[150px] border-x-[10px] border-t-[10px]'} ${showStrip && (!phone || mode === 'sandbox') ? '' : 'rounded-t-lg'}`} style={{ borderImage: 'none' }}>
             <div className={`h-full w-full ${phone ? 'phone-stage' : ''}`}>
             <div className="stage relative h-full w-full rounded-sm" data-testid="stage">
               {parts.stage}
             </div>
             </div>
           </div>
+          )}
           {!phone && (
-          <div className="wood flex flex-wrap items-center gap-2 px-3 py-1.5 text-panel">
+          <div className={`wood flex flex-wrap items-center gap-2 px-3 py-1.5 text-panel ${teacher && mode === 'learn' ? 'rounded-t-lg' : ''}`}>
+            {teacher && (
+              <button className="btn btn-dark px-2" onClick={() => setDrawer('left')} data-testid="teacher-left">
+                ☰ {mode === 'learn' || mode === 'challenge' ? 'Lessons' : mode === 'sandbox' ? 'Practice Room' : 'Jam Room'} panel
+              </button>
+            )}
             {octDown}
             <span className="h w-20 text-center text-[14px]" data-testid="range">
               {noteName(viewStart)}–{noteName(viewStart + KEY_COUNT - 1)}
@@ -721,7 +789,7 @@ export default function App() {
                 {offBelow && offAbove ? '♪ Notes playing above and below: use Oct − / Oct +' : offAbove ? '♪ Notes playing higher up: press Oct +' : '♪ Notes playing lower down: press Oct −'}
               </span>
             )}
-            {mode === 'sandbox' && !repsOn && detected && (
+            {mode === 'sandbox' && !repsOn && !teacher && detected && (
               // The Sandbox's centre is the piano roll, so the chord name goes here. (Practice shows it big in the centre.)
               <span className="h ml-3 text-[13px] text-line2" data-testid="detector">
                 Chord: <b className="text-brass">{detected.symbol}</b> ({detected.longName}
@@ -738,7 +806,7 @@ export default function App() {
             )}
           </div>
           )}
-          <div className={`flex shrink-0 ${phone ? 'h-[36vh]' : 'h-[clamp(150px,24vh,210px)]'}`}>
+          <div className={`flex shrink-0 ${phone ? 'h-[36vh]' : teacher ? (teacherBoard ? 'min-h-[140px] max-h-[320px] flex-1' : 'h-[clamp(180px,34vh,320px)]') : 'h-[clamp(150px,24vh,210px)]'}`}>
             <div className="wood-v w-3 rounded-bl-lg" />
             <div className="min-w-0 flex-1 bg-wal3 pt-1">
               <Piano
@@ -758,6 +826,14 @@ export default function App() {
             </div>
             <div className="wood-v w-3 rounded-br-lg" />
           </div>
+          {teacherBoard && (
+            <TeacherBoard show={teacherShow} readout={shown.length ? { notes: shown, chord: shownChord, names: spelled?.names } : null} held={heldNow.length > 0} keyDef={stripKey} trail={trail} onClearTrail={() => setTrail([])} />
+          )}
+          {teacher && mode === 'learn' && (
+            <div className="stage relative mt-1 min-h-0 flex-1 overflow-hidden rounded-lg" data-testid="stage">
+              {parts.stage}
+            </div>
+          )}
         </main>
 
         {/* Right panel */}
@@ -786,6 +862,7 @@ export default function App() {
               void pickSound('custom');
               setCustomOpen(true);
             }}
+            top={teacher ? <TeacherPanel show={teacherShow} onChange={setTeacherShow} onExit={stopTeacher} /> : undefined}
           />
         </aside>
       </div>

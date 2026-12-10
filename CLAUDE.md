@@ -119,6 +119,9 @@ Drills are the means; students making music is the goal.
   Listen), Make an assignment link (`utils/assignment.ts`: everything assignable), Chart a song (`ChartSong.tsx`).
 - **Assignment steps** (`utils/nextStep.ts`, `AssignmentSteps.tsx`, `utils/assignProgress.ts`): checklist bar under the
   tabs and "Next: …" buttons guide students through the assignment and on to the code.
+- **Teacher Mode** (Grade Report > Teacher tools; computers only; not saved): piano raised for a whiteboard, big readout
+  under it (`TeacherBoard.tsx`, switches in the right panel), optional strip row of chords from outside the key
+  (`utils/teacher.ts`). "Teacher Mode ✕" badge in the top bar.
 - Welcome walkthrough (`Welcome.tsx`, "?" reopens). Latency check (wired headphones advice).
 - Test hooks (no student data): `window.__play`, `__echo`, `__clicks`, `__groove`, `__trace`.
 

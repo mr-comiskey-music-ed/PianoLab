@@ -15,11 +15,13 @@ export const GradeReport: React.FC<{
   onTeacher: () => void;
   onAssign: () => void;
   onChart: () => void;
+  /** Teacher Mode (whiteboard view). Left out on phones. */
+  onTeacherMode?: () => void;
   /** The assignment's steps (what is left is listed above the code). */
   steps: StepItem[];
   onGo: (s: NextStep) => void;
   onCopied: () => void;
-}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, steps, onGo, onCopied }) => (
+}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, onTeacherMode, steps, onGo, onCopied }) => (
   <div className="mx-auto grid w-full max-w-4xl gap-4 p-4 md:grid-cols-[minmax(0,1fr)_260px]" data-testid="grade-report">
     <section className="card p-4">
       <h2 className="h text-[24px] text-wal3">My grade report</h2>
@@ -29,13 +31,13 @@ export const GradeReport: React.FC<{
       </div>
       <p className="mt-3 text-[13px] text-muted">Recorded something in Sandbox? Turn it in with “Save performance” there.</p>
     </section>
-    <TeacherTools onTeacher={onTeacher} onAssign={onAssign} onChart={onChart} />
+    <TeacherTools onTeacher={onTeacher} onAssign={onAssign} onChart={onChart} onTeacherMode={onTeacherMode} />
   </div>
 );
 
 /** The teacher's tools, folded away behind one button so students aren't pointed at them (his call). Not a lock: there
  *  is no login in this app, and nothing here can see or change anyone's work. Open only for this visit. */
-const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onChart: () => void }> = ({ onTeacher, onAssign, onChart }) => {
+const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onChart: () => void; onTeacherMode?: () => void }> = ({ onTeacher, onAssign, onChart, onTeacherMode }) => {
   const [open, setOpen] = useState(false);
   return (
     <section className="card h-fit p-4">
@@ -51,7 +53,15 @@ const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onCh
               Hide
             </button>
           </div>
-          <p className="mt-1 text-[14px] text-wal1">Paste a class’s codes to see everyone’s grades, the class top and the class average.</p>
+          {onTeacherMode && (
+            <>
+              <p className="mt-1 text-[14px] text-wal1">Teach from the front of the room: the piano moves up for the whiteboard, with big chord names under it.</p>
+              <button className="btn btn-brass mt-2 w-full" onClick={onTeacherMode} data-testid="teacher-mode-on">
+                Teacher Mode
+              </button>
+            </>
+          )}
+          <p className={`${onTeacherMode ? 'mt-3' : 'mt-1'} text-[14px] text-wal1`}>Paste a class’s codes to see everyone’s grades, the class top and the class average.</p>
           <button className="btn btn-dark mt-2 w-full" onClick={onTeacher} data-testid="teacher">
             Batch grade codes
           </button>

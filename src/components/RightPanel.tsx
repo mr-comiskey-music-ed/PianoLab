@@ -180,13 +180,15 @@ interface Props {
   metro: Metro;
   onMetro: (m: Metro) => void;
   onOpenCustom: () => void;
+  /** Teacher Mode's switches go at the very top. */
+  top?: React.ReactNode;
 }
 
 const stateText: Record<LoadState, string> = { idle: '', loading: 'loading…', ready: '', error: 'could not load' };
 const CATEGORIES = ['Grand Piano', 'Electric Piano', 'Soft Piano', 'Synth Keys', 'Bass'] as const;
 const MIX_DEFAULT = { eq: 0, comp: 0, len: 1.8, color: 0.7, wet: 0.12 };
 
-export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect, soundLocked, metro, onMetro, onOpenCustom }) => {
+export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect, soundLocked, metro, onMetro, onOpenCustom, top }) => {
   const [mixOpen, setMixOpen] = useState(false);
   const [mix, setMix] = useState(MIX_DEFAULT);
 
@@ -199,6 +201,7 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
 
   return (
     <div className="flex flex-col gap-3" data-testid="right-panel">
+      {top}
       <div className="relative">
         <div className="mb-1 flex items-center justify-between">
           <div className="h text-[11px] uppercase text-muted">Sound{soundLocked ? ' · set by your teacher' : ''}</div>
