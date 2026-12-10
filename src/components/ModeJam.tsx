@@ -38,10 +38,25 @@ export const VIDEOS = (youtubeData as { videos: YouTubeVideo[] }).videos;
  * Progressions to jam over (Roman numerals, one per bar), each with a major-key and a minor-key version: in A minor the
  * Pop progression is i – VI – III – VII (Am F C G), not the major numerals read in a minor key (his bug report).
  */
-export const PROGRESSIONS: { id: string; label: string; major: string[]; minor: string[]; /** Offered only with these scales/modes (picked for you when you choose one). */ only?: string[] }[] = [
+export const PROGRESSIONS: {
+  id: string;
+  label: string;
+  major: string[];
+  minor: string[];
+  /** Offered only with these scales/modes (picked for you when you choose one). */
+  only?: string[];
+  /** Listed only for minor keys (his call: Sad pop is really a minor-key progression). Ids stay, so old links still play. */
+  minorOnly?: boolean;
+}[] = [
   { id: 'pop', label: 'Pop', major: ['I', 'V', 'vi', 'IV'], minor: ['i', 'VI', 'III', 'VII'] },
   { id: '50s', label: "'50s", major: ['I', 'vi', 'IV', 'V'], minor: ['i', 'VI', 'iv', 'V'] },
-  { id: 'sad', label: 'Sad pop', major: ['vi', 'IV', 'I', 'V'], minor: ['i', 'VII', 'VI', 'VII'] },
+  { id: 'sad', label: 'Sad pop', major: ['vi', 'IV', 'I', 'V'], minor: ['i', 'VII', 'VI', 'VII'], minorOnly: true },
+  // Minor-key favourites (his request, 2026-12-10). The major lists are the same chords in the relative major key, only
+  // used if a saved link pairs one with a major key.
+  { id: 'andalusian', label: 'Andalusian', major: ['vi', 'V', 'IV', 'III'], minor: ['i', 'VII', 'VI', 'V'], minorOnly: true },
+  { id: 'minor-circle', label: 'Minor circle', major: ['vi', 'ii', 'V', 'I'], minor: ['i', 'iv', 'VII', 'III'], minorOnly: true },
+  { id: 'minor-ballad', label: 'Minor ballad', major: ['vi', 'IV', 'ii', 'III'], minor: ['i', 'VI', 'iv', 'V'], minorOnly: true },
+  { id: 'minor-vamp', label: 'Minor vamp', major: ['vi', 'ii', 'vi', 'ii'], minor: ['i', 'iv', 'i', 'iv'], minorOnly: true },
   { id: 'rock', label: 'Rock', major: ['I', '♭VII', 'IV', 'I'], minor: ['i', 'VI', 'VII', 'i'] },
   { id: 'jazz', label: 'Jazz', major: ['ii7', 'V7', 'Imaj7', 'Imaj7'], minor: ['iiø7', 'V7', 'i7', 'i7'] },
   {
@@ -238,8 +253,10 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
     setModeId(id);
     // A mode with its own vamp starts on it; leaving that mode goes back to Pop.
     const own = PROGRESSIONS.find((p) => p.only?.includes(id));
+    const cur = PROGRESSIONS.find((p) => p.id === progId);
+    const toMajor = JAM_MODES.find((m) => m.id === id)?.family === 'major';
     if (own) setProgId(own.id);
-    else if (PROGRESSIONS.find((p) => p.id === progId)?.only) setProgId(id === 'blues' ? 'blues' : 'pop');
+    else if (cur?.only || (cur?.minorOnly && toMajor)) setProgId(id === 'blues' ? 'blues' : 'pop');
   };
   const [progId, setProgId] = useState('pop');
   const [custom, setCustom] = useState('I IV V I');
@@ -635,7 +652,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
           <label className="flex items-center gap-2">
             <span className="h w-14 shrink-0 text-wal3">Chords</span>
             <select className={sel} value={progId} data-testid="jam-prog" onChange={pick((v) => changeSetting(() => setProgId(v)))}>
-              {PROGRESSIONS.filter((p) => !p.only || p.only.includes(modeId)).map((p) => (
+              {PROGRESSIONS.filter((p) => p.id === progId || ((!p.only || p.only.includes(modeId)) && (!p.minorOnly || key.mode === 'minor'))).map((p) => (
                 <option key={p.id} value={p.id}>
                   {presetName(p, key)}
                 </option>

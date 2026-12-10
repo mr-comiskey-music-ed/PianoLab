@@ -827,7 +827,7 @@ export default function App() {
             <div className="wood-v w-3 rounded-br-lg" />
           </div>
           {teacherBoard && (
-            <TeacherBoard show={teacherShow} readout={shown.length ? { notes: shown, chord: shownChord, names: spelled?.names } : null} held={heldNow.length > 0} keyDef={stripKey} trail={trail} onClearTrail={() => setTrail([])} />
+            <TeacherBoard show={teacherShow} readout={shown.length ? { notes: shown, chord: shownChord, names: spelled?.names } : null} held={heldNow.length > 0} keyDef={stripKey} trail={trail} onClearTrail={() => setTrail([])} onTrailCount={(n) => setTeacherShow((t) => ({ ...t, trailCount: n }))} />
           )}
           {teacher && mode === 'learn' && (
             <div className="stage relative mt-1 min-h-0 flex-1 overflow-hidden rounded-lg" data-testid="stage">

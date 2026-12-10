@@ -756,3 +756,8 @@ About page; no composition rubric):
   which he can change), spelled as chords (B♭ not A♯). The readout stays up (faded) after letting go; letting go one key
   at a time doesn't change it. "Teacher Mode ✕" badge in the top bar on every tab; the left panel slides out
   ("☰ … panel" button). Nothing saved: a reload turns it off. Quizzing = switch the name off (no Reveal button, his call).
+- **His Teacher Mode follow-up (2026-12-10):** the strip-row switch is now "Non-Diatonic Chords (from outside the key)".
+  The trail shows 4 chords to start, with a "Show [4] chords" box (1-12, not saved) next to Clear (keeps up to 12).
+  Jam Room: Sad pop listed only for minor keys (`minorOnly`; id kept so old links still play); new minor-key presets
+  Andalusian (i VII VI V), Minor circle (i iv VII III), Minor ballad (i VI iv V), Minor vamp (i iv i iv). Same rule in
+  the assignment-link maker. Then the seventeenth merge to `main` (his say-so).

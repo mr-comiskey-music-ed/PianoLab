@@ -17,8 +17,10 @@ export interface TeacherShow {
   trail: boolean;
   /** The chord strip's second row: chords from outside the key. */
   outside: boolean;
+  /** How many chords the trail shows (his "Show ___ chords" box; 4 to start). */
+  trailCount: number;
 }
-export const TEACHER_DEFAULTS: TeacherShow = { name: true, numeral: true, inversion: true, trail: false, outside: false };
+export const TEACHER_DEFAULTS: TeacherShow = { name: true, numeral: true, inversion: true, trail: false, outside: false, trailCount: 4 };
 
 /** One readout: a chord (3+ notes), an interval (2 keys), or notes that make neither. Kept after the keys are let go. */
 export interface Readout {
@@ -32,21 +34,60 @@ export interface TrailItem {
   numeral?: string;
   color?: string;
 }
-/** How many chords the trail keeps. */
-export const TRAIL_MAX = 6;
+/** The most chords the trail keeps (and the most the "Show ___ chords" box takes). */
+export const TRAIL_MAX = 12;
+
+/** "Show [4] chords": a small number box. Outside the board component on purpose (inside, React rebuilt it every render). */
+const TrailCountBox: React.FC<{ value: number; onChange: (n: number) => void }> = ({ value, onChange }) => {
+  const [text, setText] = React.useState(String(value));
+  React.useEffect(() => setText(String(value)), [value]);
+  const commit = () => {
+    const n = Math.round(Number(text));
+    if (n >= 1 && n <= TRAIL_MAX) onChange(n);
+    else setText(String(value));
+  };
+  return (
+    <label className="flex shrink-0 items-center gap-1 text-[13px] text-wal2">
+      Show
+      <input
+        type="text"
+        inputMode="numeric"
+        value={text}
+        maxLength={2}
+        onChange={(e) => {
+          const t = e.target.value.replace(/[^0-9]/g, '');
+          setText(t);
+          const n = Number(t);
+          if (n >= 1 && n <= TRAIL_MAX) onChange(n);
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur(); // the typing keyboard goes back to the piano
+        }}
+        onFocus={(e) => e.currentTarget.select()}
+        aria-label="How many chords to show"
+        data-testid="teacher-trail-count"
+        className="h w-9 rounded-md border border-line2 bg-white px-1 py-0.5 text-center text-[14px]"
+      />
+      chords
+    </label>
+  );
+};
 
 /** The chord's name without its slash bass ("C7/E" -> "C7"), for when inversions are switched off and for the trail. */
 export const plainSymbol = (det: Detected) => (det.bass && !det.triad ? det.symbol.replace(/\/[^/]+$/, '') : det.symbol);
 
 /** What sits under the raised piano. */
-export const TeacherBoard: React.FC<{ show: TeacherShow; readout: Readout | null; held: boolean; keyDef: KeyDef; trail: TrailItem[]; onClearTrail: () => void }> = ({
+export const TeacherBoard: React.FC<{ show: TeacherShow; readout: Readout | null; held: boolean; keyDef: KeyDef; trail: TrailItem[]; onClearTrail: () => void; onTrailCount: (n: number) => void }> = ({
   show,
   readout,
   held,
   keyDef,
   trail,
   onClearTrail,
+  onTrailCount,
 }) => {
+  const shownTrail = trail.slice(-show.trailCount);
   const det = readout?.chord ?? null;
   const iv = readout && !det ? intervalOf(readout.notes) : null;
   const num = det && show.numeral ? teacherNumeral(det, keyDef) : null;
@@ -111,7 +152,7 @@ export const TeacherBoard: React.FC<{ show: TeacherShow; readout: Readout | null
           <span className="h shrink-0 text-[12px] uppercase text-muted">Chords played</span>
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {trail.length === 0 && <span className="text-[15px] text-muted">The chords you play line up here.</span>}
-            {trail.map((t, i) => (
+            {shownTrail.map((t, i) => (
               <React.Fragment key={i}>
                 {i > 0 && <span className="text-[20px] text-muted">→</span>}
                 <span className="flex flex-col items-center leading-tight">
@@ -126,6 +167,7 @@ export const TeacherBoard: React.FC<{ show: TeacherShow; readout: Readout | null
               </React.Fragment>
             ))}
           </div>
+          <TrailCountBox value={show.trailCount} onChange={onTrailCount} />
           {trail.length > 0 && (
             <button className="btn shrink-0 px-2 py-0.5 text-[13px]" onClick={onClearTrail} data-testid="teacher-trail-clear">
               Clear
@@ -158,7 +200,7 @@ export const TeacherPanel: React.FC<{ show: TeacherShow; onChange: (s: TeacherSh
       <Switch label="Inversion" on={show.inversion} onToggle={flip('inversion')} testid="teacher-show-inversion" />
       <Switch label="Chords played (trail)" on={show.trail} onToggle={flip('trail')} testid="teacher-show-trail" />
       <div className="h mb-1 mt-2 text-[11px] uppercase text-muted">Chord strip</div>
-      <Switch label="Chords from outside the key" on={show.outside} onToggle={flip('outside')} testid="teacher-show-outside" />
+      <Switch label="Non-Diatonic Chords (from outside the key)" on={show.outside} onToggle={flip('outside')} testid="teacher-show-outside" />
       <button className="btn mt-2 w-full py-1 text-[13px]" onClick={onExit} data-testid="teacher-exit-panel">
         Turn off Teacher Mode
       </button>

@@ -832,7 +832,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
                   {field(
                     'Chords',
                     <select value={jProg} onChange={(e) => setJProg(e.target.value)} className={box} data-testid="assign-jam-prog">
-                      {PROGRESSIONS.map((p) => (
+                      {PROGRESSIONS.filter((p) => p.id === jProg || !p.minorOnly || jamKey.mode === 'minor').map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.label}: {presetNumerals(p, jamKey).join(' – ')}
                         </option>
