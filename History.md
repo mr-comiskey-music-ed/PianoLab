@@ -877,3 +877,12 @@ About page; no composition rubric):
   part, or either. Done when the chords pass or the piano part has a score. Steps bar shows "Song"; the code and the
   Grade Report list carry the song results; batch view has a Songs chip (and the hand in the details).
 - Removed (he said never used): the Songs lesson, its Learn step, and the two sample levels (ls-sample-d, ls-midi-sample).
+
+## Champagne Problems; looping piano parts; slow the video down
+- Added Champagne Problems - Taylor Swift (his chart: C G Am F, 85.98 BPM, bar 1 at 0.09 s; charted as (C G Am F)x8 = 32
+  bars until he says where it changes). Chords ★, piano ★★. His MIDI is the 8-bar loop: new `loop` on the piano spec
+  repeats it to the end of the chart (`loopNotes`). The MIDI's left hand plays E under the Am, so the piano part names it Am/E.
+- Song speed (his request, then "75%-100% at 5% steps"): Speed 75/80/85/90/95/Full on the song start screen, using
+  YouTube's own playback speed. The song clock, count-in and clicks follow it (and the speed YouTube really plays at, in
+  case it rounds). A slowed run is saved with its speed (result `speed`, same as slowed MIDI songs): the result screen,
+  Grade Report and batch view show it.

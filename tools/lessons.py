@@ -517,6 +517,13 @@ SONGS = [
                video='rAn-AWXtHv0', beat1=1.06, bpm=75.54, key='C', part='chords',
                bars=[1.06, 4.36, 7.60, 10.80, 13.94, 17.11, 20.25, 23.40, 26.55, 29.66, 32.91, 36.10, 39.28, 42.48, 45.61, 48.83, 52.13, 55.34, 58.51, 61.70, 64.88, 68.06, 71.21, 74.30, 77.47, 80.67, 83.84, 86.94, 90.23, 93.43, 96.57, 99.69, 102.84, 105.99, 109.16, 112.25],
                chart='Intro: ([C . . Cmaj7] F)x2 Verse: ([C . . Cmaj7] F)x4 [F Am] [Dm7 F] G G Verse_2: ([C . . Cmaj7] F)x4 [F Am] [Dm7 F] G G Chorus: ([F G] [C E7])x3 [F G] C'),
+    # His chart (recorded to a click, 85.98 BPM, bar 1 at 0.09 s): C G Am F. His MIDI is that loop played twice (8 bars),
+    # so the piano part repeats it (`loop`). 32 bars (about 1:30) until he says where the chords change.
+    *song_pair('ls-champagne-problems', 'Champagne Problems - Taylor Swift', 'Play the chords with the band.',
+               piano={'midi': '/songs/champagne-problems.mid', 'bar1': 1, 'loop': 8},
+               piano_blurb='Play the real piano part (the same 8 bars over and over).', stars=1, piano_stars=2,
+               video='g9aNdMLYUrk', beat1=0.09, bpm=85.98, key='C', part='chords',
+               chart='(C G Am F)x8'),
 ]
 
 d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8]

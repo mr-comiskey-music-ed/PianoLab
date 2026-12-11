@@ -8189,6 +8189,50 @@
       },
       "stars": 2,
       "unlisted": true
+    },
+    {
+      "id": "ls-champagne-problems",
+      "title": "Champagne Problems - Taylor Swift",
+      "blurb": "Play the chords with the band.",
+      "type": "song",
+      "octave": "any",
+      "pass": 80,
+      "labels": "c",
+      "prompts": [],
+      "song": {
+        "video": "g9aNdMLYUrk",
+        "beat1": 0.09,
+        "bpm": 85.98,
+        "key": "C",
+        "part": "chords",
+        "chart": "(C G Am F)x8"
+      },
+      "stars": 1
+    },
+    {
+      "id": "ls-champagne-problems-piano",
+      "title": "Champagne Problems - Taylor Swift · piano part",
+      "blurb": "Play the real piano part (the same 8 bars over and over).",
+      "type": "song",
+      "octave": "any",
+      "pass": 0,
+      "labels": "c",
+      "prompts": [],
+      "song": {
+        "video": "g9aNdMLYUrk",
+        "beat1": 0.09,
+        "bpm": 85.98,
+        "key": "C",
+        "part": "piano",
+        "chart": "(C G Am F)x8",
+        "piano": {
+          "midi": "/songs/champagne-problems.mid",
+          "bar1": 1,
+          "loop": 8
+        }
+      },
+      "stars": 2,
+      "unlisted": true
     }
   ]
 }

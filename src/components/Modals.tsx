@@ -105,6 +105,7 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
                   <span>
                     {l.title}
                     {r?.hand ? ` (${r.hand === 'both' ? 'both hands' : `${r.hand} hand`})` : ''}
+                    {r?.speed ? ` at ${r.speed}% speed` : ''}
                   </span>
                   <span className={r && l.pass && passed(r.raw, l) ? 'text-good' : 'text-muted'}>{r ? `${floored(r.raw)}%${l.pass && passed(r.raw, l) ? ' ✓' : ''}` : '–'}</span>
                 </div>

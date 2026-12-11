@@ -19,6 +19,10 @@ export interface YTControl {
   play(): void;
   pause(): void;
   time(): number;
+  /** Playback speed (1 = normal; YouTube allows 0.25-2). */
+  setRate(r: number): void;
+  /** The speed the video really plays at (YouTube may round what was asked for). */
+  rate(): number;
 }
 
 interface YTPlayer {
@@ -27,6 +31,8 @@ interface YTPlayer {
   getCurrentTime(): number;
   seekTo(s: number, allowSeekAhead: boolean): void;
   playVideo(): void;
+  setPlaybackRate?(r: number): void;
+  getPlaybackRate?(): number;
   pauseVideo(): void;
   getPlayerState(): number;
 }
@@ -94,6 +100,8 @@ export const YouTubeBox: React.FC<{
                   play: () => player.current?.playVideo(),
                   pause: () => player.current?.pauseVideo(),
                   time: () => player.current?.getCurrentTime() ?? 0,
+                  setRate: (r) => player.current?.setPlaybackRate?.(r),
+                  rate: () => player.current?.getPlaybackRate?.() || 1,
                 };
             },
             onStateChange: (e: { data: number }) => onState.current?.(e.data === PLAYING, player.current?.getCurrentTime() ?? 0),

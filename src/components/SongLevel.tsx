@@ -12,7 +12,7 @@ import { Waterfall, timelineShift } from './Waterfall';
 import { Level as LevelT } from '../types';
 import { readMidiFile } from '../utils/midiImport';
 import { PerfNote } from '../utils/performance';
-import { HAND_LABEL, Hand, labelFromChart, autoSplit, firstBar, handFits, pianoNotes, pianoTimeline } from '../utils/pianoPart';
+import { HAND_LABEL, Hand, labelFromChart, loopNotes, autoSplit, firstBar, handFits, pianoNotes, pianoTimeline } from '../utils/pianoPart';
 import { beatMs } from '../utils/patternEngine';
 import { HitResult, TimingJudge, summarize } from '../utils/timing';
 
@@ -105,7 +105,11 @@ export interface SongDone {
   early?: number;
   /** The piano part: the hand(s) played. */
   hand?: Hand;
+  /** Played with the video slowed down (percent). Left out at full speed. */
+  speed?: number;
 }
+/** Video speeds a student can pick (his request: slow the song down to learn it). */
+export const SONG_SPEEDS = [0.75, 0.8, 0.85, 0.9, 0.95, 1];
 
 /**
  * Songs lesson: a graded play-along with a YouTube video (his plan). The level's chart says where bar 1 lands in the
@@ -154,14 +158,17 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const timeline = useMemo(
     () => {
       if (!midi || !song) return null;
-      const t = pianoTimeline(midi.notes, midi.bpm, keyById(song.key), { bar1: midi.bar1, split: midi.split, hand: useHand, beats: song.beats });
+      const chartBars = units.length ? Math.ceil((units[units.length - 1].at + units[units.length - 1].len) / beats) : 0;
+      // A looped file (`loop` bars) repeats to the end of the chart.
+      const notes = song.piano?.loop ? loopNotes(midi.notes, song.piano.loop, beats, midi.bpm, chartBars) : midi.notes;
+      const t = pianoTimeline(notes, midi.bpm, keyById(song.key), { bar1: midi.bar1, split: midi.split, hand: useHand, beats: song.beats });
       // The piano part stops where the chart does (the tapped timing goes no further).
       const end = units.length ? units[units.length - 1].at + units[units.length - 1].len : Infinity;
       const cut = { ...t, hits: t.hits.filter((h) => h.beat >= -0.01 && h.beat < end - 0.01) };
       // Labels and colours from the chord chart, made exact by what the piano plays (both hands).
-      return labelFromChart(cut, units, midi.notes, midi.bpm, midi.bar1, keyById(song.key), song.beats);
+      return labelFromChart(cut, units, notes, midi.bpm, midi.bar1, keyById(song.key), song.beats);
     },
-    [midi, song, useHand, units],
+    [midi, song, useHand, units, beats],
   );
   const judge = useRef<TimingJudge | null>(null);
   const [results, setResults] = useState<(HitResult | undefined)[]>([]);
@@ -203,7 +210,11 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const leadUntil = useRef(0);
   const leadTimer = useRef<number | undefined>(undefined);
   const inLead = (at = performance.now()) => at < leadUntil.current;
-  const videoNow = (at = performance.now()) => (playing.current || inLead(at) ? anchor.current.v + (at - anchor.current.p) / 1000 : anchor.current.v);
+  /** The video's speed: video seconds per real second. */
+  const [speed, setSpeed] = useState(1);
+  const rate = useRef(1);
+  const videoNow = (at = performance.now()) => (playing.current || inLead(at) ? anchor.current.v + ((at - anchor.current.p) / 1000) * rate.current : anchor.current.v);
+  const slow = () => (rate.current < 1 ? { speed: Math.round(rate.current * 100) } : {});
   const beatAt = (seconds: number) => (clock ? clock.beatAt(seconds) : -99);
   /** The song beat a played key belongs to: the video's time, less the student's latency. */
   const playedBeat = () => beatAt(videoNow(performance.now() - ctx.latency));
@@ -221,14 +232,14 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       judge.current.tick(videoNow() * 1000);
       const sum = summarize(judge.current.results.filter((_, i) => timeline.hits[i].beat + timeline.hits[i].dur <= beat));
       stop();
-      finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', early: playedBars, hand: useHand });
+      finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', early: playedBars, hand: useHand, ...slow() });
       return;
     }
     const k = units.findIndex((u) => u.at + u.len > beat + 1e-6);
     const n = k < 0 ? units.length : k;
     const sc = songScore(song.part, units.slice(0, n), tallies.current.slice(0, n), loose);
     stop();
-    finishRef.current(sc.raw, { right: sc.right, total: sc.total, part: song.part, early: playedBars });
+    finishRef.current(sc.raw, { right: sc.right, total: sc.total, part: song.part, early: playedBars, ...slow() });
   };
   const stop = (msg = '') => {
     judge.current = null;
@@ -323,6 +334,12 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
         stop('The video jumped, so the run stopped. Press Start to go again from the top.');
         return;
       }
+      // YouTube may round the speed asked for: follow the speed it really plays at.
+      const real = c.rate();
+      if (playing.current && Math.abs(real - rate.current) > 0.01) {
+        anchor.current = { v: rep, p: now };
+        rate.current = real;
+      }
       if (!playing.current || Math.abs(rep - est) > 0.3) anchor.current = { v: rep, p: now };
       const beat = beatAt(videoNow(now));
       judgeRef.current(beatAt(videoNow(now - ctx.latency)));
@@ -331,9 +348,9 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       if (clicks && playing.current) {
         const next = Math.floor(beat) + 1;
         const wait = clock ? clock.secAt(next) - videoNow(now) : 1;
-        if (next > lastClick.current && wait < 0.12) {
+        if (next > lastClick.current && wait / rate.current < 0.12) {
           lastClick.current = next;
-          ctx.engine.clickAt(ctx.engine.perfToAudio(now + wait * 1000), ((next % beats) + beats) % beats === 0 ? 0 : 1);
+          ctx.engine.clickAt(ctx.engine.perfToAudio(now + (wait * 1000) / rate.current), ((next % beats) + beats) % beats === 0 ? 0 : 1);
         }
       }
       setBeatNow(beat);
@@ -346,11 +363,11 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
           judge.current.tick(Infinity);
           const sum = summarize(judge.current.results);
           judge.current = null;
-          finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', hand: useHand });
+          finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', hand: useHand, ...slow() });
           return;
         }
         const s = songScore(song.part, units, tallies.current, loose);
-        finishRef.current(s.raw, { right: s.right, total: s.total, part: song.part });
+        finishRef.current(s.raw, { right: s.right, total: s.total, part: song.part, ...slow() });
       }
     }, 25);
     return () => window.clearInterval(id);
@@ -391,6 +408,8 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     } else judge.current = null;
     ctx.stopMetronome();
     void ctx.engine.unlock();
+    rate.current = speed;
+    c.setRate(speed);
     tallies.current = units.map(() => emptyTally());
     lastClick.current = -99;
     const want = song.start ?? clock!.secAt(-2 * beats);
@@ -400,18 +419,18 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     if (song.start === undefined && want < -0.05) {
       // Not enough video before bar 1: click the count-in, then start the video at 0:00 right on time.
       const lead = -want;
-      leadUntil.current = now + lead * 1000;
+      leadUntil.current = now + (lead * 1000) / speed;
       anchor.current = { v: want, p: now };
       c.seekTo(0);
       c.pause();
       for (let b = -2 * beats; clock!.secAt(b) < -0.01; b++) {
-        const t = now + (clock!.secAt(b) - want) * 1000;
+        const t = now + ((clock!.secAt(b) - want) * 1000) / speed;
         ctx.engine.clickAt(ctx.engine.perfToAudio(t), ((b % beats) + beats) % beats === 0 ? 0 : 1);
         lastClick.current = b;
       }
       leadTimer.current = window.setTimeout(() => {
         if (runningRef.current) c.play();
-      }, lead * 1000 - 60);
+      }, (lead * 1000) / speed - 60);
     } else {
       leadUntil.current = 0;
       anchor.current = { v: from, p: now };
@@ -640,6 +659,25 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
               )}
             </div>
           )}
+          <div className="flex items-center gap-1 text-[13px] text-line2" role="radiogroup" aria-label="Video speed" data-testid="song-speed">
+            <span className="mr-1">Speed:</span>
+            {SONG_SPEEDS.map((r) => (
+              <button
+                key={r}
+                role="radio"
+                aria-checked={speed === r}
+                className={`btn px-2 py-0.5 text-[13px] ${speed === r ? 'btn-brass' : 'btn-dark'}`}
+                onClick={(e) => {
+                  setSpeed(r);
+                  e.currentTarget.blur();
+                }}
+                data-testid={`song-speed-${Math.round(r * 100)}`}
+              >
+                {r === 1 ? 'Full' : `${Math.round(r * 100)}%`}
+              </button>
+            ))}
+            {speed < 1 && <span className="ml-1">(your score shows the speed)</span>}
+          </div>
           <label className="flex items-center gap-2 text-[14px] text-line2">
             <input type="checkbox" checked={clicks} onChange={(e) => { setClicks(e.target.checked); e.currentTarget.blur(); }} data-testid="song-clicks" />
             Clicks along with the beat

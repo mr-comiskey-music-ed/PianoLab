@@ -105,7 +105,8 @@ Drills are the means; students making music is the goal.
   Practice Room > Songs (`ModeSongs.tsx` + `SongLevel.tsx`). `song_pair()` = a chords level (80% pass) + an unlisted
   `-piano` twin (the real piano part from a MIDI file in public/songs/, `utils/pianoPart.ts`, no pass mark, hand in the
   code). `stars` 1-3 per level. Assignment key `g` = a song task (one song, or student's choice with fewest stars;
-  chords / piano / either; `utils/songs.ts`).
+  chords / piano / either; `utils/songs.ts`). Piano spec `loop` repeats a short MIDI loop. Speed 75-100% (YouTube
+  playback rate; result `speed`).
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes
   helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band).

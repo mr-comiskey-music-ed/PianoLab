@@ -42,7 +42,7 @@ export function useSongs(ctx: ModeCtx, active: boolean): ModeParts {
     ctx.setResults((p) => {
       const old = p.find((x) => x.levelId === lv.id);
       if (old && old.raw >= raw) return p;
-      return [...p.filter((x) => x.levelId !== lv.id), { levelId: lv.id, raw, labels, at: Date.now(), ...(done.hand ? { hand: done.hand } : {}) }];
+      return [...p.filter((x) => x.levelId !== lv.id), { levelId: lv.id, raw, labels, at: Date.now(), ...(done.hand ? { hand: done.hand } : {}), ...(done.speed ? { speed: done.speed } : {}) }];
     });
     setFinished({ level: lv, raw, best: Math.max(prev, raw), song: done });
   };
@@ -124,6 +124,7 @@ export function useSongs(ctx: ModeCtx, active: boolean): ModeParts {
         <div className="text-[15px] text-line2" data-testid="song-total">
           {piano ? `Right notes on ${f.song.right} of ${f.song.total} notes (half timing, half right notes)` : `Right chord in ${f.song.right} of ${f.song.total} chords`}
           {f.song.early ? ` · stopped after ${f.song.early} bars` : ''}
+          {f.song.speed ? ` · at ${f.song.speed}% speed` : ''}
         </div>
         <div className="text-[14px] text-line2">Your best on this device: {floored(f.best)}%</div>
         <div className="mt-1 flex gap-2">

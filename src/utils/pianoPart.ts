@@ -20,6 +20,17 @@ export interface PianoSpec {
   split?: number;
   /** Which track of the file (name, or 1-based number). Default: the busiest. */
   track?: string | number;
+  /** The file is a loop this many bars long (from bar1): it repeats to the end of the chart. */
+  loop?: number;
+}
+
+/** A looped piano part (his Champagne Problems MIDI: 8 bars that repeat): the notes again every `bars` bars, up to `upTo` bars. */
+export function loopNotes(notes: PerfNote[], bars: number, beats: number, bpm: number, upTo: number): PerfNote[] {
+  if (!(bars > 0) || !notes.length) return notes;
+  const period = (bars * beats * 60000) / bpm;
+  const out: PerfNote[] = [];
+  for (let k = 0; k * bars < upTo; k++) for (const n of notes) out.push({ ...n, t: n.t + k * period });
+  return out;
 }
 export type Hand = 'right' | 'left' | 'both';
 export const HAND_LABEL: Record<Hand, string> = { right: 'Right hand', left: 'Left hand', both: 'Both hands' };
