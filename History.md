@@ -789,3 +789,14 @@ About page; no composition rubric):
   the taps" (every bar line moves along the tapped beats). No waveform: YouTube doesn't let a page hear its audio.
   Songs lesson: when there's no room for two bars before bar 1 (song starts at the top), Start clicks a two-bar count-in
   and then starts the video at 0:00 on time (`leadUntil` in `SongLevel.tsx`).
+
+## Chord timeline: drag and drop, gaps, playback, own chords; first real songs
+- Chart a song's timeline: drag a chord from the bank onto a chord to replace it, or onto an empty stretch to put it there
+  (a dashed box shows where it lands). A trash can shows when the pointer is over a chord. Deleting leaves an empty
+  stretch ("no chord"); the chords after it stay where they were ("Close up the gap" moves them back on purpose).
+- Playback: "▶ Play the chords" (on its own, at the tapped timing or a set BPM) and "▶ With the video", from the
+  selected chord's bar.
+- "Your own" chords: type G/B, Gsus4, F#m7… (graded as their plain chord; a slash chord plays its bass note under it).
+- Songs lesson: Lean On Me (his tapped bars; his 8 bars ×4, G/B on the last & of bar 7) and Stay With Me (85 BPM, his 2
+  bars ×8). Lesson still "coming soon".
+- Imagine MIDI: ideas only so far (MIDI part lined up with a song; chords read from the MIDI).

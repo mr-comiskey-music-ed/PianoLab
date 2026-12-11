@@ -483,6 +483,16 @@ LS = {
     step('ls-learn-how', 'Songs', 'Playing with a song', 'Each song is a real track on YouTube.\nThe app follows the video and shows the chord for each bar, plus the next ones coming.\nA bar counts if you play the right thing somewhere in it, in any rhythm you like.\nSome songs want the chords, some the bass, some a melody in the key: the start screen says which.', show=True),
   ],
   'levels': [
+    # His chart (Chart a song, tapped bars: Lean On Me wasn't recorded to a click). His 8 bars, played 4 times to cover
+    # the 32 bars he tapped; the G on the last & of bar 7 is the G/B he asked for.
+    song_level('ls-lean-on-me', 'Lean On Me (Bill Withers)', 'Play the chords with the band. It was recorded live, so the tempo moves a little: listen and follow.',
+               video='gOZgo8gMIoM', beat1=0.63, bpm=72.73, key='C', part='chords',
+               bars=[0.63, 3.99, 7.40, 10.86, 14.23, 17.64, 21.03, 24.40, 27.79, 31.16, 34.47, 37.72, 40.99, 44.36, 47.67, 50.99, 54.26, 57.53, 60.78, 64.04, 67.30, 70.62, 73.87, 77.15, 80.35, 83.61, 86.88, 90.15, 93.37, 96.65, 99.81, 103.05, 106.23],
+               chart='([C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em Em] [. . . Dm . . . .] [C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em G/B] [. . . C . . . .])x4'),
+    # His chart (Chart a song, tapped beats: recorded to a click). His 4 bars, played 8 times (16 bars: verse and chorus).
+    song_level('ls-stay-with-me', 'Stay With Me (Sam Smith)', 'Play the chords with the band: Am, F and C, over and over.',
+               video='7hkL4zDCKhs', beat1=0.08, bpm=85, key='C', part='chords',
+               chart='([Am . . . F . . C] [.])x8'),
     song_level('ls-sample-d', 'D major pop rock', 'Play the chords with the band.', video='QwCmqS-5nqw', beat1=0, bpm=100, key='D', part='chords', chart='(D A Bm G)x8'),
     # His MIDI tracks (tracks.json, midi: true): the student's part falls and is graded note by note; the band plays.
     level('ls-midi-sample', 'Sample: pop melody (MIDI)', 'Play the melody with the band.', 'play', 'c', [], midiTrack='sample-pop-c', screen='blocks'),

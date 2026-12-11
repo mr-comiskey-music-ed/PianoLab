@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AudioEngine } from '../audio/audioEngine';
-import { chartSummary, fitTaps, parseChart, songClock, tidyBarTaps } from '../utils/song';
-import { voicing } from '../utils/chords';
+import { chartSummary, chartVoicing, fitTaps, parseChart, songClock, tidyBarTaps } from '../utils/song';
 import { ChordTimeline } from './ChordTimeline';
 import { JAM_KEYS } from './ModeJam';
 import { Shell } from './Modals';
@@ -133,7 +132,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
           void engine.unlock();
           const on = at(Math.max(v, start));
           const off = at(L.clock!.secAt(u.at + u.len)) - 0.03;
-          voicing(u.chord, 0, 53).forEach((n) => {
+          chartVoicing(u.text, u.chord).forEach((n) => {
             engine.noteOn(n, 0.5, on);
             engine.noteOff(n, off);
           });
@@ -370,7 +369,23 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
             </div>
             <div className="flex flex-col gap-1">
               <span className="h text-[12px] uppercase text-muted">{timing ? '5' : '4'} · The chords</span>
-              <ChordTimeline engine={engine} keyId={key} text={chords} onText={setChords} beatNow={beatNow} />
+              <ChordTimeline
+                engine={engine}
+                keyId={key}
+                text={chords}
+                onText={setChords}
+                beatNow={beatNow}
+                clock={clock}
+                onPlayVideo={
+                  clock
+                    ? (beat) => {
+                        setPlayChords(true);
+                        control.current?.seekTo(Math.max(0, clock.secAt(beat - 4)));
+                        control.current?.play();
+                      }
+                    : undefined
+                }
+              />
               <span className="mt-1 text-muted">The same chart as text (type here, or build it above). One bar each: C · C*2 = two bars · G,D = half each · [C . . . . Dm . Em] = 8th notes (1 &amp; 2 &amp; 3 &amp; 4 &amp;), a dot holds · (…)x4 repeats · Verse: labels.</span>
               <textarea className={`${field} h-24 font-mono text-[13px]`} value={chords} onChange={(e) => setChords(e.target.value)} placeholder="e.g. Verse: C [C . . . . Dm . Em] F [F . . . . Em . Dm]" data-testid="chart-chords" />
               {units.length > 0 && <span className="text-muted" data-testid="chart-summary">Reads as: {chartSummary(units)}</span>}

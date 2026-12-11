@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { songClock, tidyBarTaps, chartSummary, chordOk, emptyTally, fitTaps, parseChart, parseChartFull, songScore, unitAt, writeChart } from './song';
-import { parseChord } from './chords';
+import { songClock, tidyBarTaps, chartSummary, chordOk, emptyTally, fitTaps, parseChart, parseChartFull, songScore, unitAt, writeChart, chartBass, chartChord, chartVoicing } from './song';
+import { chordName, parseChord } from './chords';
 
 describe('song charts', () => {
   it('reads bars, repeats, held bars, split bars and no-chord bars', () => {
@@ -101,5 +101,28 @@ describe('tapped bars (songs not on a click)', () => {
     expect(r.bars.map((x) => +x.toFixed(2))).toEqual([5, 7, 9.1, 11.1, 13.1, 15]);
     expect(r.filled).toBe(1);
     expect(r.bpm).toBeCloseTo(120, 0);
+  });
+});
+
+describe('slash and custom chords', () => {
+  it('reads the bass of a slash chord and plays it under the chord', () => {
+    expect(chartBass('G/B')).toBe(11);
+    expect(chartBass('G')).toBeNull();
+    const c = chartChord('G/B')!;
+    expect(chordName(c)).toBe('G');
+    const notes = chartVoicing('G/B', c);
+    expect(notes[0] % 12).toBe(11);
+    expect(notes[0]).toBeLessThan(notes[1]);
+    expect(chartVoicing('Gsus4', chartChord('Gsus4')!).length).toBe(3);
+  });
+  it('keeps a slash chord in the chart text', () => {
+    const u = parseChart('[. . . . C Dm Em G/B] [. . . C . . . .]');
+    expect(u.find((x) => x.text === 'G/B')?.len).toBe(2);
+    expect(writeChart(u)).toContain('G/B');
+  });
+  it('Lean On Me: 32 bars from his 8', () => {
+    const t = '([C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em Em] [. . . Dm . . . .] [C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em G/B] [. . . C . . . .])x4';
+    const u = parseChart(t);
+    expect(u[u.length - 1].at + u[u.length - 1].len).toBe(128);
   });
 });

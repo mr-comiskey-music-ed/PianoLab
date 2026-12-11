@@ -1,5 +1,5 @@
-import { Chord, KeyDef, Quality, chordName, keyById, matchesChord, parseChord } from './chords';
-import { pc } from './music';
+import { Chord, KeyDef, Quality, chordName, keyById, matchesChord, parseChord, voicing } from './chords';
+import { pc, pcOf } from './music';
 
 /**
  * Songs lesson: graded YouTube play-alongs (his plan). The app can't hear the video, so each song level carries a chart:
@@ -57,6 +57,19 @@ export function chartChord(tok: string): Chord | null {
   const m = t.match(/^([A-G][#b♯♭]?)(.*)$/);
   if (!m) return null;
   return parseChord(m[1] + (/^(m(?!aj)|min|-)/.test(m[2]) ? 'm' : ''));
+}
+
+/** The bass note a slash chord asks for ("G/B" -> B's pitch class), or null. */
+export function chartBass(tok: string): number | null {
+  const m = tok.replace(/[()]/g, '').match(/\/([A-G][#b♯♭]?)$/);
+  return m ? pcOf(m[1]) : null;
+}
+
+/** Notes to play a chart chord (Chart a song's playback): the chord from F3 up, with a slash chord's bass under it. */
+export function chartVoicing(tok: string, c: Chord): number[] {
+  const notes = voicing(c, 0, 53);
+  const b = chartBass(tok);
+  return b === null ? notes : [41 + ((b - 5 + 12) % 12), ...notes];
 }
 
 /** Expand "(Am F)x2" groups (one level deep is plenty for a chart). */
