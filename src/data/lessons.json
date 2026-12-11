@@ -5080,6 +5080,51 @@
           "groove": "reggaeton",
           "grooveBass": false,
           "show": true
+        },
+        {
+          "id": "lb-try-reggaeton",
+          "section": "Latin",
+          "title": "Play the tresillo",
+          "say": "Root on 1, the 5th on the + of 2, the octave on 4.",
+          "need": 1,
+          "tryText": "Play root, 5th, octave on the tresillo: C, then G.",
+          "rhythm": {
+            "id": "lb-t-reg",
+            "key": "C",
+            "mode": "major",
+            "progression": [
+              "I",
+              "V"
+            ],
+            "texture": "line",
+            "rhythm": "quarter",
+            "voicing": "root",
+            "tempo": 90,
+            "bars": 2,
+            "line": [
+              {
+                "b": 0,
+                "n": "R",
+                "d": 1.5
+              },
+              {
+                "b": 1.5,
+                "n": "5",
+                "d": 1.5
+              },
+              {
+                "b": 3,
+                "n": "O",
+                "d": 1
+              }
+            ],
+            "lineOf": "chord",
+            "lineBars": 1,
+            "end": true,
+            "octave": -1
+          },
+          "groove": "reggaeton",
+          "grooveBass": false
         }
       ],
       "levels": [

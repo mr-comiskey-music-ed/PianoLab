@@ -896,3 +896,8 @@ About page; no composition rubric):
   verse x3, pre-chorus, chorus, one verse line, bridge F Am Dm [Dm Em] F Am Dm Dm, pre-chorus from Dm, chorus x4, outro.
   108 bars. Chords ★★, piano part (his MIDI, both hands) ★★★.
 - Merged to main at his request.
+
+## Bass lines: play along with the tresillo
+- His request: Lesson 8 Learn step 15 (Reggaeton: the tresillo) only showed it. New step 16 `lb-try-reggaeton`
+  "Play the tresillo": students play root, 5th, octave on 1, the + of 2 and 4 over C then G, with the reggaeton beat
+  (90 BPM, same as the demo).
