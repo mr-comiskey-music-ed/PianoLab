@@ -767,3 +767,5 @@ About page; no composition rubric):
   to play. Falling Note Blocks now mark each chord CHANGE with a dashed line in the chord's colour across the whole
   Stage, the name as plain light text on it (no box), and a fixed "NOW G V | NEXT Am vi" box at the top centre (light
   text, chord colour as an underline; top corners hold Stop/tempo and the shapes helper). Chord Names Only unchanged.
+- **Waterfall follow-up (2026-12-11):** Now / Next box removed (his call: the scroll already shows what's coming). Just
+  the dashed chord-change lines with their names.

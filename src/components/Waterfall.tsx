@@ -12,7 +12,7 @@ const BEATS_VISIBLE = 6;
 
 /**
  * The waterfall (SPEC section 14): blocks in the chord's scale-degree colour fall onto a brass hit line just above the
- * keys, lined up with the keys below. Each chord change is a dashed line with its name, plus a fixed Now / Next box. `screen` sets how much shows:
+ * keys, lined up with the keys below. Each chord change is a dashed line with its name. `screen` sets how much shows:
  * blocks (easiest), or chord names only (full-width bands). `now()` is the time in ms on the same clock as `startAt`
  * (the first downbeat). Results colour the blocks: Perfect and Good glow, Miss fades.
  */
@@ -76,7 +76,7 @@ export const Waterfall: React.FC<{
       }
       // Chord changes (blocks mode; not for scales). His report: the old filled name boxes at the left edge looked like
       // note blocks to play. Now each chord change is a dashed line in the chord's colour across the WHOLE Stage (no one
-      // piano key), with its name as plain outlined text on it, and a fixed Now / Next box at the top centre.
+      // piano key), with its name as plain outlined text on it. (A fixed Now / Next box was tried and dropped: the scroll shows it.)
       if (L.screen === 'blocks' && !L.timeline.scale) {
         const bars = L.timeline.bars;
         const changes = bars.filter((b, i) => i === 0 || b.symbol !== bars[i - 1].symbol);
@@ -100,62 +100,6 @@ export const Waterfall: React.FC<{
           g.strokeText(label, 10, y - 6);
           g.fillStyle = '#f7f1e6';
           g.fillText(label, 10, y - 6);
-        }
-        // Now / Next: fixed (it never falls, so it can't look like something to play). "Now" is the chord sounding
-        // (before the start: nothing yet); "Next" is the next different chord.
-        const beatNow = t / bm;
-        let ci = -1;
-        changes.forEach((b, i) => {
-          if (b.beat <= beatNow + 1e-6) ci = i;
-        });
-        const end = bars.length ? bars[bars.length - 1].beat + 4 : 0;
-        const nowBar = ci >= 0 && beatNow < end ? changes[ci] : null;
-        const nextBar = beatNow < end ? changes[ci + 1] : undefined;
-        if (nowBar || nextBar) {
-          const big = '600 22px "Barlow Semi Condensed", sans-serif';
-          const small = '600 12px "Barlow Semi Condensed", sans-serif';
-          const parts: { tag: string; bar: (typeof bars)[number] | null | undefined; alpha: number }[] = [
-            { tag: 'NOW', bar: nowBar, alpha: 1 },
-            { tag: 'NEXT', bar: nextBar, alpha: 0.7 },
-          ];
-          const widths = parts.map((pt) => {
-            g.font = small;
-            const a = g.measureText(pt.tag).width;
-            g.font = big;
-            const b2 = g.measureText(pt.bar ? `${pt.bar.symbol} ${pt.bar.numeral}` : '–').width;
-            return a + 6 + b2;
-          });
-          const boxW = widths[0] + widths[1] + 44;
-          const x0 = Math.round((W - boxW) / 2); // top centre (the top corners have Stop, the tempo and the shapes helper)
-          g.fillStyle = 'rgba(20,16,12,0.82)';
-          g.beginPath();
-          g.roundRect(x0, 8, boxW, 34, 8);
-          g.fill();
-          let x = x0 + 12;
-          parts.forEach((pt, i) => {
-            g.globalAlpha = pt.alpha;
-            g.font = small;
-            g.fillStyle = 'rgba(247,241,230,0.75)';
-            g.fillText(pt.tag, x, 30);
-            x += g.measureText(pt.tag).width + 6;
-            g.font = big;
-            g.fillStyle = pt.bar ? '#f7f1e6' : 'rgba(247,241,230,0.5)';
-            const txt = pt.bar ? `${pt.bar.symbol} ${pt.bar.numeral}` : '–';
-            g.fillText(txt, x, 32);
-            const tw = g.measureText(txt).width;
-            // The chord's colour as an underline (dark colours like purple don't read as text on black).
-            if (pt.bar) {
-              g.fillStyle = pt.bar.color;
-              g.fillRect(x, 35, tw, 3);
-            }
-            x += tw + 20;
-            g.globalAlpha = 1;
-            if (i === 0) {
-              g.fillStyle = 'rgba(247,241,230,0.25)';
-              g.fillRect(x - 11, 14, 1, 22);
-            }
-          });
-          g.textAlign = 'left';
         }
       }
       // Chord names only: each chord is a band across the whole Stage (not over any one piano key), named in the middle,
