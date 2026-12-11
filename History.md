@@ -901,3 +901,6 @@ About page; no composition rubric):
 - His request: Lesson 8 Learn step 15 (Reggaeton: the tresillo) only showed it. New step 16 `lb-try-reggaeton`
   "Play the tresillo": students play root, 5th, octave on 1, the + of 2 and 4 over C then G, with the reggaeton beat
   (90 BPM, same as the demo).
+- His next request: Learn steps 9-10 (were "Root, octave, 5th") now play four dotted 8ths on the root (1, the "e" of 1... beats
+  0, 0.75, 1.5, 2.25), then the octave as a quarter on 4 (`DOT`). Retitled "Dotted 8ths and the octave". Step ids unchanged.
+  The Challenge level lb-edm still uses root, octave, 5th.
