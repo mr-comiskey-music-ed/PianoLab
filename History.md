@@ -828,3 +828,6 @@ About page; no composition rubric):
 - Piano part: `ls-let-it-be-piano` from public/songs/let-it-be.mid, track "Grand Piano", hands split below F3 (his left
   hand reaches E3), MIDI bar 1 = bar 1. Covers bars 1-16 so far (the level ends there). Both hands don't fit 25 keys.
 - He asked about a 49-key view for parts like this: ideas sent, nothing built yet.
+- Song start screen, his call ("listing out the full chord progression is silly… too cluttered"): the chords used, once
+  each, as big coloured chips with numerals (bass: the roots); one short line ("Any rhythm, any inversion · 80% to
+  pass"); shorter blurbs. Piano part: one line ("Half timing, half right notes · no pass mark").

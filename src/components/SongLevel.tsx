@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Level } from '../types';
 import { chordName, diatonic, keyById, pcName } from '../utils/chords';
 import { pc } from '../utils/music';
-import { SongPart, SongUnit, UnitTally, chartSummary, chordOk, emptyTally, graded, melodyOk, melodyPcs, parseChart, songClock, songScore, unitAt } from '../utils/song';
+import { SongPart, SongUnit, UnitTally, chordOk, emptyTally, graded, melodyOk, melodyPcs, parseChart, songClock, songScore, unitAt } from '../utils/song';
 import { JAM_MODES, sameFamily } from './ModeJam';
 import { ModeCtx } from './modeTypes';
 import { StageBox } from './StageRow';
@@ -17,9 +17,9 @@ import { HitResult, TimingJudge, summarize } from '../utils/timing';
 
 /** What the student plays, as the start screen and the result say it. */
 const PART_TEXT: Record<SongPart, { play: string; rule: string; result: string }> = {
-  chords: { play: 'Play the chords', rule: 'A bar counts if you play its chord somewhere in it, in any rhythm, any inversion', result: 'Right chord in' },
-  bass: { play: 'Play the bass: each chord’s root', rule: 'A bar counts if you play its root (any octave) somewhere in it', result: 'Right root in' },
-  melody: { play: 'Play a melody', rule: 'A bar counts if you play in it and at least 3 of every 4 notes are in the scale', result: 'In the key in' },
+  chords: { play: 'Play the chords', rule: 'Any rhythm, any inversion', result: 'Right chord in' },
+  bass: { play: 'Play the bass: each chord’s root', rule: 'Each chord’s root, any octave, any rhythm', result: 'Right root in' },
+  melody: { play: 'Play a melody', rule: '3 of every 4 notes in the scale', result: 'In the key in' },
   piano: { play: 'Play the piano part', rule: 'Every note counts: half for timing, half for the right notes', result: 'Right notes in' },
 };
 /** If the video's time jumps more than this from where it should be, the student moved it: the run stops. */
@@ -310,6 +310,8 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const colorOf = (u: SongUnit) => (u.chord ? (diatonic(key).find((d) => sameFamily(d.chord, u.chord!))?.color ?? '#66584a') : '#3a2f24');
   const label = (u: SongUnit) => (!u.chord ? 'N.C.' : song.part === 'bass' ? pcName(u.chord.root, key.flats) : chordName(u.chord));
   const cur = unitAt(units, beatNow);
+  // The start screen: each chord once, in the order it first comes (bass: each root once).
+  const used = units.filter((u, i) => u.chord && units.findIndex((x) => (song.part === 'bass' ? x.chord?.root === u.chord!.root : x.text === u.text)) === i);
   const done = (i: number) => (song.part === 'melody' ? melodyOk(tallies.current[i] ?? emptyTally()) : !!tallies.current[i]?.ok);
   const sofar = units.map((u, i) => ({ u, i })).filter(({ u, i }) => graded(song.part, u) && (cur < 0 ? beatNow >= u.at + u.len : i < cur));
   const right = sofar.filter(({ i }) => done(i)).length;
@@ -468,19 +470,31 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
                   );
                 })}
               </div>
-              {midi && !fits('both') && <div className="text-[13px]">Both hands don’t fit on 25 keys in this song.</div>}
               {midiErr ? <div className="text-panel">{midiErr}</div> : !midi ? <div>Loading the piano part…</div> : null}
-              <div>{text.rule}. The notes fall onto the piano keys.</div>
-              <div>No pass mark: you get a percentage.</div>
+              <div className="text-[14px]">
+                Half timing, half right notes · no pass mark{midi && !fits('both') ? ' · both hands don’t fit on 25 keys here' : ''}
+              </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-0.5 text-[15px] text-line2">
-              <div className="text-panel">
-                {text.play}
-                {song.part === 'melody' ? ` in ${key.label}` : ''}: {chartSummary(units)}
+            <div className="flex flex-col items-center gap-2 text-line2">
+              {song.part === 'melody' ? (
+                <div className="h text-[26px] text-panel">Melody in {key.label}</div>
+              ) : (
+                <div className="flex max-w-[640px] flex-wrap justify-center gap-2" data-testid="song-chords">
+                  {used.map((u) => {
+                    const d = diatonic(key).find((x) => sameFamily(x.chord, u.chord!));
+                    return (
+                      <div key={u.text} className="h flex min-w-[64px] flex-col items-center rounded-lg px-3 py-1.5 leading-none text-panel shadow" style={{ background: colorOf(u) }}>
+                        <span className="text-[30px]">{song.part === 'bass' ? pcName(u.chord!.root, key.flats) : u.text}</span>
+                        {d && <span className="mt-1 text-[13px] opacity-90">{d.numeral}</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div className="text-[14px]">
+                {text.rule} · {level.pass}% to pass
               </div>
-              <div>{text.rule}.</div>
-              <div>{level.pass}% of the bars to pass.</div>
             </div>
           )}
           <label className="flex items-center gap-2 text-[14px] text-line2">

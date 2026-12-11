@@ -7902,7 +7902,7 @@
         {
           "id": "ls-lean-on-me",
           "title": "Lean On Me (Bill Withers)",
-          "blurb": "Play the chords with the band. It was recorded live, so the tempo moves a little: listen and follow.",
+          "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
           "pass": 80,
@@ -7955,7 +7955,7 @@
         {
           "id": "ls-stay-with-me",
           "title": "Stay With Me (Sam Smith)",
-          "blurb": "Play the chords with the band: Am, F and C, over and over.",
+          "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
           "pass": 80,
@@ -7973,7 +7973,7 @@
         {
           "id": "ls-let-it-be",
           "title": "Let It Be (The Beatles)",
-          "blurb": "Play the chords with the piano: verses and choruses.",
+          "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
           "pass": 80,
@@ -8026,7 +8026,7 @@
         {
           "id": "ls-let-it-be-piano",
           "title": "Let It Be (The Beatles): piano part",
-          "blurb": "Play the real piano part (the intro, first verse and chorus so far): pick a hand.",
+          "blurb": "Play the real piano part (intro, verse and chorus so far).",
           "type": "song",
           "octave": "any",
           "pass": 0,
