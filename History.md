@@ -763,3 +763,7 @@ About page; no composition rubric):
   the assignment-link maker. Then the seventeenth merge to `main` (his say-so).
 - **Tab click opens the panel (2026-12-10):** clicking the tab you're already on opens its slide-out left panel, where
   the panel slides out (Teacher Mode, phones). Not on the Grade Report; on a normal computer view the panel is always there.
+- **Waterfall chord labels (his report, 2026-12-11):** kids took the filled chord-name boxes at the left edge for notes
+  to play. Falling Note Blocks now mark each chord CHANGE with a dashed line in the chord's colour across the whole
+  Stage, the name as plain light text on it (no box), and a fixed "NOW G V | NEXT Am vi" box at the top centre (light
+  text, chord colour as an underline; top corners hold Stop/tempo and the shapes helper). Chord Names Only unchanged.
