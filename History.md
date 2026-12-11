@@ -783,3 +783,9 @@ About page; no composition rubric):
     edge in 8th-note steps, ½ beat shorter/longer, Delete, section labels, play line while the video runs) edits the
     same chart text as the text box. Copy-out adds "Recorded:" and "Bars at:" lines; he sends it, Claude adds it to
     `tools/lessons.py` (`song_level(..., bars=[...])`).
+- **Chart a song fixes (his report, 2026-12-11):** clicking the video took the space bar into YouTube, so a song that
+  starts at 0:00 lost its first taps. Chart a song now has its own ⏮ Play from the start / ▶ Play–❚❚ Pause / ↺ Back 5 s
+  buttons (use them, not the video). Bar 1 can be moved after tapping: −/+1 bar, −/+1 beat, −/+50 ms, −/+10 ms, "Back to
+  the taps" (every bar line moves along the tapped beats). No waveform: YouTube doesn't let a page hear its audio.
+  Songs lesson: when there's no room for two bars before bar 1 (song starts at the top), Start clicks a two-bar count-in
+  and then starts the video at 0:00 on time (`leadUntil` in `SongLevel.tsx`).

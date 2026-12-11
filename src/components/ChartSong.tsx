@@ -26,6 +26,15 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [mode, setMode] = useState<'beat' | 'bar'>('beat');
   const [playChords, setPlayChords] = useState(false);
   const [beatNow, setBeatNow] = useState<number | null>(null);
+  /** Fixing bar 1 after tapping (his request): whole beats earlier/later, and a fine nudge in ms. */
+  const [shiftBeats, setShiftBeats] = useState(0);
+  const [nudgeMs, setNudgeMs] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const clearTaps = () => {
+    setTaps([]);
+    setShiftBeats(0);
+    setNudgeMs(0);
+  };
   const [flash, setFlash] = useState(0);
   const [clicks, setClicks] = useState(false);
   const [title, setTitle] = useState('');
@@ -35,8 +44,15 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [copied, setCopied] = useState(false);
   const fit = mode === 'beat' ? fitTaps(taps) : null;
   const barFit = mode === 'bar' ? tidyBarTaps(taps) : null;
-  /** The song's timing so far (null until there are enough taps). */
-  const timing = fit ? { bpm: fit.bpm, beat1: fit.beat1 } : barFit ? { bpm: barFit.bpm, beat1: barFit.bars[0], bars: barFit.bars } : null;
+  /** The song's timing from the taps alone (null until there are enough taps). */
+  const tapped = fit ? { bpm: fit.bpm, beat1: fit.beat1 } : barFit ? { bpm: barFit.bpm, beat1: barFit.bars[0], bars: barFit.bars } : null;
+  /** ...then with bar 1 moved: every bar line moves with it, along the tapped beats (so a drifting song still lines up). */
+  const timing = (() => {
+    if (!tapped || (!shiftBeats && !nudgeMs)) return tapped;
+    const c = songClock(tapped);
+    const at = (beat: number) => c.secAt(beat + shiftBeats) + nudgeMs / 1000;
+    return tapped.bars ? { ...tapped, beat1: at(0), bars: tapped.bars.map((_, i) => at(i * 4)) } : { ...tapped, beat1: at(0) };
+  })();
   const clock = timing ? songClock(timing) : null;
   const units = chords.trim() ? parseChart(chords) : [];
 
@@ -157,7 +173,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
         <p className="text-wal1">For the Songs lesson: tap along with a video to find its timing, build its chords, then copy the chart and send it in.</p>
         <label className="flex flex-col gap-1">
           <span className="h text-[12px] uppercase text-muted">1 · YouTube link</span>
-          <input className={field} value={link} onChange={(e) => { setLink(e.target.value); setTaps([]); }} placeholder="Paste a YouTube link" data-testid="chart-link" />
+          <input className={field} value={link} onChange={(e) => { setLink(e.target.value); clearTaps(); }} placeholder="Paste a YouTube link" data-testid="chart-link" />
         </label>
         {videoId && (
           <>
@@ -170,9 +186,46 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                   // Playing: let go of the link box, so the space bar taps.
                   if (on && (document.activeElement as HTMLElement | null)?.dataset.testid === 'chart-link') (document.activeElement as HTMLElement).blur();
                   playing.current = on;
+                  setIsPlaying(on);
                   anchor.current = { v: seconds, p: performance.now() };
                 }}
               />
+            </div>
+            {/* Our own buttons: clicking the video itself moves the keyboard into YouTube, and the space bar stops tapping. */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                className="btn px-3 py-1"
+                onClick={(e) => {
+                  control.current?.seekTo(0);
+                  control.current?.play();
+                  e.currentTarget.blur();
+                }}
+                data-testid="chart-play-start"
+              >
+                ⏮ Play from the start
+              </button>
+              <button
+                className="btn px-3 py-1"
+                onClick={(e) => {
+                  if (playing.current) control.current?.pause();
+                  else control.current?.play();
+                  e.currentTarget.blur();
+                }}
+                data-testid="chart-play-pause"
+              >
+                {isPlaying ? '❚❚ Pause' : '▶ Play'}
+              </button>
+              <button
+                className="btn px-3 py-1"
+                onClick={(e) => {
+                  control.current?.seekTo(Math.max(0, videoNow() - 5));
+                  e.currentTarget.blur();
+                }}
+                data-testid="chart-back5"
+              >
+                ↺ Back 5 s
+              </button>
+              <span className="text-[13px] text-muted">Use these, not the video, so the space bar keeps tapping.</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="h text-[12px] uppercase text-muted">2 · Tap along</span>
@@ -191,7 +244,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                     onClick={(e) => {
                       if (mode !== m) {
                         setMode(m);
-                        setTaps([]);
+                        clearTaps();
                       }
                       e.currentTarget.blur();
                     }}
@@ -210,7 +263,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                 <button key={flash} className="btn btn-brass pop flex-1 py-3 text-[18px]" onClick={tap} data-testid="chart-tap">
                   Tap (or space bar)
                 </button>
-                <button className="btn py-3" onClick={() => setTaps([])} disabled={!taps.length} data-testid="chart-clear">
+                <button className="btn py-3" onClick={clearTaps} disabled={!taps.length} data-testid="chart-clear">
                   Start over
                 </button>
               </div>
@@ -239,6 +292,46 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                     Play the chords along (from step 5)
                   </label>
                 </div>
+                <div className="flex flex-wrap items-center gap-1" data-testid="chart-bar1">
+                  <span className="h mr-1 text-wal3">
+                    Bar 1 at {fmt(timing.beat1)}
+                    {shiftBeats || nudgeMs ? ` (moved ${shiftBeats ? `${shiftBeats > 0 ? '+' : ''}${shiftBeats} beat${Math.abs(shiftBeats) === 1 ? '' : 's'}` : ''}${shiftBeats && nudgeMs ? ', ' : ''}${nudgeMs ? `${nudgeMs > 0 ? '+' : ''}${nudgeMs} ms` : ''})` : ''}
+                  </span>
+                  {(
+                    [
+                      ['−1 bar', -4, 0],
+                      ['−1 beat', -1, 0],
+                      ['−50 ms', 0, -50],
+                      ['−10 ms', 0, -10],
+                      ['+10 ms', 0, 10],
+                      ['+50 ms', 0, 50],
+                      ['+1 beat', 1, 0],
+                      ['+1 bar', 4, 0],
+                    ] as const
+                  ).map(([label, b, ms]) => (
+                    <button
+                      key={label}
+                      className="btn px-1.5 py-0.5 text-[12px]"
+                      onClick={(e) => {
+                        setShiftBeats((v) => v + b);
+                        setNudgeMs((v) => v + ms);
+                        e.currentTarget.blur();
+                      }}
+                      data-testid={`chart-move-${b}-${ms}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  {(shiftBeats !== 0 || nudgeMs !== 0) && (
+                    <button className="btn px-1.5 py-0.5 text-[12px]" onClick={(e) => { setShiftBeats(0); setNudgeMs(0); e.currentTarget.blur(); }}>
+                      Back to the taps
+                    </button>
+                  )}
+                </div>
+                <span className="text-muted">
+                  Started tapping late, or on bar 2? Move bar 1 here (a ms is a thousandth of a second), then play from just before bar 1 and listen for the accented click.
+                  {timing.beat1 < -0.02 ? ' Bar 1 is now before the video starts: move it later.' : ''}
+                </span>
                 <button
                   className="btn self-start"
                   onClick={() => {

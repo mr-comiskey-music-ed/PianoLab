@@ -52,12 +52,22 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   // One steady tempo, or the teacher's tapped bars for songs not recorded to a click (`songClock`).
   const clock = useMemo(() => (song ? songClock(song) : null), [song]);
   /** Where the video is now (seconds), smoothed between YouTube's own time reports. */
-  const videoNow = (at = performance.now()) => (playing.current ? anchor.current.v + (at - anchor.current.p) / 1000 : anchor.current.v);
+  /**
+   * A song that starts right at the top has no room for two bars before bar 1, so Start clicks a count-in first and
+   * then starts the video on time. Until then (`leadUntil`, performance.now() ms) the song's clock runs on its own,
+   * from before 0:00.
+   */
+  const leadUntil = useRef(0);
+  const leadTimer = useRef<number | undefined>(undefined);
+  const inLead = (at = performance.now()) => at < leadUntil.current;
+  const videoNow = (at = performance.now()) => (playing.current || inLead(at) ? anchor.current.v + (at - anchor.current.p) / 1000 : anchor.current.v);
   const beatAt = (seconds: number) => (clock ? clock.beatAt(seconds) : -99);
   /** The song beat a played key belongs to: the video's time, less the student's latency. */
   const playedBeat = () => beatAt(videoNow(performance.now() - ctx.latency));
 
   const stop = (msg = '') => {
+    window.clearTimeout(leadTimer.current);
+    leadUntil.current = 0;
     runningRef.current = false;
     setRunning(false);
     setNote(msg);
@@ -110,6 +120,12 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       const now = performance.now();
       const rep = c.time();
       const est = videoNow(now);
+      if (inLead(now)) {
+        // The count-in before the video starts: the clock runs on its own.
+        const beat = beatAt(videoNow(now));
+        setBeatNow(beat);
+        return;
+      }
       if (Math.abs(rep - est) > JUMP_S && playing.current) {
         c.pause();
         stop('The video jumped, so the run stopped. Press Start to go again from the top.');
@@ -140,7 +156,13 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, song, units, clicks]);
   // Leaving the level or the tab: stop the video.
-  useEffect(() => () => control.current?.pause(), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(leadTimer.current);
+      control.current?.pause();
+    },
+    [],
+  );
 
   const start = () => {
     const c = control.current;
@@ -152,12 +174,33 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     void ctx.engine.unlock();
     tallies.current = units.map(() => emptyTally());
     lastClick.current = -99;
-    const from = Math.max(0, song.start ?? clock!.secAt(-2 * beats));
-    anchor.current = { v: from, p: performance.now() };
-    c.seekTo(from);
-    c.play();
+    const want = song.start ?? clock!.secAt(-2 * beats);
+    const from = Math.max(0, want);
+    const now = performance.now();
+    window.clearTimeout(leadTimer.current);
+    if (song.start === undefined && want < -0.05) {
+      // Not enough video before bar 1: click the count-in, then start the video at 0:00 right on time.
+      const lead = -want;
+      leadUntil.current = now + lead * 1000;
+      anchor.current = { v: want, p: now };
+      c.seekTo(0);
+      c.pause();
+      for (let b = -2 * beats; clock!.secAt(b) < -0.01; b++) {
+        const t = now + (clock!.secAt(b) - want) * 1000;
+        ctx.engine.clickAt(ctx.engine.perfToAudio(t), ((b % beats) + beats) % beats === 0 ? 0 : 1);
+        lastClick.current = b;
+      }
+      leadTimer.current = window.setTimeout(() => {
+        if (runningRef.current) c.play();
+      }, lead * 1000 - 60);
+    } else {
+      leadUntil.current = 0;
+      anchor.current = { v: from, p: now };
+      c.seekTo(from);
+      c.play();
+    }
     setNote('');
-    setBeatNow(beatAt(from));
+    setBeatNow(beatAt(Math.min(from, want)));
     runningRef.current = true;
     setRunning(true);
     bump((n) => n + 1);
@@ -185,6 +228,8 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
           keys={running}
           onPlayState={(on, seconds) => {
             playing.current = on;
+            if (on) leadUntil.current = 0; // the video took over from the count-in
+            else if (inLead()) return; // paused at 0:00 waiting for the count-in: keep its clock
             anchor.current = { v: seconds, p: performance.now() };
           }}
         />
