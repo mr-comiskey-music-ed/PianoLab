@@ -800,3 +800,18 @@ About page; no composition rubric):
 - Songs lesson: Lean On Me (his tapped bars; his 8 bars ×4, G/B on the last & of bar 7) and Stay With Me (85 BPM, his 2
   bars ×8). Lesson still "coming soon".
 - Imagine MIDI: ideas only so far (MIDI part lined up with a song; chords read from the MIDI).
+
+## Songs open; safer tapping; the real piano part (MIDI)
+- Songs lesson opened (no longer "coming soon"). The old sample levels (D major pop rock, pop melody MIDI) still show.
+- Chart a song: a stray space bar after going back in the video wiped the taps after that point (he lost 30-45 s of
+  tapping). Now each new tap only replaces the old tap near it (within 40% of the usual gap), the taps further on stay;
+  "↶ Undo last tap"; Start over (and switching beat/bar tapping) asks "Are you sure?" once there are 5+ taps.
+- Piano part (his Imagine idea; his picks: right hand, left hand, or both when they fit; graded note by note; no pass
+  mark, just a percentage). `utils/pianoPart.ts`: one track of the MIDI file, hands split at the widest gap (Imagine:
+  C3), MIDI bar that is the song's bar 1 (default: the first note's bar), follows the song clock (tapped bars too).
+  Levels come in pairs from `song_pair()` in tools/lessons.py: `id` (chords) and `id-piano` (pass 0); the start screen
+  has "The chords | The piano part" and Right/Left/Both hands (Both greyed when wider than 25 keys). Falling blocks over
+  the dimmed video, TimingJudge on the video's clock. Chart a song step 6: load a .mid, pick the track, move bar 1 and
+  the hand split, play it along with the video; the copied text gets a "Piano part:" line.
+- His Imagine file is in public/songs/imagine.mid, waiting for his chart (video, timing, chords).
+- Not testable here (YouTube blocked): the piano part run itself.

@@ -540,7 +540,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   });
   const isPlay = selLevel.type === 'play';
   // Songs: a graded play-along with a YouTube video (SongLevel.tsx).
-  const songRun = useSongLevel(ctx, selLevel, { onFinish: (raw, done) => recordResult(selLevel, raw, { song: done }) });
+  const songRun = useSongLevel(ctx, selLevel, { onFinish: (raw, done) => recordResult(selLevel, raw, { song: done }), levels, onSwitch: (id) => setSelected(id) });
   const isSong = selLevel.type === 'song';
   // Leaving Challenges stops a timed level (its clicks or groove would play on, and the run would still be graded).
   useEffect(() => {
@@ -565,6 +565,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   if (reveal) lit = new Set(reveal);
   if (run?.level.type === 'echo') lit = echoLit ?? undefined;
   if (isPlay && !finished) lit = play.lit;
+  if (isSong && !finished && songRun.lit) lit = songRun.lit;
   const left = (
     <div className="flex flex-col gap-2">
       <div>
@@ -598,7 +599,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
                 {l.title}
               </span>
               <span className={`h shrink-0 ${r ? 'text-[13px]' : 'text-[11px]'} ${r && passed(r.raw, l) ? 'text-good' : 'text-muted'}`}>
-                {r ? `${passed(r.raw, l) ? '✓ ' : ''}${floored(r.raw)}%` : `${l.pass}% to pass`}
+                {r ? `${passed(r.raw, l) ? '✓ ' : ''}${floored(r.raw)}%` : l.pass ? `${l.pass}% to pass` : 'no pass mark'}
               </span>
             </button>
             </Fragment>
@@ -626,7 +627,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         </Col>
         <Col phone={ctx.phone}>
         <div className={`h text-[18px] ${ok ? 'text-[#cfe3b4]' : 'text-brass'}`}>
-          {ok ? `Passed! (${finished.level.pass}% needed)` : `Not passed yet. You need ${finished.level.pass}%. Try again!`}
+          {!finished.level.pass ? 'Done! (No pass mark on this one: it’s your percentage.)' : ok ? `Passed! (${finished.level.pass}% needed)` : `Not passed yet. You need ${finished.level.pass}%. Try again!`}
         </div>
         {finished.level.type === 'smooth' && (
           <div className="text-[15px] text-line2" data-testid="smooth-total">
@@ -662,7 +663,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         )}
         {finished.song && (
           <div className="text-[15px] text-line2" data-testid="song-total">
-            {finished.song.part === 'chords' ? 'Right chord in' : finished.song.part === 'bass' ? 'Right root in' : 'In the key in'} {finished.song.right} of {finished.song.total} bars
+            {finished.song.part === 'piano'
+              ? `Right notes on ${finished.song.right} of ${finished.song.total} notes (half timing, half right notes)`
+              : `${finished.song.part === 'chords' ? 'Right chord in' : finished.song.part === 'bass' ? 'Right root in' : 'In the key in'} ${finished.song.right} of ${finished.song.total} bars`}
           </div>
         )}
         {finished.speedCount !== undefined && (

@@ -1,12 +1,14 @@
 import { Chord, KeyDef, Quality, chordName, keyById, matchesChord, parseChord, voicing } from './chords';
 import { pc, pcOf } from './music';
+import type { PianoSpec } from './pianoPart';
 
 /**
  * Songs lesson: graded YouTube play-alongs (his plan). The app can't hear the video, so each song level carries a chart:
  * where bar 1 starts in the video, the tempo, and the chords bar by bar. Grading is bar by bar (his pick): a bar counts
  * if the student played the right thing somewhere in it, in any rhythm.
  */
-export type SongPart = 'chords' | 'bass' | 'melody';
+/** 'piano' = the real piano part from a MIDI file (`piano`), graded note by note. */
+export type SongPart = 'chords' | 'bass' | 'melody' | 'piano';
 
 export interface SongChart {
   /** The YouTube link or 11-character video id. */
@@ -34,6 +36,8 @@ export interface SongChart {
    * the first bar). Beats inside a bar are spread evenly.
    */
   bars?: number[];
+  /** Songs with the real piano part (part 'piano'): the MIDI file, and how it lines up. */
+  piano?: PianoSpec;
   /** Melody parts: which scale counts (a Jam Room scale id: "penta-minor", "blues"...). Default: the key's own scale. */
   scale?: string;
 }

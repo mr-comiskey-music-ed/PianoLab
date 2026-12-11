@@ -21,7 +21,7 @@ export interface MidiSong {
 }
 
 /** Which part is the student's: by track name (any case), or a 1-based number; else the busiest part. */
-function pickPart(imp: MidiImport, want?: string | number): number {
+export function pickPart(imp: MidiImport, want?: string | number): number {
   if (typeof want === 'number') return imp.tracks[want - 1]?.index ?? imp.tracks[0]?.index ?? 0;
   if (want) {
     const w = want.trim().toLowerCase();

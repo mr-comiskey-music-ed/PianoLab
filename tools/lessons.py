@@ -476,6 +476,12 @@ LM = {
 # chart (where bar 1 lands, tempo, chords) ahead of time. SAMPLE values below are placeholders until he sends real ones.
 def song_level(id, title, blurb, labels='c', pass_=80, **song):
     return level(id, title, blurb, 'song', labels, [], song=song, **{'pass': pass_})
+# A song with the real piano part too (his Imagine request): the chords level `id`, and `id-piano` (same video and
+# timing, the MIDI file's part, graded note by note, no pass mark). The start screen switches between the two.
+def song_pair(id, title, blurb, piano, piano_blurb='Play the real piano part with the band: pick a hand.', **song):
+    chords = song_level(id, title, blurb, **song)
+    p = dict(song, part='piano', piano=piano)
+    return [chords, song_level(id + '-piano', title + ': piano part', piano_blurb, pass_=0, **p)]
 LS = {
   'id': 'lesson-songs', 'number': 12, 'title': 'Songs', 'key': 'C', 'numerals': True, 'blackKeys': True,
   'practice': 'Pick a song in Challenges and play along with the video. Start with Clicks along turned on, then try it without.',

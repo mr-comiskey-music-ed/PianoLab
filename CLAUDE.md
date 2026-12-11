@@ -99,7 +99,8 @@ Drills are the means; students making music is the goal.
 - **Lessons** (`tools/lessons.py`): 1 White-key note names · 2 White-key triads · 3 Roman numerals · 4 Black keys and half steps ·
   5 Major and minor chords anywhere · 6 Inversions · 7 Chord rhythms (`lesson-rhythm`) · 8 Bass lines (`lesson-bass`) ·
   9 Riffs and melodies (`lesson-riffs`) · 10 Major scales (`lesson-7`) · 11 7th chords (`lesson-8`) · 12 Songs
-  (`lesson-songs`, `soon: true` = greyed "coming soon" until he sends real charts). Each lesson has Learn steps, Challenge
+  (`lesson-songs`; `song_pair()` = a chords level + an `-piano` level with the real piano part from a MIDI file in
+  public/songs/, `utils/pianoPart.ts`, no pass mark). Each lesson has Learn steps, Challenge
   levels and Practice Room `practice` tips.
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes

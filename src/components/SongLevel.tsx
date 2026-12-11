@@ -7,12 +7,20 @@ import { JAM_MODES, sameFamily } from './ModeJam';
 import { ModeCtx } from './modeTypes';
 import { StageBox } from './StageRow';
 import { YouTubeBox, YTControl, youTubeId } from './YouTubeBox';
+import { Waterfall, timelineShift } from './Waterfall';
+import { Level as LevelT } from '../types';
+import { readMidiFile } from '../utils/midiImport';
+import { PerfNote } from '../utils/performance';
+import { HAND_LABEL, Hand, autoSplit, firstBar, handFits, pianoNotes, pianoTimeline } from '../utils/pianoPart';
+import { beatMs } from '../utils/patternEngine';
+import { HitResult, TimingJudge, summarize } from '../utils/timing';
 
 /** What the student plays, as the start screen and the result say it. */
 const PART_TEXT: Record<SongPart, { play: string; rule: string; result: string }> = {
   chords: { play: 'Play the chords', rule: 'A bar counts if you play its chord somewhere in it, in any rhythm, any inversion', result: 'Right chord in' },
   bass: { play: 'Play the bass: each chord’s root', rule: 'A bar counts if you play its root (any octave) somewhere in it', result: 'Right root in' },
   melody: { play: 'Play a melody', rule: 'A bar counts if you play in it and at least 3 of every 4 notes are in the scale', result: 'In the key in' },
+  piano: { play: 'Play the piano part', rule: 'Every note counts: half for timing, half for the right notes', result: 'Right notes in' },
 };
 /** If the video's time jumps more than this from where it should be, the student moved it: the run stops. */
 const JUMP_S = 2;
@@ -27,8 +35,50 @@ export interface SongDone {
  * Songs lesson: a graded play-along with a YouTube video (his plan). The level's chart says where bar 1 lands in the
  * video and the tempo, so the video's own clock tells which bar is playing. Graded bar by bar (`utils/song.ts`).
  */
-export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw: number, done: SongDone) => void }) {
+export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw: number, done: SongDone) => void; levels?: LevelT[]; onSwitch?: (id: string) => void }) {
   const song = level.song;
+  const isPiano = song?.part === 'piano';
+  // A song with both: the chords level "x" and the piano part level "x-piano" (his toggle).
+  const twin = level.id.endsWith('-piano') ? level.id.slice(0, -6) : `${level.id}-piano`;
+  const hasTwin = !!opts.levels?.some((l) => l.id === twin);
+  // The piano part's MIDI file: loaded only when this level is opened.
+  const [midi, setMidi] = useState<{ notes: PerfNote[]; bpm: number; split: number; bar1: number } | null>(null);
+  const [midiErr, setMidiErr] = useState('');
+  const [hand, setHand] = useState<Hand>('right');
+  useEffect(() => {
+    setMidi(null);
+    setMidiErr('');
+    const spec = song?.piano;
+    if (!isPiano || !spec) return;
+    let gone = false;
+    fetch(spec.midi)
+      .then((r) => {
+        if (!r.ok) throw new Error('missing');
+        return r.arrayBuffer();
+      })
+      .then((buf) => {
+        if (gone) return;
+        const imp = readMidiFile(buf);
+        const notes = pianoNotes(imp, spec.track);
+        setMidi({ notes, bpm: imp.bpm, split: spec.split ?? autoSplit(notes), bar1: spec.bar1 ?? firstBar(notes, imp.bpm, song?.beats ?? 4) });
+      })
+      .catch(() => !gone && setMidiErr('The piano part could not be loaded. Check the internet and open the song again.'));
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level.id]);
+  const fits = (h: Hand) => !!midi && handFits(midi.notes, midi.split, h);
+  const useHand: Hand = midi && !fits(hand) && hand === 'both' ? 'right' : hand;
+  const timeline = useMemo(
+    () => (midi && song ? pianoTimeline(midi.notes, midi.bpm, keyById(song.key), { bar1: midi.bar1, split: midi.split, hand: useHand, beats: song.beats }) : null),
+    [midi, song, useHand],
+  );
+  const judge = useRef<TimingJudge | null>(null);
+  const [results, setResults] = useState<(HitResult | undefined)[]>([]);
+  const [lit, setLit] = useState<Set<number> | undefined>(undefined);
+  const viewRef = useRef(ctx.viewStart);
+  viewRef.current = ctx.viewStart;
   const beats = song?.beats ?? 4;
   const units: SongUnit[] = useMemo(() => (song ? parseChart(song.chart, beats) : []), [song, beats]);
   const key = keyById(song?.key ?? 'C');
@@ -66,6 +116,8 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const playedBeat = () => beatAt(videoNow(performance.now() - ctx.latency));
 
   const stop = (msg = '') => {
+    judge.current = null;
+    setLit(undefined);
     window.clearTimeout(leadTimer.current);
     leadUntil.current = 0;
     runningRef.current = false;
@@ -80,8 +132,8 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   }, [level.id]);
 
   /** Mark the unit a moment belongs to, from what's held (chords) or the key just pressed (bass, melody). */
-  const judge = (beat: number, pressed?: number) => {
-    if (!song || !runningRef.current) return;
+  const judgeUnit = (beat: number, pressed?: number) => {
+    if (!song || !runningRef.current || isPiano) return;
     const i = unitAt(units, beat);
     if (i < 0) return;
     const u = units[i];
@@ -97,12 +149,17 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       }
     }
   };
-  const judgeRef = useRef(judge);
-  judgeRef.current = judge;
+  const judgeRef = useRef(judgeUnit);
+  judgeRef.current = judgeUnit;
   useEffect(
     () =>
       ctx.subscribeNotes((e) => {
         if (!runningRef.current) return;
+        // The piano part: every key press goes to the timing judge, on the video's clock (ms).
+        if (judge.current) {
+          if (e.on) judge.current.press(videoNow() * 1000, e.midi);
+          return;
+        }
         judgeRef.current(playedBeat(), e.on ? e.midi : undefined);
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,16 +170,30 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   useEffect(() => {
     if (!running || !song) return;
     const last = units[units.length - 1];
-    const endBeat = last ? last.at + last.len : 0;
+    const endBeat = isPiano ? (timeline ? Math.max(...timeline.hits.map((h) => h.beat + h.dur), 0) : 0) : last ? last.at + last.len : 0;
+    let litKey = '';
     const id = window.setInterval(() => {
       const c = control.current;
       if (!c) return;
       const now = performance.now();
       const rep = c.time();
       const est = videoNow(now);
+      const pianoTick = (beat: number) => {
+        if (!judge.current || !timeline) return;
+        judge.current.tick(videoNow(now) * 1000);
+        // The keys of the notes now falling onto the line light up, in the octave the blocks show them.
+        const h = timeline.hits.find((x) => beat >= x.beat - 0.1 && beat < x.beat + x.dur * 0.9);
+        const k = h ? h.notes.join() : '';
+        if (k !== litKey) {
+          litKey = k;
+          const shift = timelineShift(timeline.hits, viewRef.current);
+          setLit(h ? new Set(h.notes.map((n) => n + shift)) : undefined);
+        }
+      };
       if (inLead(now)) {
         // The count-in before the video starts: the clock runs on its own.
         const beat = beatAt(videoNow(now));
+        pianoTick(beat);
         setBeatNow(beat);
         return;
       }
@@ -134,6 +205,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       if (!playing.current || Math.abs(rep - est) > 0.3) anchor.current = { v: rep, p: now };
       const beat = beatAt(videoNow(now));
       judgeRef.current(beatAt(videoNow(now - ctx.latency)));
+      pianoTick(beat);
       // Clicks along (a check that the chart lines up, or a help): each beat scheduled just before it's due.
       if (clicks && playing.current) {
         const next = Math.floor(beat) + 1;
@@ -148,13 +220,21 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
         c.pause();
         runningRef.current = false;
         setRunning(false);
+        setLit(undefined);
+        if (judge.current) {
+          judge.current.tick(Infinity);
+          const sum = summarize(judge.current.results);
+          judge.current = null;
+          finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano' });
+          return;
+        }
         const s = songScore(song.part, units, tallies.current);
         finishRef.current(s.raw, { right: s.right, total: s.total, part: song.part });
       }
     }, 25);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, song, units, clicks]);
+  }, [running, song, units, clicks, timeline]);
   // Leaving the level or the tab: stop the video.
   useEffect(
     () => () => {
@@ -170,6 +250,24 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       setNote('The video is still loading. Try Start again in a moment.');
       return;
     }
+    if (isPiano && !timeline) {
+      setNote(midiErr || 'The piano part is still loading. Try Start again in a moment.');
+      return;
+    }
+    if (isPiano && timeline) {
+      const expected = timeline.hits.map((h) => ({ t: clock!.secAt(h.beat) * 1000, pcs: h.pcs }));
+      const res: (HitResult | undefined)[] = expected.map(() => undefined);
+      setResults(res);
+      judge.current = new TimingJudge(
+        expected,
+        ctx.latency,
+        (i, r) => {
+          res[i] = r;
+          setResults([...res]);
+        },
+        { getHeld: ctx.getHeld },
+      );
+    } else judge.current = null;
     ctx.stopMetronome();
     void ctx.engine.unlock();
     tallies.current = units.map(() => emptyTally());
@@ -206,7 +304,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     bump((n) => n + 1);
   };
 
-  if (!song || !videoId) return { stage: <div className="p-6 text-line2">This song has no video yet.</div>, running: false, stop: () => stop() };
+  if (!song || !videoId) return { stage: <div className="p-6 text-line2">This song has no video yet.</div>, running: false, lit: undefined as Set<number> | undefined, stop: () => stop() };
 
   const text = PART_TEXT[song.part];
   const colorOf = (u: SongUnit) => (u.chord ? (diatonic(key).find((d) => sameFamily(d.chord, u.chord!))?.color ?? '#66584a') : '#3a2f24');
@@ -237,7 +335,34 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     </div>
   );
 
-  const stage = running ? (
+  const pianoDone = results.filter((r) => !!r);
+  const pianoRight = pianoDone.filter((r) => r!.notesRight).length;
+  const stage = running && isPiano && timeline ? (
+    <div className="relative h-full w-full overflow-hidden" data-testid="song-run">
+      {video}
+      <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px] z-10">
+        <Waterfall timeline={timeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow()) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={results} />
+      </div>
+      {beatNow < 0 && (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
+          <div className="h rounded-xl bg-fall/85 px-5 py-2 text-center text-panel" data-testid="song-countdown">
+            <div className="text-[15px] text-line2">
+              {text.play}: {HAND_LABEL[useHand].toLowerCase()}
+            </div>
+            <div className="text-[44px] leading-none">{toGo <= beats ? toGo : 'Get ready'}</div>
+          </div>
+        </div>
+      )}
+      <div className="absolute right-3 top-2 z-10 flex items-center gap-3">
+        <span className="h rounded-md bg-fall/85 px-2 py-1 text-[15px] text-panel" data-testid="song-score">
+          {pianoRight} of {pianoDone.length} notes
+        </span>
+        <button className="btn btn-dark px-3 py-1" onClick={() => { control.current?.pause(); stop(); }} data-testid="song-stop">
+          ■ Stop
+        </button>
+      </div>
+    </div>
+  ) : running ? (
     <div className="relative h-full w-full overflow-hidden" data-testid="song-run">
       {video}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-2 p-3">
@@ -292,14 +417,72 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
         <StageBox phone={ctx.phone} className="gap-2 px-6" testid="song-start">
           <div className="h text-[14px] tracking-wide text-brass">Song: {level.title}</div>
           <div className="h text-[28px] leading-tight text-panel">{level.blurb}</div>
-          <div className="flex flex-col items-center gap-0.5 text-[15px] text-line2">
-            <div className="text-panel">
-              {text.play}
-              {song.part === 'melody' ? ` in ${key.label}` : ''}: {chartSummary(units)}
+          {hasTwin && opts.onSwitch && (
+            <div className="flex gap-1" role="radiogroup" aria-label="What to play" data-testid="song-what">
+              {(
+                [
+                  ['chords', 'The chords'],
+                  ['piano', 'The piano part'],
+                ] as const
+              ).map(([w, label]) => {
+                const on = (w === 'piano') === isPiano;
+                return (
+                  <button
+                    key={w}
+                    role="radio"
+                    aria-checked={on}
+                    className={`btn px-3 py-1 text-[14px] ${on ? 'btn-brass' : 'btn-dark'}`}
+                    onClick={(e) => {
+                      if (!on) opts.onSwitch!(twin);
+                      e.currentTarget.blur();
+                    }}
+                    data-testid={`song-what-${w}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
-            <div>{text.rule}.</div>
-            <div>{level.pass}% of the bars to pass.</div>
-          </div>
+          )}
+          {isPiano ? (
+            <div className="flex flex-col items-center gap-1 text-[15px] text-line2">
+              <div className="flex gap-1" role="radiogroup" aria-label="Which hand" data-testid="song-hands">
+                {(['right', 'left', 'both'] as const).map((h) => {
+                  const ok = fits(h) || h !== 'both';
+                  return (
+                    <button
+                      key={h}
+                      role="radio"
+                      aria-checked={useHand === h}
+                      disabled={!midi || !ok}
+                      className={`btn px-3 py-1 text-[14px] ${useHand === h ? 'btn-brass' : 'btn-dark'} disabled:opacity-40`}
+                      onClick={(e) => {
+                        setHand(h);
+                        e.currentTarget.blur();
+                      }}
+                      title={ok ? undefined : 'Both hands are too far apart for 25 keys on this song'}
+                      data-testid={`song-hand-${h}`}
+                    >
+                      {HAND_LABEL[h]}
+                    </button>
+                  );
+                })}
+              </div>
+              {midi && !fits('both') && <div className="text-[13px]">Both hands don’t fit on 25 keys in this song.</div>}
+              {midiErr ? <div className="text-panel">{midiErr}</div> : !midi ? <div>Loading the piano part…</div> : null}
+              <div>{text.rule}. The notes fall onto the piano keys.</div>
+              <div>No pass mark: you get a percentage.</div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-0.5 text-[15px] text-line2">
+              <div className="text-panel">
+                {text.play}
+                {song.part === 'melody' ? ` in ${key.label}` : ''}: {chartSummary(units)}
+              </div>
+              <div>{text.rule}.</div>
+              <div>{level.pass}% of the bars to pass.</div>
+            </div>
+          )}
           <label className="flex items-center gap-2 text-[14px] text-line2">
             <input type="checkbox" checked={clicks} onChange={(e) => { setClicks(e.target.checked); e.currentTarget.blur(); }} data-testid="song-clicks" />
             Clicks along with the beat
@@ -313,5 +496,5 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     </div>
   );
 
-  return { stage, running, stop: () => { control.current?.pause(); stop(); } };
+  return { stage, running, lit: isPiano ? lit : undefined, stop: () => { control.current?.pause(); stop(); } };
 }

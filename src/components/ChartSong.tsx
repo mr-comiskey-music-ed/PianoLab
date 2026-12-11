@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AudioEngine } from '../audio/audioEngine';
 import { chartSummary, chartVoicing, fitTaps, parseChart, songClock, tidyBarTaps } from '../utils/song';
 import { ChordTimeline } from './ChordTimeline';
+import { MidiImport, readMidiFile } from '../utils/midiImport';
+import { autoSplit, firstBar, pianoNotes } from '../utils/pianoPart';
+import { noteName } from '../utils/music';
 import { JAM_KEYS } from './ModeJam';
 import { Shell } from './Modals';
 import { YouTubeBox, YTControl, youTubeId } from './YouTubeBox';
@@ -48,6 +51,22 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [part, setPart] = useState<'chords' | 'bass' | 'melody'>('chords');
   const [chords, setChords] = useState('');
   const [copied, setCopied] = useState(false);
+  /** The real piano part (optional): a MIDI file lined up with bar 1, to check along with the video and send in. */
+  const [pf, setPf] = useState<{ name: string; imp: MidiImport; track: number; bar1: number; split: number } | null>(null);
+  const [pfErr, setPfErr] = useState('');
+  const [playPiano, setPlayPiano] = useState(false);
+  const pfNotes = pf ? pianoNotes(pf.imp, pf.track) : [];
+  const loadMidi = async (file: File) => {
+    try {
+      const imp = readMidiFile(await file.arrayBuffer());
+      const track = [...imp.tracks].sort((a, b) => b.count - a.count)[0];
+      const notes = pianoNotes(imp, track ? imp.tracks.indexOf(track) + 1 : undefined);
+      setPf({ name: file.name, imp, track: track ? imp.tracks.indexOf(track) + 1 : 1, bar1: firstBar(notes, imp.bpm), split: autoSplit(notes) });
+      setPfErr('');
+    } catch (e) {
+      setPfErr(e instanceof Error ? e.message : 'That file could not be read.');
+    }
+  };
   const fit = mode === 'beat' ? fitTaps(taps) : null;
   const barFit = mode === 'bar' ? tidyBarTaps(taps) : null;
   /** The song's timing from the taps alone (null until there are enough taps). */
@@ -107,13 +126,16 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   }, []);
   // While the video plays: clicks along with the beat, the chords played along (both to check the timing), and the
   // timeline's play line. Everything is put on the audio clock just before it's due.
-  const loop = useRef({ clock, units, clicks, playChords });
-  loop.current = { clock, units, clicks, playChords };
+  // The piano part in song beats (beat 0 = bar 1).
+  const pianoBeats = pf && playPiano ? pfNotes.map((n) => ({ m: n.m, beat: n.t / (60000 / pf.imp.bpm) - (pf.bar1 - 1) * 4, len: n.d / (60000 / pf.imp.bpm) })) : [];
+  const loop = useRef({ clock, units, clicks, playChords, pianoBeats });
+  loop.current = { clock, units, clicks, playChords, pianoBeats };
   useEffect(() => {
     let lastClick = -99;
     let lastBeat = -99;
     let shownAt = 0;
     const sent = new Set<number>();
+    const sentPiano = new Set<number>();
     const id = window.setInterval(() => {
       const L = loop.current;
       if (!playing.current || !L.clock) {
@@ -124,6 +146,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
       const beat = L.clock.beatAt(v);
       if (beat < lastBeat - 0.5) {
         sent.clear(); // moved back in the video
+        sentPiano.clear();
         lastClick = Math.floor(beat);
       }
       lastBeat = beat;
@@ -153,6 +176,15 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
           });
         });
       }
+      L.pianoBeats.forEach((n, i) => {
+        if (sentPiano.has(i) || n.beat < beat - 0.05) return;
+        const start = L.clock!.secAt(n.beat);
+        if (start - v > 0.12) return;
+        sentPiano.add(i);
+        void engine.unlock();
+        engine.noteOn(n.m, 0.5, at(start));
+        engine.noteOff(n.m, at(L.clock!.secAt(n.beat + n.len)));
+      });
       if (now - shownAt > 60) {
         shownAt = now;
         setBeatNow((beatNowRef.current = beat));
@@ -174,6 +206,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
           `Tempo: ${timing.bpm.toFixed(2)} BPM${mode === 'bar' ? ' (average)' : ''}`,
           `Bar 1 at: ${timing.beat1.toFixed(2)} s`,
           ...(barFit ? [`Bars at: ${barFit.bars.map((x) => x.toFixed(2)).join(', ')}`] : []),
+          ...(pf ? [`Piano part: ${pf.name} · track ${pf.track} (${pf.imp.tracks[pf.track - 1]?.name || 'no name'}) · MIDI bar ${pf.bar1} = bar 1 · left hand below ${noteName(pf.split)} (send the .mid file too)`] : []),
           `Chords:`,
           chords.trim() || '(add the chords)',
         ].join('\n')
@@ -442,9 +475,80 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
               <textarea className={`${field} h-24 font-mono text-[13px]`} value={chords} onChange={(e) => setChords(e.target.value)} placeholder="e.g. Verse: C [C . . . . Dm . Em] F [F . . . . Em . Dm]" data-testid="chart-chords" />
               {units.length > 0 && <span className="text-muted" data-testid="chart-summary">Reads as: {chartSummary(units)}</span>}
             </div>
+            <div className="flex flex-col gap-1" data-testid="chart-piano">
+              <span className="h text-[12px] uppercase text-muted">{timing ? '6' : '5'} · The piano part (optional)</span>
+              <span>Have a MIDI file of the real piano part? Load it: students can play it (right hand, left hand, or both) instead of the chords.</span>
+              <input
+                type="file"
+                accept=".mid,.midi,audio/midi"
+                className="text-[13px]"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void loadMidi(f);
+                  e.currentTarget.blur();
+                }}
+                data-testid="chart-midi"
+              />
+              {pfErr && <span className="text-bad">{pfErr}</span>}
+              {pf && (
+                <div className="flex flex-col gap-1.5 rounded-lg border border-line bg-tint px-2 py-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="h text-wal3">{pf.name}</span>
+                    {pf.imp.tracks.length > 1 && (
+                      <select
+                        className={field}
+                        value={pf.track}
+                        onChange={(e) => {
+                          const track = Number(e.target.value);
+                          const notes = pianoNotes(pf.imp, track);
+                          setPf({ ...pf, track, bar1: firstBar(notes, pf.imp.bpm), split: autoSplit(notes) });
+                          blur(e);
+                        }}
+                        aria-label="Which track"
+                      >
+                        {pf.imp.tracks.map((t, i) => (
+                          <option key={i} value={i + 1}>
+                            Track {i + 1}: {t.name || 'no name'} ({t.count} notes)
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1" data-testid="chart-midi-bar1">
+                    <span className="mr-1">The song’s bar 1 is the MIDI file’s bar <b>{pf.bar1}</b></span>
+                    <button className="btn px-1.5 py-0.5 text-[12px]" disabled={pf.bar1 <= 1} onClick={(e) => { setPf({ ...pf, bar1: pf.bar1 - 1 }); e.currentTarget.blur(); }}>
+                      − 1
+                    </button>
+                    <button className="btn px-1.5 py-0.5 text-[12px]" onClick={(e) => { setPf({ ...pf, bar1: pf.bar1 + 1 }); e.currentTarget.blur(); }}>
+                      + 1
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1" data-testid="chart-midi-split">
+                    <span className="mr-1">Left hand = notes below <b>{noteName(pf.split)}</b></span>
+                    <button className="btn px-1.5 py-0.5 text-[12px]" onClick={(e) => { setPf({ ...pf, split: pf.split - 1 }); e.currentTarget.blur(); }}>
+                      − 1 key
+                    </button>
+                    <button className="btn px-1.5 py-0.5 text-[12px]" onClick={(e) => { setPf({ ...pf, split: pf.split + 1 }); e.currentTarget.blur(); }}>
+                      + 1 key
+                    </button>
+                    <span className="text-muted">
+                      (right hand {pfNotes.filter((n) => n.m >= pf.split).length} notes, left hand {pfNotes.filter((n) => n.m < pf.split).length})
+                    </span>
+                  </div>
+                  {timing ? (
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={playPiano} onChange={(e) => { setPlayPiano(e.target.checked); blur(e); }} data-testid="chart-play-piano" />
+                      Play the piano part along with the video (to check it lines up)
+                    </label>
+                  ) : (
+                    <span className="text-muted">Tap along first (step 2), then you can play it along with the video to check it lines up.</span>
+                  )}
+                </div>
+              )}
+            </div>
             {chart && (
               <div className="flex flex-col gap-1">
-                <span className="h text-[12px] uppercase text-muted">6 · Copy and send it</span>
+                <span className="h text-[12px] uppercase text-muted">7 · Copy and send it</span>
                 <textarea readOnly className={`${field} h-36 font-mono text-[13px]`} value={chart} data-testid="chart-out" onFocus={(e) => e.currentTarget.select()} />
                 <button
                   className="btn btn-dark self-start"
