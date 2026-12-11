@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Level } from '../types';
 import { chordName, diatonic, keyById, pcName } from '../utils/chords';
 import { pc } from '../utils/music';
-import { SongPart, SongUnit, UnitTally, chartSummary, chordOk, emptyTally, graded, melodyOk, melodyPcs, parseChart, songScore, unitAt } from '../utils/song';
+import { SongPart, SongUnit, UnitTally, chartSummary, chordOk, emptyTally, graded, melodyOk, melodyPcs, parseChart, songClock, songScore, unitAt } from '../utils/song';
 import { JAM_MODES, sameFamily } from './ModeJam';
 import { ModeCtx } from './modeTypes';
 import { StageBox } from './StageRow';
@@ -49,10 +49,11 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const finishRef = useRef(opts.onFinish);
   finishRef.current = opts.onFinish;
 
-  const spb = song ? 60 / song.bpm : 0.5;
+  // One steady tempo, or the teacher's tapped bars for songs not recorded to a click (`songClock`).
+  const clock = useMemo(() => (song ? songClock(song) : null), [song]);
   /** Where the video is now (seconds), smoothed between YouTube's own time reports. */
   const videoNow = (at = performance.now()) => (playing.current ? anchor.current.v + (at - anchor.current.p) / 1000 : anchor.current.v);
-  const beatAt = (seconds: number) => (song ? (seconds - song.beat1) / spb : -99);
+  const beatAt = (seconds: number) => (clock ? clock.beatAt(seconds) : -99);
   /** The song beat a played key belongs to: the video's time, less the student's latency. */
   const playedBeat = () => beatAt(videoNow(performance.now() - ctx.latency));
 
@@ -120,7 +121,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       // Clicks along (a check that the chart lines up, or a help): each beat scheduled just before it's due.
       if (clicks && playing.current) {
         const next = Math.floor(beat) + 1;
-        const wait = (next - beat) * spb;
+        const wait = clock ? clock.secAt(next) - videoNow(now) : 1;
         if (next > lastClick.current && wait < 0.12) {
           lastClick.current = next;
           ctx.engine.clickAt(ctx.engine.perfToAudio(now + wait * 1000), ((next % beats) + beats) % beats === 0 ? 0 : 1);
@@ -151,7 +152,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     void ctx.engine.unlock();
     tallies.current = units.map(() => emptyTally());
     lastClick.current = -99;
-    const from = Math.max(0, song.start ?? song.beat1 - 2 * beats * spb);
+    const from = Math.max(0, song.start ?? clock!.secAt(-2 * beats));
     anchor.current = { v: from, p: performance.now() };
     c.seekTo(from);
     c.play();

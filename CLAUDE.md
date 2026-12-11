@@ -116,7 +116,9 @@ Drills are the means; students making music is the goal.
   (Warm, Bright, Pad, Custom Synth), Bass (Square Bass, Analog Bass, 808). Drum kits `909`, `live`, `soft`, `trap`
   (`DRUM_KITS`). Lessons/levels can set a `sound`; the student's own sound comes back after. Metronome = wood block.
 - **Grade Report**: Get my code (`CodePanel`), "Not finished yet!" steps; **Teacher tools**: Batch grade codes (with
-  Listen), Make an assignment link (`utils/assignment.ts`: everything assignable), Chart a song (`ChartSong.tsx`).
+  Listen), Make an assignment link (`utils/assignment.ts`: everything assignable), Chart a song (`ChartSong.tsx`: tap every
+  beat, or every bar for songs not on a click (`bars`, `songClock`); chord timeline `ChordTimeline.tsx`; 8th-note chart
+  slots `[C . . Dm]`, `Verse:` labels).
 - **Assignment steps** (`utils/nextStep.ts`, `AssignmentSteps.tsx`, `utils/assignProgress.ts`): checklist bar under the
   tabs and "Next: …" buttons guide students through the assignment and on to the code.
 - **Teacher Mode** (Grade Report > Teacher tools; computers only; not saved): piano raised for a whiteboard, big readout

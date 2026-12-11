@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartSummary, chordOk, emptyTally, fitTaps, parseChart, songScore, unitAt } from './song';
+import { songClock, tidyBarTaps, chartSummary, chordOk, emptyTally, fitTaps, parseChart, parseChartFull, songScore, unitAt, writeChart } from './song';
 import { parseChord } from './chords';
 
 describe('song charts', () => {
@@ -37,6 +37,36 @@ describe('song charts', () => {
   });
 });
 
+describe('8th-note charts', () => {
+  it('reads slots: chords start, dots hold', () => {
+    const u = parseChart('[C . . . . Dm . Em] F');
+    expect(u.map((x) => [x.text, x.at, x.len])).toEqual([['C', 0, 2.5], ['Dm', 2.5, 1], ['Em', 3.5, 0.5], ['F', 4, 4]]);
+  });
+  it('a push runs on into the next bar, and dots or [.] hold the chord before', () => {
+    expect(parseChart('[F . . . . . . C] C G').map((x) => [x.text, x.at, x.len])).toEqual([['F', 0, 3.5], ['C', 3.5, 4.5], ['G', 8, 4]]);
+    expect(parseChart('C [.] [. . G .]').map((x) => [x.text, x.at, x.len])).toEqual([['C', 0, 10], ['G', 10, 2]]);
+    // A chord on beat 1 of its own bar is not a push: C C stays two bars.
+    expect(parseChart('C C').length).toBe(2);
+  });
+  it('slots repeat and sections label', () => {
+    const f = parseChartFull('Verse: ([C . . Dm] G)x2 Chorus: %*2 Last_bit: Am');
+    expect(f.units.map((x) => x.text)).toEqual(['C', 'Dm', 'G', 'C', 'Dm', 'G', 'G', 'G', 'Am']);
+    expect(f.sections).toEqual([{ name: 'Verse', unit: 0 }, { name: 'Chorus', unit: 6 }, { name: 'Last bit', unit: 8 }]);
+  });
+  it('writes back what it reads', () => {
+    for (const text of ['Verse:\nC [C . . . . Dm . Em] [F . . . . . . C] C\nChorus:\nG,D Am*2 [.] N.C.', '(D A Bm G)x2', '[C . . . . . F G] [. . . Am]', 'C [G . Am _]']) {
+      const f = parseChartFull(text);
+      const again = parseChartFull(writeChart(f.units, f.sections));
+      expect(again).toEqual(f);
+    }
+    expect(writeChart(parseChart('[C . . . . Dm . Em] F C,G'))).toBe('[C . . . . Dm . Em] F [C G]');
+    // A chart can end part way through a bar.
+    expect(parseChart('C [G _]').map((x) => [x.text, x.len])).toEqual([['C', 4], ['G', 2]]);
+    expect(writeChart(parseChart('C [G _]'))).toBe('C [G _]');
+    expect(chartSummary(parseChart('C [.] G'))).toBe('C – C – G · 3 bars');
+  });
+});
+
 describe('tap-along', () => {
   it('finds tempo and bar 1 from wobbly taps, with a missed beat and a double tap', () => {
     const beat = 60 / 96;
@@ -47,5 +77,29 @@ describe('tap-along', () => {
     expect(Math.abs(f.beat1 - 12.3)).toBeLessThan(0.02);
     expect(f.spreadMs).toBeLessThan(25);
     expect(f.beats).toBe(12);
+  });
+});
+
+describe('tapped bars (songs not on a click)', () => {
+  it('follows the tapped bars, beats spread evenly', () => {
+    const c = songClock({ bpm: 100, beat1: 10, bars: [10, 12, 14.5] });
+    expect(c.beatAt(10)).toBe(0);
+    expect(c.beatAt(11)).toBe(2);
+    expect(c.beatAt(12)).toBe(4);
+    expect(c.beatAt(13.25)).toBe(6);
+    expect(c.beatAt(17)).toBe(12); // carries on at the last bar's tempo
+    expect(c.secAt(6)).toBe(13.25);
+    expect(c.secAt(-4)).toBe(8); // before bar 1: the first bar's tempo
+  });
+  it('steady songs keep one tempo', () => {
+    const c = songClock({ bpm: 120, beat1: 2 });
+    expect(c.beatAt(3)).toBe(2);
+    expect(c.secAt(4)).toBe(4);
+  });
+  it('drops double taps and fills missed bars', () => {
+    const r = tidyBarTaps([5, 7, 7.1, 9.1, 13.1, 15])!;
+    expect(r.bars.map((x) => +x.toFixed(2))).toEqual([5, 7, 9.1, 11.1, 13.1, 15]);
+    expect(r.filled).toBe(1);
+    expect(r.bpm).toBeCloseTo(120, 0);
   });
 });

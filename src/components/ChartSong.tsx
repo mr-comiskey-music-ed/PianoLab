@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AudioEngine } from '../audio/audioEngine';
-import { chartSummary, fitTaps, parseChart } from '../utils/song';
+import { chartSummary, fitTaps, parseChart, songClock, tidyBarTaps } from '../utils/song';
+import { voicing } from '../utils/chords';
+import { ChordTimeline } from './ChordTimeline';
 import { JAM_KEYS } from './ModeJam';
 import { Shell } from './Modals';
 import { YouTubeBox, YTControl, youTubeId } from './YouTubeBox';
@@ -8,8 +10,10 @@ import { YouTubeBox, YTControl, youTubeId } from './YouTubeBox';
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
 
 /**
- * Teacher tool (Grade Report > Chart a song): work out a song's tempo and where bar 1 lands by tapping along with the
- * video, check it with clicks, and copy the chart to send in for the Songs lesson. Nothing is saved.
+ * Teacher tool (Grade Report > Chart a song): work out a song's timing by tapping along with the video, check it with
+ * clicks (and the chords played along), build the chords on a timeline, and copy the chart to send in for the Songs
+ * lesson. Two kinds of timing: a song recorded to a click (tap every beat: one steady tempo), or a live band that drifts
+ * (tap beat 1 of every bar: the song follows the taps). Nothing is saved.
  */
 export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void }> = ({ engine, onClose }) => {
   const [link, setLink] = useState('');
@@ -18,6 +22,10 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const playing = useRef(false);
   const anchor = useRef({ v: 0, p: 0 });
   const [taps, setTaps] = useState<number[]>([]);
+  /** 'beat' = recorded to a click (tap every beat); 'bar' = a live band (tap beat 1 of every bar). */
+  const [mode, setMode] = useState<'beat' | 'bar'>('beat');
+  const [playChords, setPlayChords] = useState(false);
+  const [beatNow, setBeatNow] = useState<number | null>(null);
   const [flash, setFlash] = useState(0);
   const [clicks, setClicks] = useState(false);
   const [title, setTitle] = useState('');
@@ -25,7 +33,12 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [part, setPart] = useState<'chords' | 'bass' | 'melody'>('chords');
   const [chords, setChords] = useState('');
   const [copied, setCopied] = useState(false);
-  const fit = fitTaps(taps);
+  const fit = mode === 'beat' ? fitTaps(taps) : null;
+  const barFit = mode === 'bar' ? tidyBarTaps(taps) : null;
+  /** The song's timing so far (null until there are enough taps). */
+  const timing = fit ? { bpm: fit.bpm, beat1: fit.beat1 } : barFit ? { bpm: barFit.bpm, beat1: barFit.bars[0], bars: barFit.bars } : null;
+  const clock = timing ? songClock(timing) : null;
+  const units = chords.trim() ? parseChart(chords) : [];
 
   /** The video's time now (seconds), smoothed between YouTube's own reports. */
   const videoNow = () => {
@@ -42,7 +55,9 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   };
   const tap = () => {
     if (!playing.current) return;
-    setTaps((t) => [...t, videoNow()]);
+    const t = videoNow();
+    // Tapping bars and went back in the video to redo a stretch: the taps from there on are replaced.
+    setTaps((old) => (mode === 'bar' ? [...old.filter((x) => x < t - 0.5), t] : [...old, t]));
     setFlash((n) => n + 1);
   };
   const tapRef = useRef(tap);
@@ -60,37 +75,77 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
-  // Clicks along with the fitted beat, to check it lines up.
+  // While the video plays: clicks along with the beat, the chords played along (both to check the timing), and the
+  // timeline's play line. Everything is put on the audio clock just before it's due.
+  const loop = useRef({ clock, units, clicks, playChords });
+  loop.current = { clock, units, clicks, playChords };
   useEffect(() => {
-    if (!clicks || !fit) return;
-    const spb = 60 / fit.bpm;
-    let last = -99;
+    let lastClick = -99;
+    let lastBeat = -99;
+    let shownAt = 0;
+    const sent = new Set<number>();
     const id = window.setInterval(() => {
-      if (!playing.current) return;
-      const beat = (videoNow() - fit.beat1) / spb;
-      const next = Math.floor(beat) + 1;
-      const wait = (next - beat) * spb;
-      if (next > last && wait < 0.12) {
-        last = next;
-        void engine.unlock();
-        engine.clickAt(engine.perfToAudio(performance.now() + wait * 1000), ((next % 4) + 4) % 4 === 0 ? 0 : 1);
+      const L = loop.current;
+      if (!playing.current || !L.clock) {
+        if (beatNowRef.current !== null) setBeatNow((beatNowRef.current = null));
+        return;
+      }
+      const v = videoNow();
+      const beat = L.clock.beatAt(v);
+      if (beat < lastBeat - 0.5) {
+        sent.clear(); // moved back in the video
+        lastClick = Math.floor(beat);
+      }
+      lastBeat = beat;
+      const now = performance.now();
+      const at = (sec: number) => engine.perfToAudio(now + (sec - v) * 1000);
+      if (L.clicks) {
+        const next = Math.floor(beat) + 1;
+        const wait = L.clock.secAt(next) - v;
+        if (next > lastClick && wait < 0.12) {
+          lastClick = next;
+          void engine.unlock();
+          engine.clickAt(at(L.clock.secAt(next)), ((next % 4) + 4) % 4 === 0 ? 0 : 1);
+        }
+      }
+      if (L.playChords) {
+        L.units.forEach((u, i) => {
+          if (sent.has(i) || !u.chord || u.at + u.len <= beat) return;
+          const start = L.clock!.secAt(u.at);
+          if (start - v > 0.12) return;
+          sent.add(i);
+          void engine.unlock();
+          const on = at(Math.max(v, start));
+          const off = at(L.clock!.secAt(u.at + u.len)) - 0.03;
+          voicing(u.chord, 0, 53).forEach((n) => {
+            engine.noteOn(n, 0.5, on);
+            engine.noteOff(n, off);
+          });
+        });
+      }
+      if (now - shownAt > 60) {
+        shownAt = now;
+        setBeatNow((beatNowRef.current = beat));
       }
     }, 25);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clicks, fit?.bpm, fit?.beat1]);
+  }, []);
+  const beatNowRef = useRef<number | null>(null);
 
-  const units = chords.trim() ? parseChart(chords) : [];
   const chart =
-    fit && videoId
+    timing && videoId
       ? [
           `Song: ${title.trim() || '(name it)'}`,
           `Video: https://youtu.be/${videoId}`,
           `Key: ${key}`,
           `Part: ${part}`,
-          `Tempo: ${fit.bpm.toFixed(2)} BPM`,
-          `Bar 1 at: ${fit.beat1.toFixed(2)} s`,
-          `Chords: ${chords.trim() || '(add the chords)'}`,
+          `Recorded: ${mode === 'beat' ? 'to a click (steady tempo)' : 'live band (tapped bars)'}`,
+          `Tempo: ${timing.bpm.toFixed(2)} BPM${mode === 'bar' ? ' (average)' : ''}`,
+          `Bar 1 at: ${timing.beat1.toFixed(2)} s`,
+          ...(barFit ? [`Bars at: ${barFit.bars.map((x) => x.toFixed(2)).join(', ')}`] : []),
+          `Chords:`,
+          chords.trim() || '(add the chords)',
         ].join('\n')
       : '';
   const blur = (e: React.SyntheticEvent<HTMLElement>) => e.currentTarget.blur();
@@ -99,7 +154,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   return (
     <Shell title="Chart a song" onClose={onClose} wide>
       <div className="flex flex-col gap-3 text-[14px] text-wal2" data-testid="chart-song">
-        <p className="text-wal1">For the Songs lesson: tap along with a video to find its tempo and where bar 1 starts, then copy the chart and send it in.</p>
+        <p className="text-wal1">For the Songs lesson: tap along with a video to find its timing, build its chords, then copy the chart and send it in.</p>
         <label className="flex flex-col gap-1">
           <span className="h text-[12px] uppercase text-muted">1 · YouTube link</span>
           <input className={field} value={link} onChange={(e) => { setLink(e.target.value); setTaps([]); }} placeholder="Paste a YouTube link" data-testid="chart-link" />
@@ -120,8 +175,37 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="h text-[12px] uppercase text-muted">2 · Tap the beat</span>
-              <span>Play the video. Start tapping on beat 1 of bar 1, then tap every beat. Tap at least 2 bars; a whole verse makes it more exact. A missed beat is fine.</span>
+              <span className="h text-[12px] uppercase text-muted">2 · Tap along</span>
+              <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="How the song was recorded">
+                {(
+                  [
+                    ['beat', 'Recorded to a click: tap every beat'],
+                    ['bar', 'Live band, the tempo moves: tap every bar'],
+                  ] as const
+                ).map(([m, label]) => (
+                  <button
+                    key={m}
+                    role="radio"
+                    aria-checked={mode === m}
+                    className={`btn px-2.5 py-1 text-[13px] ${mode === m ? 'btn-brass' : ''}`}
+                    onClick={(e) => {
+                      if (mode !== m) {
+                        setMode(m);
+                        setTaps([]);
+                      }
+                      e.currentTarget.blur();
+                    }}
+                    data-testid={`chart-mode-${m}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <span>
+                {mode === 'beat'
+                  ? 'Play the video. Start tapping on beat 1 of bar 1, then tap every beat. Tap at least 2 bars; a whole verse makes it more exact. A missed beat is fine.'
+                  : 'Play the video. Tap on beat 1 of bar 1, then on beat 1 of EVERY bar, through the verse and chorus. A missed bar is filled in. Tapped a stretch badly? Go back in the video to just before it and tap again from there: the taps after that point are replaced.'}
+              </span>
               <div className="flex items-center gap-2">
                 <button key={flash} className="btn btn-brass pop flex-1 py-3 text-[18px]" onClick={tap} data-testid="chart-tap">
                   Tap (or space bar)
@@ -133,34 +217,48 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
               <div data-testid="chart-fit">
                 {taps.length === 0
                   ? 'No taps yet.'
-                  : !fit
-                    ? `${taps.length} taps. Keep going…`
-                    : `${fit.beats} beats tapped · Tempo ${fit.bpm.toFixed(1)} BPM · Bar 1 at ${fmt(fit.beat1)} · ${fit.spreadMs <= 40 ? `steady (taps within ${fit.spreadMs} ms)` : `uneven (taps off by up to ${fit.spreadMs} ms): try again, or tap longer`}`}
+                  : mode === 'beat'
+                    ? !fit
+                      ? `${taps.length} taps. Keep going…`
+                      : `${fit.beats} beats tapped · Tempo ${fit.bpm.toFixed(1)} BPM · Bar 1 at ${fmt(fit.beat1)} · ${fit.spreadMs <= 40 ? `steady (taps within ${fit.spreadMs} ms)` : `uneven (taps off by up to ${fit.spreadMs} ms): try again, or tap longer`}`
+                    : !barFit
+                      ? `${taps.length} taps. Keep going…`
+                      : `${barFit.bars.length} bars tapped · Bar 1 at ${fmt(barFit.bars[0])} · about ${barFit.bpm.toFixed(0)} BPM (bars from ${barFit.minBpm.toFixed(0)} to ${barFit.maxBpm.toFixed(0)} BPM)${barFit.filled ? ` · ${barFit.filled} missed bar${barFit.filled === 1 ? '' : 's'} filled in` : ''}`}
               </div>
             </div>
-            {fit && (
+            {timing && (
               <div className="flex flex-col gap-1">
                 <span className="h text-[12px] uppercase text-muted">3 · Check it</span>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={clicks} onChange={(e) => { setClicks(e.target.checked); blur(e); }} data-testid="chart-clicks" />
-                  Clicks along with the beat (accent on beat 1)
-                </label>
+                <div className="flex flex-wrap gap-x-4">
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={clicks} onChange={(e) => { setClicks(e.target.checked); blur(e); }} data-testid="chart-clicks" />
+                    Clicks along with the beat (accent on beat 1)
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={playChords} onChange={(e) => { setPlayChords(e.target.checked); blur(e); }} data-testid="chart-play-chords" />
+                    Play the chords along (from step 5)
+                  </label>
+                </div>
                 <button
                   className="btn self-start"
                   onClick={() => {
                     setClicks(true);
-                    control.current?.seekTo(Math.max(0, fit.beat1 - (4 * 60) / fit.bpm));
+                    control.current?.seekTo(Math.max(0, clock!.secAt(-4)));
                     control.current?.play();
                   }}
                   data-testid="chart-play-bar1"
                 >
                   ▶ Play from just before bar 1
                 </button>
-                <span className="text-muted">The accented click should land on bar 1, and the clicks should still be on the beat near the end of the song.</span>
+                <span className="text-muted">
+                  {mode === 'beat'
+                    ? 'The accented click should land on bar 1, and the clicks should still be on the beat near the end of the song.'
+                    : 'The accented click should land on every bar 1. If a stretch drifts, go back and tap it again.'}
+                </span>
               </div>
             )}
             <div className="grid gap-2 sm:grid-cols-2">
-              <span className="h text-[12px] uppercase text-muted sm:col-span-2">4 · The song</span>
+              <span className="h text-[12px] uppercase text-muted sm:col-span-2">{timing ? '4' : '3'} · The song</span>
               <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Song name (as students will see it)" data-testid="chart-title" />
               <div className="flex gap-2">
                 <select className={field} value={key} onChange={(e) => { setKey(e.target.value); blur(e); }} aria-label="Key" data-testid="chart-key">
@@ -176,12 +274,17 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                   <option value="melody">Melody</option>
                 </select>
               </div>
-              <input className={`${field} sm:col-span-2`} value={chords} onChange={(e) => setChords(e.target.value)} placeholder="Chords bar by bar, e.g. (D A Bm G)x8   ·   C*2 = two bars   ·   G,D = two in a bar" data-testid="chart-chords" />
-              {units.length > 0 && <span className="text-muted sm:col-span-2" data-testid="chart-summary">Reads as: {chartSummary(units)}</span>}
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="h text-[12px] uppercase text-muted">{timing ? '5' : '4'} · The chords</span>
+              <ChordTimeline engine={engine} keyId={key} text={chords} onText={setChords} beatNow={beatNow} />
+              <span className="mt-1 text-muted">The same chart as text (type here, or build it above). One bar each: C · C*2 = two bars · G,D = half each · [C . . . . Dm . Em] = 8th notes (1 &amp; 2 &amp; 3 &amp; 4 &amp;), a dot holds · (…)x4 repeats · Verse: labels.</span>
+              <textarea className={`${field} h-24 font-mono text-[13px]`} value={chords} onChange={(e) => setChords(e.target.value)} placeholder="e.g. Verse: C [C . . . . Dm . Em] F [F . . . . Em . Dm]" data-testid="chart-chords" />
+              {units.length > 0 && <span className="text-muted" data-testid="chart-summary">Reads as: {chartSummary(units)}</span>}
             </div>
             {chart && (
               <div className="flex flex-col gap-1">
-                <span className="h text-[12px] uppercase text-muted">5 · Copy and send it</span>
+                <span className="h text-[12px] uppercase text-muted">6 · Copy and send it</span>
                 <textarea readOnly className={`${field} h-36 font-mono text-[13px]`} value={chart} data-testid="chart-out" onFocus={(e) => e.currentTarget.select()} />
                 <button
                   className="btn btn-dark self-start"

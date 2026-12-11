@@ -769,3 +769,17 @@ About page; no composition rubric):
   text, chord colour as an underline; top corners hold Stop/tempo and the shapes helper). Chord Names Only unchanged.
 - **Waterfall follow-up (2026-12-11):** Now / Next box removed (his call: the scroll already shows what's coming). Just
   the dashed chord-change lines with their names.
+- **Songs not on a click + chord timeline (his Lean On Me request, 2026-12-11):**
+  - Chart format (`utils/song.ts` `parseChartFull` / `writeChart`): a bar in slots, `[C . . . . Dm . Em]` = 8th notes
+    (as many slots as written share the bar); a dot holds; a bar starting with dots / `[.]` holds the chord before; a
+    chord pushed on the last "&" runs on when the next bar starts with it; `_` = the chart ends there; `Verse:` labels a
+    section (`_` for a space). Old charts read the same.
+  - Songs can carry `bars` (video seconds of every bar's beat 1): `songClock` follows them instead of one tempo
+    (beats spread evenly in each bar). `SongLevel` uses the clock for judging, clicks and the start point.
+  - Chart a song: "Recorded to a click: tap every beat" (as before) or "Live band: tap every bar" (`tidyBarTaps`:
+    double taps dropped, missed bars filled; going back in the video and tapping again replaces the taps from there).
+    Check it: clicks along and/or the chords played along. Chords: `ChordTimeline.tsx` (the Launcher's Chords & Notes
+    progression-creator idea, rebuilt: key bank + non-diatonic row, 7ths, No chord, new-chord length, drag a chord's
+    edge in 8th-note steps, ½ beat shorter/longer, Delete, section labels, play line while the video runs) edits the
+    same chart text as the text box. Copy-out adds "Recorded:" and "Bars at:" lines; he sends it, Claude adds it to
+    `tools/lessons.py` (`song_level(..., bars=[...])`).
