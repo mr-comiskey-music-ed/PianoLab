@@ -499,6 +499,12 @@ LS = {
     song_level('ls-stay-with-me', 'Stay With Me (Sam Smith)', 'Play the chords with the band: Am, F and C, over and over.',
                video='7hkL4zDCKhs', beat1=0.08, bpm=85, key='C', part='chords',
                chart='([Am . . . F . . C] [.])x8'),
+    # His chart (tapped bars; he moved bar 1 back a bar to 0.03 s, so the first bar line is added before his tap list).
+    # His 4 bars cover the intro and verse 1 (12 bars); the chorus (Am G F C...) needs its own chart before it can go on.
+    song_level('ls-let-it-be', 'Let It Be (The Beatles)', 'Play the chords with the piano: the intro and the first verse.',
+               video='QDYfEBY9NM4', beat1=0.03, bpm=73.03, key='C', part='chords',
+               bars=[0.03, 3.34, 6.64, 9.89, 13.17, 16.44, 19.57, 22.75, 25.95, 29.12, 32.25, 35.49, 38.73, 42.08, 45.38, 48.63, 51.94, 55.15, 58.42, 61.69, 65.00, 68.30, 71.65, 75.04, 78.42, 81.86, 85.21, 88.54, 91.84, 95.19, 98.54, 101.88, 105.21],
+               chart='([C G] [Am F] [C G] [F . C/E G/D C . . .])x3'),
     song_level('ls-sample-d', 'D major pop rock', 'Play the chords with the band.', video='QwCmqS-5nqw', beat1=0, bpm=100, key='D', part='chords', chart='(D A Bm G)x8'),
     # His MIDI tracks (tracks.json, midi: true): the student's part falls and is graded note by note; the band plays.
     level('ls-midi-sample', 'Sample: pop melody (MIDI)', 'Play the melody with the band.', 'play', 'c', [], midiTrack='sample-pop-c', screen='blocks'),

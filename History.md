@@ -815,3 +815,9 @@ About page; no composition rubric):
   the hand split, play it along with the video; the copied text gets a "Piano part:" line.
 - His Imagine file is in public/songs/imagine.mid, waiting for his chart (video, timing, chords).
 - Not testable here (YouTube blocked): the piano part run itself.
+
+## Let It Be; fix "Bars at" after moving bar 1
+- Bug: after moving bar 1 (−1 bar etc.), the copied "Bars at" list was still the raw taps (his Let It Be: "Bar 1 at
+  0.03 s" but bars from 3.34). The copy and the song's clock now use the moved bar lines, from the new bar 1 to the last tap.
+- Let It Be added: his 4 bars ×3 (intro + verse 1, 12 bars), bar 1 at 0.03 s. The chorus is different (Am G F C), so
+  the rest waits for his chart of it.

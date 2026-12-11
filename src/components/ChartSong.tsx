@@ -76,7 +76,12 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
     if (!tapped || (!shiftBeats && !nudgeMs)) return tapped;
     const c = songClock(tapped);
     const at = (beat: number) => c.secAt(beat + shiftBeats) + nudgeMs / 1000;
-    return tapped.bars ? { ...tapped, beat1: at(0), bars: tapped.bars.map((_, i) => at(i * 4)) } : { ...tapped, beat1: at(0) };
+    if (!tapped.bars) return { ...tapped, beat1: at(0) };
+    // Every bar line from the new bar 1 up to the last tap (moving bar 1 a bar earlier adds a bar; later drops one).
+    const lastTap = tapped.bars[tapped.bars.length - 1];
+    const bars: number[] = [];
+    for (let k = 0; at(k * 4) <= lastTap + nudgeMs / 1000 + 0.01 && k < 2000; k++) bars.push(at(k * 4));
+    return { ...tapped, beat1: at(0), bars: bars.length >= 2 ? bars : tapped.bars };
   })();
   const clock = timing ? songClock(timing) : null;
   const units = chords.trim() ? parseChart(chords) : [];
@@ -205,7 +210,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
           `Recorded: ${mode === 'beat' ? 'to a click (steady tempo)' : 'live band (tapped bars)'}`,
           `Tempo: ${timing.bpm.toFixed(2)} BPM${mode === 'bar' ? ' (average)' : ''}`,
           `Bar 1 at: ${timing.beat1.toFixed(2)} s`,
-          ...(barFit ? [`Bars at: ${barFit.bars.map((x) => x.toFixed(2)).join(', ')}`] : []),
+          ...(timing.bars ? [`Bars at: ${timing.bars.map((x) => x.toFixed(2)).join(', ')}`] : []),
           ...(pf ? [`Piano part: ${pf.name} · track ${pf.track} (${pf.imp.tracks[pf.track - 1]?.name || 'no name'}) · MIDI bar ${pf.bar1} = bar 1 · left hand below ${noteName(pf.split)} (send the .mid file too)`] : []),
           `Chords:`,
           chords.trim() || '(add the chords)',
