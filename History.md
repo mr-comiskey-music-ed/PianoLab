@@ -821,3 +821,10 @@ About page; no composition rubric):
   0.03 s" but bars from 3.34). The copy and the song's clock now use the moved bar lines, from the new bar 1 to the last tap.
 - Let It Be added: his 4 bars ×3 (intro + verse 1, 12 bars), bar 1 at 0.03 s. The chorus is different (Am G F C), so
   the rest waits for his chart of it.
+
+## Let It Be: whole chart and piano part
+- His chorus [Am G] [F C] [C G] [F C]. His MIDI (work in progress, piano + organ + drums) showed the layout: intro 4,
+  verse 8, chorus 4. Chart over his 32 tapped bars: Intro, Verse (×2 of his 4 bars), Chorus, Verse 2, Chorus ×2.
+- Piano part: `ls-let-it-be-piano` from public/songs/let-it-be.mid, track "Grand Piano", hands split below F3 (his left
+  hand reaches E3), MIDI bar 1 = bar 1. Covers bars 1-16 so far (the level ends there). Both hands don't fit 25 keys.
+- He asked about a 49-key view for parts like this: ideas sent, nothing built yet.
