@@ -103,6 +103,8 @@ export interface SongDone {
   part: SongPart;
   /** Stopped early: the bars played (the score covers only those). */
   early?: number;
+  /** The piano part: the hand(s) played. */
+  hand?: Hand;
 }
 
 /**
@@ -219,7 +221,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       judge.current.tick(videoNow() * 1000);
       const sum = summarize(judge.current.results.filter((_, i) => timeline.hits[i].beat + timeline.hits[i].dur <= beat));
       stop();
-      finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', early: playedBars });
+      finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', early: playedBars, hand: useHand });
       return;
     }
     const k = units.findIndex((u) => u.at + u.len > beat + 1e-6);
@@ -344,7 +346,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
           judge.current.tick(Infinity);
           const sum = summarize(judge.current.results);
           judge.current = null;
-          finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano' });
+          finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', hand: useHand });
           return;
         }
         const s = songScore(song.part, units, tallies.current, loose);
@@ -531,7 +533,9 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       {video}
       <div className="absolute inset-0 z-10 bg-fall/55">
         <StageBox phone={ctx.phone} className="gap-2 px-6" testid="song-start">
-          <div className="h text-[14px] tracking-wide text-brass">Song: {level.title}</div>
+          <div className="h text-[14px] tracking-wide text-brass" data-testid="song-title">
+            {level.title.replace(' · piano part', '')} · Key of {key.label}
+          </div>
           <div className="h text-[28px] leading-tight text-panel">{level.blurb}</div>
           {hasTwin && opts.onSwitch && (
             <div className="flex gap-1" role="radiogroup" aria-label="What to play" data-testid="song-what">

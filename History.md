@@ -865,3 +865,15 @@ About page; no composition rubric):
   7th chord, a chord tone in the bass at the start makes a slash chord. Imagine: C Cmaj7 F … F Am/E Dm7 F/C G G … F G C
   E7; Let It Be: C G Am Fmaj7 C G F C.
 - He isn't sure the piano part belongs in Challenges at all; asked where it should live (Practice Room or Jam Room).
+
+## Songs move to the Practice Room; "a song of your choice" assignments
+- His call: songs are not a lesson or Challenges any more. Practice Room has Free play · Reps · **Songs**: a list with
+  "Song - Artist", the key, and difficulty stars for the chords and the piano part, plus the best score on each.
+  Clicking a song opens its start screen (key shown at the top), with The chords | The piano part.
+- Chords: 80% to pass. Piano part: no pass mark; the hand(s) played go into the code (5th number on a result).
+- Stars (my first guesses, his to change): Lean On Me chords ★★, Stay With Me ★, Let It Be chords ★★ / piano ★★★,
+  Imagine chords ★★ / piano ★★.
+- Assignment link key `g`: one song, or the student's choice (any, ★★ or harder, ★★★ only); play the chords, the piano
+  part, or either. Done when the chords pass or the piano part has a score. Steps bar shows "Song"; the code and the
+  Grade Report list carry the song results; batch view has a Songs chip (and the hand in the details).
+- Removed (he said never used): the Songs lesson, its Learn step, and the two sample levels (ls-sample-d, ls-midi-sample).

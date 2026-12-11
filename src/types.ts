@@ -128,6 +128,8 @@ export interface Level {
   song?: SongChart;
   /** Not shown in the Challenges level list (a song's piano part: its start screen toggle opens it). */
   unlisted?: boolean;
+  /** Songs: how hard, 1-3 stars (the song list and "a song of your choice" assignments). */
+  stars?: number;
   /** smooth: the first chord's keys, e.g. ["C4","E4","G4"]. */
   start?: string[];
   prompts: Prompt[];
@@ -229,6 +231,8 @@ export interface LevelResult {
   shapes?: boolean;
   /** A MIDI song played slowed down: the speed in percent (code: a fourth number). Left out at full speed. */
   speed?: number;
+  /** A song's piano part: the hand(s) played (code: a fifth number, 1 right, 2 left, 3 both). */
+  hand?: 'right' | 'left' | 'both';
 }
 
 export interface Submission {

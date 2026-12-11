@@ -12,7 +12,8 @@ import { SynthParams } from './types';
 import { AssignModal, BatchModal, LatencyModal } from './components/Modals';
 import { ChartSongModal } from './components/ChartSong';
 import { Assignment, applyAssignment, decodeAssignment, openTab } from './utils/assignment';
-import { ALL_LEVELS } from './utils/batch';
+import { ALL_LEVELS, ALL_SONGS } from './utils/batch';
+import { songTaskDone } from './utils/songs';
 import { NextStep, Progress, assignmentSteps, isHere, nextStep } from './utils/nextStep';
 import { StepChips } from './components/AssignmentSteps';
 import { AssignMemo, openMemo, saveMemo } from './utils/assignProgress';
@@ -26,6 +27,7 @@ import { respell, stripEntry, stripSlotVoicing, teacherNumeral } from './utils/t
 import { TEACHER_DEFAULTS, TRAIL_MAX, TeacherBoard, TeacherPanel, TeacherShow, TrailItem, plainSymbol } from './components/TeacherBoard';
 import { useSandbox } from './components/ModeSandbox';
 import { useReps } from './components/ModeReps';
+import { useSongs } from './components/ModeSongs';
 import { RestorePrompt, SaveIndicator, SaveStatus } from './components/SaveUI';
 import { Welcome, welcomeSeen } from './components/Welcome';
 import { useLearn } from './components/ModeLearn';
@@ -80,8 +82,12 @@ export default function App() {
   const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(window.location.search).has('perf') ? 'sandbox' : 'learn'));
   const [viewStart, setViewStart] = useState(DEFAULT_START);
   const [pressed, setPressed] = useState<Set<number>>(new Set());
-  /** Practice Room: Reps (drills) instead of Free play. */
-  const [repsOn, setRepsOn] = useState(false);
+  /** Practice Room: Free play, Reps (drills) or Songs (play along with a song). */
+  const [practice, setPractice] = useState<'free' | 'reps' | 'songs'>('free');
+  const repsOn = practice === 'reps';
+  const songsOn = practice === 'songs';
+  const setRepsOn = (on: boolean) => setPractice(on ? 'reps' : 'free');
+  const practiceFor = (s: { reps?: boolean; songs?: boolean }) => setPractice(s.reps ? 'reps' : s.songs ? 'songs' : 'free');
   const [results, setResults] = useState<LevelResult[]>([]);
   // Lessons: the picker in the left panel. Learn progress is kept per lesson.
   const [lessonId, setLessonId] = useState(LESSONS[0].id);
@@ -260,6 +266,7 @@ export default function App() {
       setCodeCopiedState(!!m.c);
       setAssignment(a);
       if (a.reps) setRepsOn(true);
+      else if (a.song) setPractice('songs');
       const shown = applyAssignment(LESSONS, a);
       if (a.open) {
         // The teacher picked the tab it opens on.
@@ -273,7 +280,7 @@ export default function App() {
         const s = nextStep(a, shown, none);
         if (s.lessonId) setLessonId(s.lessonId);
         else if (shown[0]) setLessonId(shown[0].id);
-        if (s.mode === 'sandbox') setRepsOn(!!s.reps);
+        if (s.mode === 'sandbox') practiceFor(s);
         setMode(s.mode === 'report' ? openTab(a) : s.mode);
       }
       if (a.sound) void pickSound(a.sound);
@@ -403,14 +410,15 @@ export default function App() {
     },
     saved: (m) => savedPerf.has(m),
     repsDone: repsDone || !!assume.reps,
+    songDone: !!assignment?.song && songTaskDone(ALL_SONGS, assignment.song, results),
     codeCopied,
   });
   const assignmentNext = (assume: { reps?: boolean } = {}): NextStep | null =>
-    assignment ? nextStep(assignment, lessons, progress(assume), { mode, lessonId: lesson.id, reps: repsOn }) : null;
+    assignment ? nextStep(assignment, lessons, progress(assume), { mode, lessonId: lesson.id, reps: repsOn, songs: songsOn }) : null;
   const stepList = assignment ? assignmentSteps(assignment, lessons, progress()) : [];
   const goNext = (s: NextStep) => {
     if (s.lessonId) setLessonId(s.lessonId);
-    if (s.mode === 'sandbox') setRepsOn(!!s.reps);
+    if (s.mode === 'sandbox') practiceFor(s);
     setMode(s.mode);
   };
   const nextNow = assignmentNext();
@@ -449,10 +457,11 @@ export default function App() {
   const challenge = useChallenge(ctx, mode === 'challenge');
   useEffect(() => setChallengeWide(!!challenge.wide), [challenge.wide]);
   // The Practice Room has two halves: Free play (record, import MIDI) and Reps (drills with a practice log).
-  const sandbox = useSandbox(ctx, mode === 'sandbox' && !repsOn);
+  const sandbox = useSandbox(ctx, mode === 'sandbox' && practice === 'free');
   const reps = useReps(ctx, mode === 'sandbox' && repsOn);
+  const songs = useSongs(ctx, mode === 'sandbox' && songsOn);
   const jam = useJam(ctx, mode === 'jam');
-  const parts = mode === 'learn' ? learn : mode === 'sandbox' ? (repsOn ? reps : sandbox) : mode === 'jam' ? jam : challenge;
+  const parts = mode === 'learn' ? learn : mode === 'sandbox' ? (repsOn ? reps : songsOn ? songs : sandbox) : mode === 'jam' ? jam : challenge;
   silenceRef.current = parts.silence;
 
   // A lesson, step or level can want its own sound (Bass lines: Analog Bass, the 808). Switch to it when it comes up, and
@@ -476,7 +485,7 @@ export default function App() {
   // Lessons 2 on (in Learn it would give the answers away too).
   const detectorOn = mode !== 'challenge' && mode !== 'report';
   const detected = detectorOn ? detectChord([...pressed], stripKey) : null;
-  const showStrip = mode === 'sandbox' && !repsOn;
+  const showStrip = mode === 'sandbox' && practice === 'free';
 
   // Teacher Mode's readout: what is held (piano keys, or a strip chord). It stays up after letting go, and letting go
   // one key at a time doesn't change it (C-E-G stays C, not the interval C-E on the way out).
@@ -713,7 +722,7 @@ export default function App() {
         <div className={`flex items-center gap-x-3 gap-y-0.5 border-b border-brass2 bg-tint px-3 py-1 text-[13px] text-wal3 ${compact ? 'overflow-hidden whitespace-nowrap' : 'flex-wrap'}`} data-testid="assignment-banner">
           <span className="h text-[14px]">Assignment: {assignment.title}</span>
           <StepChips steps={stepList} next={nextNow} go={goNext} compact={compact} />
-          {nextNow && !isHere(nextNow, mode, lesson.id, repsOn) && (
+          {nextNow && !isHere(nextNow, mode, lesson.id, repsOn, songsOn) && (
             <button className="btn btn-brass shrink-0 px-2 py-0.5 text-[13px]" onClick={() => goNext(nextNow)} data-testid="assignment-next">
               {nextNow.mode === 'report' ? 'All done: get your code ›' : `Next: ${nextNow.label} ›`}
             </button>
@@ -749,9 +758,15 @@ export default function App() {
           )}
           {mode === 'sandbox' && (
             <div className="mb-2 flex gap-1" role="radiogroup" aria-label="Practice Room">
-              {([false, true] as const).map((on) => (
-                <button key={String(on)} role="radio" aria-checked={repsOn === on} className={`btn flex-1 py-1 text-[14px] ${repsOn === on ? 'btn-brass' : ''}`} onClick={() => setRepsOn(on)} data-testid={on ? 'practice-reps' : 'practice-free'}>
-                  {on ? 'Reps' : 'Free play'}
+              {(
+                [
+                  ['free', 'Free play'],
+                  ['reps', 'Reps'],
+                  ['songs', 'Songs'],
+                ] as const
+              ).map(([p, label]) => (
+                <button key={p} role="radio" aria-checked={practice === p} className={`btn flex-1 whitespace-nowrap px-1 py-1 text-[13px] ${practice === p ? 'btn-brass' : ''}`} onClick={(e) => { setPractice(p); e.currentTarget.blur(); }} data-testid={`practice-${p}`}>
+                  {label}
                 </button>
               ))}
             </div>
@@ -807,7 +822,7 @@ export default function App() {
           {/* Teacher Mode: the Stage is a thin strip above the piano (the piano roll, falling notes), except in Learn,
               where the steps' words go under the piano instead. */}
           {!(teacher && mode === 'learn') && (
-          <div className={`stage overflow-hidden border-transparent shadow-inner wood-v ${teacher ? (mode === 'sandbox' && !repsOn ? 'h-[12vh] min-h-[56px] flex-none' : 'h-[24vh] min-h-[110px] flex-none') : 'flex-1'} ${phone ? 'min-h-[60px] border-x-[10px] border-t-[6px]' : teacher ? 'border-x-[10px] border-t-[6px]' : 'min-h-[150px] border-x-[10px] border-t-[10px]'} ${showStrip && (!phone || mode === 'sandbox') ? '' : 'rounded-t-lg'}`} style={{ borderImage: 'none' }}>
+          <div className={`stage overflow-hidden border-transparent shadow-inner wood-v ${teacher ? (mode === 'sandbox' && practice === 'free' ? 'h-[12vh] min-h-[56px] flex-none' : 'h-[24vh] min-h-[110px] flex-none') : 'flex-1'} ${phone ? 'min-h-[60px] border-x-[10px] border-t-[6px]' : teacher ? 'border-x-[10px] border-t-[6px]' : 'min-h-[150px] border-x-[10px] border-t-[10px]'} ${showStrip && (!phone || mode === 'sandbox') ? '' : 'rounded-t-lg'}`} style={{ borderImage: 'none' }}>
             <div className={`h-full w-full ${phone ? 'phone-stage' : ''}`}>
             <div className="stage relative h-full w-full rounded-sm" data-testid="stage">
               {parts.stage}
@@ -832,7 +847,7 @@ export default function App() {
                 {offBelow && offAbove ? '♪ Notes playing above and below: use Oct − / Oct +' : offAbove ? '♪ Notes playing higher up: press Oct +' : '♪ Notes playing lower down: press Oct −'}
               </span>
             )}
-            {mode === 'sandbox' && !repsOn && !teacher && detected && (
+            {mode === 'sandbox' && practice === 'free' && !teacher && detected && (
               // The Sandbox's centre is the piano roll, so the chord name goes here. (Practice shows it big in the centre.)
               <span className="h ml-3 text-[13px] text-line2" data-testid="detector">
                 Chord: <b className="text-brass">{detected.symbol}</b> ({detected.longName}

@@ -17,6 +17,8 @@ import { Drill, GOALS, KEY_SETS, REPS_PROGS, rhythmFromLetter, REPS_GROOVES } fr
  * h = the chord shape helper on timed levels (1 always on, 0 hidden; left out = the student chooses).
  * r = a Reps drill (Practice Room): k kind c/s, p progression id, s shape r/c, y rhythm w/h/q/e/t/u, ks key set, g goal id, v groove id (optional),
  *   b slowest tempo. The student can't change it (only go faster); opening the link goes to the Practice Room's Reps.
+ * g = a song task (Practice Room Songs): s song id (left out = the student's choice), m fewest stars (1-3, choice only),
+ *   p what to play: c the chords (80% to pass), p the piano part (any finished score), e either.
  */
 
 /** How a Jam Room switch is set: off, on, or the student chooses. */
@@ -68,6 +70,25 @@ export interface Assignment {
   shapes?: 'on' | 'off';
   /** A Reps drill set by the teacher (locked; tempo can only go up from `tempo`). */
   reps?: RepsSetup;
+  /** A song to play in the Practice Room: one song, or the student's choice. */
+  song?: SongTask;
+}
+export type SongWhat = 'chords' | 'piano' | 'either';
+export interface SongTask {
+  /** The song's id (its chords level). Left out = the student picks. */
+  song?: string;
+  /** Student's choice: the fewest stars a song may have (for the part played). */
+  minStars?: number;
+  what: SongWhat;
+}
+const WHAT_CODE: Record<SongWhat, string> = { chords: 'c', piano: 'p', either: 'e' };
+function readSong(v: unknown, known: string[]): SongTask | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const d = v as Record<string, unknown>;
+  const what: SongWhat = d.p === 'p' ? 'piano' : d.p === 'e' ? 'either' : 'chords';
+  const m = Number(d.m);
+  const song = typeof d.s === 'string' && known.includes(d.s) ? d.s : undefined;
+  return { what, ...(song ? { song } : {}), ...(!song && m >= 2 && m <= 3 ? { minStars: m } : {}) };
 }
 export interface RepsSetup {
   drill: Pick<Drill, 'kind' | 'prog' | 'shape' | 'rhythm' | 'keySet' | 'goal'>;
@@ -111,6 +132,7 @@ export async function encodeAssignment(a: Assignment): Promise<string> {
     const r = a.reps.drill;
     packed.r = { k: r.kind === 'scale' ? 's' : 'c', p: r.prog, s: r.shape === 'close' ? 'c' : 'r', y: r.rhythm[0], ks: r.keySet, g: r.goal, ...(a.reps.tempo ? { b: Math.round(a.reps.tempo) } : {}), ...(a.reps.groove ? { v: a.reps.groove } : {}) };
   }
+  if (a.song) packed.g = { p: WHAT_CODE[a.song.what], ...(a.song.song ? { s: a.song.song } : {}), ...(!a.song.song && a.song.minStars && a.song.minStars > 1 ? { m: a.song.minStars } : {}) };
   if (a.jam) {
     const j = a.jam;
     const pj: Record<string, unknown> = { s: j.source[0], kl: CHOICES.indexOf(j.keyLock), md: CHOICES.indexOf(j.melody) };
@@ -166,10 +188,11 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
     const learn = Array.isArray(d.l) ? (d.l as unknown[]).filter((x): x is string => typeof x === 'string' && knownLessons.includes(x)) : [];
     const jam = readJam(d.j);
     const reps = readReps(d.r);
+    const song = readSong(d.g, known);
     // A Reps routine no longer forces the Practice Room: with levels or Learn also assigned, those open first (his call);
     // a Reps-only link still opens the Practice Room (openTab's last fallback).
     const open = TABS[String(d.o)];
-    if (!levels.length && !learn.length && !jam && !reps && open !== 'sandbox') return null;
+    if (!levels.length && !learn.length && !jam && !reps && !song && open !== 'sandbox') return null;
     return {
       title: typeof d.t === 'string' && d.t.trim() ? d.t.trim().slice(0, 60) : 'Assignment',
       levels,
@@ -184,6 +207,7 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
       ...(jam ? { jam } : {}),
       ...(d.h === 1 ? { shapes: 'on' as const } : d.h === 0 ? { shapes: 'off' as const } : {}),
       ...(reps ? { reps } : {}),
+      ...(song ? { song } : {}),
     };
   } catch {
     return null;

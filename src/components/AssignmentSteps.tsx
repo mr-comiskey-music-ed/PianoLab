@@ -18,7 +18,7 @@ export const StepChips: React.FC<{ steps: StepItem[]; next: NextStep | null; go:
   return (
     <span className="flex flex-wrap items-center gap-1" data-testid="assignment-steps">
       {steps.map((s, i) => {
-        const isNext = !!next && !s.done && s.mode === next.mode && s.lessonId === next.lessonId && !!s.reps === !!next.reps;
+        const isNext = !!next && !s.done && s.mode === next.mode && s.lessonId === next.lessonId && !!s.reps === !!next.reps && !!s.songs === !!next.songs;
         return (
           <React.Fragment key={`${s.mode}-${s.lessonId ?? ''}-${i}`}>
             {i > 0 && <span className="text-[12px] text-muted">›</span>}
@@ -55,7 +55,7 @@ export const StepChips: React.FC<{ steps: StepItem[]; next: NextStep | null; go:
  */
 export const ReportSteps: React.FC<{ steps: StepItem[]; go: (s: NextStep) => void }> = ({ steps, go }) => {
   const left = steps.slice(0, -1).filter((s) => !s.done);
-  const perf = steps.some((s) => s.mode === 'jam' || (s.mode === 'sandbox' && !s.reps));
+  const perf = steps.some((s) => s.mode === 'jam' || (s.mode === 'sandbox' && !s.reps && !s.songs));
   if (!left.length)
     return (
       <div className="mb-3 rounded-lg border border-[#9cbf7e] bg-[#eef5e6] p-3 text-[15px] text-wal3" data-testid="report-steps-done">

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AudioEngine } from '../audio/audioEngine';
 import { EchoHelp, Lesson, LevelResult, ScreenHelp } from '../types';
-import { Assignment, Choice, JamSetup, OpenTab, applyAssignment, assignmentLink, encodeAssignment } from '../utils/assignment';
+import { Assignment, Choice, JamSetup, OpenTab, SongWhat, applyAssignment, assignmentLink, encodeAssignment } from '../utils/assignment';
 import { GROOVES, TRACKS } from '../audio/groove';
 import { keyById } from '../utils/chords';
 import { JAM_KEYS, PROGRESSIONS, VIDEOS, presetNumerals } from './ModeJam';
@@ -10,7 +10,8 @@ import { SOUNDS } from '../audio/audioEngine';
 import { Labels } from './modeTypes';
 import { encodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
 import { GOALS, KEY_SETS, REPS_GROOVES, REPS_PROGS, RHYTHMS, RepsRhythm, KeySet, RepsLog, TIER_BOX, dayTotals, drillFromKey, drillName, fmtSecs, lastSchoolDays, loadLog, schoolDayTotals, schoolStreak, tierOf, today } from '../utils/reps';
-import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS } from '../utils/batch';
+import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS, ALL_SONGS } from '../utils/batch';
+import { songList, taskLevels } from '../utils/songs';
 import { floored, passed, bestByLevel } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
 import { STEADY_MS, tapSpread } from '../utils/timing';
@@ -34,7 +35,10 @@ export const Shell: React.FC<{ title: string; onClose: () => void; wide?: boolea
 // ---------------- Get my code (shown on the Grade Report tab) ----------------
 export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; assignment?: Assignment | null; /** The code was copied. */ onCopied?: () => void }> = ({ results: allResults, learned, assignment, onCopied }) => {
   // With an assignment, the code (and the list) has only the assigned levels, and carries the assignment's title.
-  const results = assignment ? allResults.filter((r) => assignment.levels.includes(r.levelId)) : allResults;
+  // Songs (Practice Room) the assignment's song task accepts come along too.
+  const songOk = (id: string) => !!assignment?.song && taskLevels(ALL_SONGS, assignment.song).some((l) => l.id === id);
+  const results = assignment ? allResults.filter((r) => assignment.levels.includes(r.levelId) || songOk(r.levelId)) : allResults;
+  const songResults = ALL_SONGS.filter((l) => results.some((r) => r.levelId === l.id));
   const shownLessons = applyAssignment(ALL_LESSONS, assignment ?? null);
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState(false);
@@ -91,6 +95,23 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
             })}
           </div>
         ))}
+        {songResults.length > 0 && (
+          <div data-testid="report-songs">
+            <div className="h text-wal3">Songs (Practice Room)</div>
+            {songResults.map((l) => {
+              const r = best[l.id];
+              return (
+                <div key={l.id} className="flex justify-between pl-3">
+                  <span>
+                    {l.title}
+                    {r?.hand ? ` (${r.hand === 'both' ? 'both hands' : `${r.hand} hand`})` : ''}
+                  </span>
+                  <span className={r && l.pass && passed(r.raw, l) ? 'text-good' : 'text-muted'}>{r ? `${floored(r.raw)}%${l.pass && passed(r.raw, l) ? ' ✓' : ''}` : '–'}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -386,6 +407,17 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
             </span>
           );
         })}
+        {(() => {
+          // Songs (Practice Room): the best song, chords or piano part.
+          const done = e.levels.filter((v) => ALL_SONGS.some((l) => l.id === v.levelId));
+          if (!done.length) return null;
+          const top = done.reduce((a, v) => (v.raw > a.raw ? v : a));
+          return (
+            <span title={done.map((v) => `${v.title}: ${v.grade}%`).join('\n')} className={`h rounded px-1.5 text-[12px] ${top.passed ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`} data-testid="batch-songs">
+              Songs: {done.length === 1 ? `${top.grade}%` : `${done.length}, best ${top.grade}%`}
+            </span>
+          );
+        })()}
       </span>
       <span className="h text-[15px] text-wal3">{e.headline !== null ? `${e.headline}%` : '–'}</span>
     </button>
@@ -403,7 +435,7 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           <div key={l.levelId} className="flex justify-between">
             <span>{l.title}</span>
             <span>
-              {l.grade}% shown · raw {l.raw}% · {l.passed ? 'passed' : 'not passed'} · labels: {l.labels}{l.shapes ? ' · chord shapes on' : ''}{l.speed ? ` · at ${l.speed}% speed` : ''}
+              {l.grade}% shown · raw {l.raw}% · {l.passed ? 'passed' : 'not passed'} · labels: {l.labels}{l.shapes ? ' · chord shapes on' : ''}{l.speed ? ` · at ${l.speed}% speed` : ''}{l.hand ? ` · ${l.hand === 'both' ? 'both hands' : `${l.hand} hand`}` : ''}
             </span>
           </div>
         ))}
@@ -526,6 +558,11 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   const [rGroove, setRGroove] = useState('');
   const [rGoal, setRGoal] = useState('l5');
   const [rBpm, setRBpm] = useState('');
+  // A song to play in the Practice Room (one song, or the student's choice).
+  const [songOn, setSongOn] = useState(false);
+  const [sSong, setSSong] = useState('');
+  const [sMin, setSMin] = useState(1);
+  const [sWhat, setSWhat] = useState<SongWhat>('chords');
   const [link, setLink] = useState('');
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -533,8 +570,8 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   const bpmOk = (t: string) => t === '' || (Number.isFinite(num(t)) && num(t) >= 40 && num(t) <= 200);
   const videoId = youTubeId(jVideo);
   const jamOk = !jamOn || (bpmOk(jBpm) && (jSource !== 'youtube' || !!videoId) && (jSource !== 'track' || !!jTrack));
-  const somethingPicked = picked.size > 0 || learn.size > 0 || jamOn || repsOn || open === 'sandbox';
-  const ready = title.trim() !== '' && somethingPicked && bpmOk(tempo) && jamOk && (!repsOn || bpmOk(rBpm));
+  const somethingPicked = picked.size > 0 || learn.size > 0 || jamOn || repsOn || songOn || open === 'sandbox';
+  const ready = title.trim() !== '' && somethingPicked && bpmOk(tempo) && jamOk && (!repsOn || bpmOk(rBpm)) && (!songOn || taskLevels(ALL_SONGS, { what: sWhat, ...(sSong ? { song: sSong } : sMin > 1 ? { minStars: sMin } : {}) }).length > 0);
   const pickedLevels = lessons.flatMap((l) => l.levels).filter((v) => picked.has(v.id));
   const hasEcho = pickedLevels.some((v) => v.type === 'echo');
   const hasTimed = pickedLevels.some((v) => v.type === 'play');
@@ -568,10 +605,11 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
       ...(open ? { open } : {}),
       ...(note.trim() ? { note } : {}),
       ...(jam ? { jam } : {}),
+      ...(songOn ? { song: { what: sWhat, ...(sSong ? { song: sSong } : sMin > 1 ? { minStars: sMin } : {}) } } : {}),
       ...(repsOn ? { reps: { drill: { kind: rKind, prog: rProg, shape: rShape, rhythm: rRhythm, keySet: rKeys, goal: rGoal }, ...(rBpm ? { tempo: num(rBpm) } : {}), ...(rGroove ? { groove: rGroove } : {}) } } : {}),
     }).then((t) => setLink(assignmentLink(t)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, note, picked, learn, labels, echo, screen, shapes, tempo, sound, open, jamOn, jSource, jGroove, jKey, jProg, jCustom, jBpm, jTrack, videoId, jSheet, jKeyLock, jMelody, repsOn, rKind, rProg, rShape, rRhythm, rKeys, rGoal, rBpm, rGroove, ready]);
+  }, [title, note, picked, learn, labels, echo, screen, shapes, tempo, sound, open, jamOn, jSource, jGroove, jKey, jProg, jCustom, jBpm, jTrack, videoId, jSheet, jKeyLock, jMelody, repsOn, rKind, rProg, rShape, rRhythm, rKeys, rGoal, rBpm, rGroove, songOn, sSong, sMin, sWhat, ready]);
 
   const toggle = (ids: string[], on: boolean) =>
     setPicked((p) => {
@@ -788,6 +826,49 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
                   ))}
                 </select>,
               )}
+            </div>
+          )}
+        </div>
+        <div className="rounded-lg border border-line bg-page p-2" data-testid="assign-song">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={songOn} onChange={(e) => setSongOn(e.target.checked)} data-testid="assign-song-on" className="accent-brass2" />
+            <span className="h text-wal3">Play a song</span>
+            <span className="text-[12px] text-muted">Practice Room Songs. Done when the chords pass (80%) or the piano part is played through.</span>
+          </label>
+          {songOn && (
+            <div className="mt-2 flex flex-wrap gap-3">
+              {field(
+                'Song',
+                <select value={sSong} onChange={(e) => setSSong(e.target.value)} className={box} data-testid="assign-song-pick">
+                  <option value="">Student’s choice</option>
+                  {songList(ALL_SONGS).map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.title}
+                    </option>
+                  ))}
+                </select>,
+              )}
+              {!sSong &&
+                field(
+                  'Hardness',
+                  <select value={sMin} onChange={(e) => setSMin(Number(e.target.value))} className={box} data-testid="assign-song-stars">
+                    <option value={1}>Any song</option>
+                    <option value={2}>★★ or harder</option>
+                    <option value={3}>★★★ only</option>
+                  </select>,
+                )}
+              {field(
+                'Play',
+                <select value={sWhat} onChange={(e) => setSWhat(e.target.value as SongWhat)} className={box} data-testid="assign-song-what">
+                  <option value="chords">The chords</option>
+                  <option value="piano">The piano part</option>
+                  <option value="either">Either (student’s choice)</option>
+                </select>,
+              )}
+              {(() => {
+                const n = taskLevels(ALL_SONGS, { what: sWhat, ...(sSong ? { song: sSong } : sMin > 1 ? { minStars: sMin } : {}) }).length;
+                return <span className={`self-end text-[12px] ${n ? 'text-muted' : 'text-bad'}`} data-testid="assign-song-count">{n ? `${n} to choose from` : 'No song fits: change Hardness or Play.'}</span>;
+              })()}
             </div>
           )}
         </div>

@@ -474,27 +474,24 @@ LM = {
 
 # Lesson 12: Songs (his plan): graded play-alongs with YouTube videos, bar by bar. He picks each video and works out its
 # chart (where bar 1 lands, tempo, chords) ahead of time. SAMPLE values below are placeholders until he sends real ones.
-def song_level(id, title, blurb, labels='c', pass_=80, **song):
-    return level(id, title, blurb, 'song', labels, [], song=song, **{'pass': pass_})
+def song_level(id, title, blurb, labels='c', pass_=80, stars=1, unlisted=False, **song):
+    return level(id, title, blurb, 'song', labels, [], song=song, stars=stars, **({'unlisted': True} if unlisted else {}), **{'pass': pass_})
 # A song with the real piano part too (his Imagine request): the chords level `id`, and `id-piano` (same video and
 # timing, the MIDI file's part, graded note by note, no pass mark). The start screen switches between the two.
-def song_pair(id, title, blurb, piano, piano_blurb='Play the real piano part.', **song):
-    chords = song_level(id, title, blurb, **song)
+def song_pair(id, title, blurb, piano, piano_blurb='Play the real piano part.', stars=1, piano_stars=2, **song):
+    chords = song_level(id, title, blurb, stars=stars, **song)
     p = dict(song, part='piano', piano=piano)
-    # The piano part isn't its own row in the level list (his call): the start screen's toggle opens it.
-    return [chords, song_level(id + '-piano', title + ' · piano part', piano_blurb, pass_=0, unlisted=True, **p)]
-LS = {
-  'id': 'lesson-songs', 'number': 12, 'title': 'Songs', 'key': 'C', 'numerals': True, 'blackKeys': True,
-  'practice': 'Pick a song in Challenges and play along with the video. Start with Clicks along turned on, then try it without.',
-  'learn': [
-    step('ls-learn-how', 'Songs', 'Playing with a song', 'Each song is a real track on YouTube.\nThe app follows the video and shows the chord for each bar, plus the next ones coming.\nA bar counts if you play the right thing somewhere in it, in any rhythm you like.\nSome songs want the chords, some the bass, some a melody in the key: the start screen says which.', show=True),
-  ],
-  'levels': [
+    # The piano part isn't its own row in the song list (his call): the start screen's toggle opens it.
+    return [chords, song_level(id + '-piano', title + ' · piano part', piano_blurb, pass_=0, stars=piano_stars, unlisted=True, **p)]
+# Songs live in the Practice Room (his call: not a lesson; students pick a song, the teacher can assign "a song of your
+# choice" by link). Written to lessons.json as `songs`; `stars` = how hard (1-3), for the chords and the piano part.
+SONGS = [
     # His chart (Chart a song, tapped bars: Lean On Me wasn't recorded to a click). His 8 bars, played 4 times to cover
     # the 32 bars he tapped; the G on the last & of bar 7 is the G/B he asked for.
     song_level('ls-lean-on-me', 'Lean On Me - Bill Withers', 'Play the chords with the band.',
                video='gOZgo8gMIoM', beat1=0.63, bpm=72.73, key='C', part='chords',
                bars=[0.63, 3.99, 7.40, 10.86, 14.23, 17.64, 21.03, 24.40, 27.79, 31.16, 34.47, 37.72, 40.99, 44.36, 47.67, 50.99, 54.26, 57.53, 60.78, 64.04, 67.30, 70.62, 73.87, 77.15, 80.35, 83.61, 86.88, 90.15, 93.37, 96.65, 99.81, 103.05, 106.23],
+               stars=2,
                chart='([C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em Em] [. . . Dm . . . .] [C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em G/B] [. . . C . . . .])x4'),
     # His chart (Chart a song, tapped beats: recorded to a click). His 4 bars, played 8 times (16 bars: verse and chorus).
     song_level('ls-stay-with-me', 'Stay With Me - Sam Smith', 'Play the chords with the band.',
@@ -505,7 +502,7 @@ LS = {
     # checked against his MIDI: intro 4, verse 8, chorus 4). The MIDI (his work in progress) covers bars 1-16 so far.
     *song_pair('ls-let-it-be', 'Let It Be - The Beatles', 'Play the chords with the band.',
                piano={'midi': '/songs/let-it-be.mid', 'track': 'Grand Piano', 'bar1': 1, 'split': 53},
-               piano_blurb='Play the real piano part (intro, verse and chorus so far).',
+               piano_blurb='Play the real piano part (intro, verse and chorus so far).', stars=2, piano_stars=3,
                video='QDYfEBY9NM4', beat1=0.03, bpm=73.03, key='C', part='chords',
                bars=[0.03, 3.34, 6.64, 9.89, 13.17, 16.44, 19.57, 22.75, 25.95, 29.12, 32.25, 35.49, 38.73, 42.08, 45.38, 48.63, 51.94, 55.15, 58.42, 61.69, 65.00, 68.30, 71.65, 75.04, 78.42, 81.86, 85.21, 88.54, 91.84, 95.19, 98.54, 101.88, 105.21],
                chart='Intro: [C G] [Am F] [C G] [F C] Verse: ([C G] [Am F] [C G] [F C])x2 '
@@ -516,19 +513,16 @@ LS = {
     # cover 35 (the last bar follows the tempo before it). The piano part stops where the chart does.
     *song_pair('ls-imagine', 'Imagine - John Lennon', 'Play the chords with the band.',
                piano={'midi': '/songs/imagine.mid', 'bar1': 2, 'split': 48},
-               piano_blurb='Play the real piano part.',
+               piano_blurb='Play the real piano part.', stars=2, piano_stars=2,
                video='rAn-AWXtHv0', beat1=1.06, bpm=75.54, key='C', part='chords',
                bars=[1.06, 4.36, 7.60, 10.80, 13.94, 17.11, 20.25, 23.40, 26.55, 29.66, 32.91, 36.10, 39.28, 42.48, 45.61, 48.83, 52.13, 55.34, 58.51, 61.70, 64.88, 68.06, 71.21, 74.30, 77.47, 80.67, 83.84, 86.94, 90.23, 93.43, 96.57, 99.69, 102.84, 105.99, 109.16, 112.25],
                chart='Intro: ([C . . Cmaj7] F)x2 Verse: ([C . . Cmaj7] F)x4 [F Am] [Dm7 F] G G Verse_2: ([C . . Cmaj7] F)x4 [F Am] [Dm7 F] G G Chorus: ([F G] [C E7])x3 [F G] C'),
-    song_level('ls-sample-d', 'D major pop rock', 'Play the chords with the band.', video='QwCmqS-5nqw', beat1=0, bpm=100, key='D', part='chords', chart='(D A Bm G)x8'),
-    # His MIDI tracks (tracks.json, midi: true): the student's part falls and is graded note by note; the band plays.
-    level('ls-midi-sample', 'Sample: pop melody (MIDI)', 'Play the melody with the band.', 'play', 'c', [], midiTrack='sample-pop-c', screen='blocks'),
-  ],
-}
+]
 
-d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8, LS]
+d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8]
+d['songs'] = SONGS
 # Level ids must be unique (they live in codes).
-ids = [l['id'] for les in d['lessons'] for l in les['levels']]
+ids = [l['id'] for les in d['lessons'] for l in les['levels']] + [l['id'] for l in SONGS]
 assert len(ids) == len(set(ids)), ids
 json.dump(d, open(p, 'w'), indent=2, ensure_ascii=False)
 open(p, 'a').write('\n')

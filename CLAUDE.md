@@ -59,7 +59,7 @@ Drills are the means; students making music is the goal.
 - **Level ids, lesson ids, Reps drill ids and assignment-link keys are saved in codes/links. Never rename or remove one.**
   (Lesson `number` is display only: e.g. `lesson-7` shows as Lesson 10.)
 - Code keys include: `l`/`L` Learn finished, `a` assignment name, `p` performance, `j` backing segments, `r` Reps log
-  (last 60 days), result extras (shapes on, speed %). Assignment link `?a=` keys t, v, n, b, s, l, e, w, o, m, j, h, r.
+  (last 60 days), result extras (shapes on, speed %). Assignment link `?a=` keys t, v, n, b, s, l, e, w, o, m, j, h, r, g.
 - Grades are percentages, no stars. First try full credit, second try half (`credit()` in `grading.ts`). Pass mark per
   level (default 80). **50% floor** on completed attempts (student sees floored; batch shows floored + raw; pass uses raw;
   code stores raw). Class average leaves out failed attempts (all raw under 25).
@@ -99,17 +99,20 @@ Drills are the means; students making music is the goal.
 ## The app today (where things live)
 - **Lessons** (`tools/lessons.py`): 1 White-key note names · 2 White-key triads · 3 Roman numerals · 4 Black keys and half steps ·
   5 Major and minor chords anywhere · 6 Inversions · 7 Chord rhythms (`lesson-rhythm`) · 8 Bass lines (`lesson-bass`) ·
-  9 Riffs and melodies (`lesson-riffs`) · 10 Major scales (`lesson-7`) · 11 7th chords (`lesson-8`) · 12 Songs
-  (`lesson-songs`; `song_pair()` = a chords level + an `-piano` level with the real piano part from a MIDI file in
-  public/songs/, `utils/pianoPart.ts`, no pass mark). Each lesson has Learn steps, Challenge
-  levels and Practice Room `practice` tips.
+  9 Riffs and melodies (`lesson-riffs`) · 10 Major scales (`lesson-7`) · 11 7th chords (`lesson-8`). Each lesson has
+  Learn steps, Challenge levels and Practice Room `practice` tips.
+- **Songs** are not a lesson (his call): `SONGS` in `tools/lessons.py` -> `songs` in lessons.json (`ALL_SONGS`), played in
+  Practice Room > Songs (`ModeSongs.tsx` + `SongLevel.tsx`). `song_pair()` = a chords level (80% pass) + an unlisted
+  `-piano` twin (the real piano part from a MIDI file in public/songs/, `utils/pianoPart.ts`, no pass mark, hand in the
+  code). `stars` 1-3 per level. Assignment key `g` = a song task (one song, or student's choice with fewest stars;
+  chords / piano / either; `utils/songs.ts`).
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes
   helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.
   Waterfall moves a whole part by octaves as one piece (`timelineShift`); keys lit with the same shift.
-- **Practice Room**: Free play (records, piano roll, Save performance = code/link/.mid, MIDI import with falling notes,
+- **Practice Room**: Free play · Reps · Songs. Free play (records, piano roll, Save performance = code/link/.mid, MIDI import with falling notes,
   Speed/Mute/Track) or **Reps** (`utils/reps.ts`, `ModeReps.tsx`: timed chord-loop/scale drills, clean loops toward a set
   goal, school-week day boxes, step-ups).
 - **Jam Room** (`ModeJam.tsx`, `audio/groove.ts`): backing = Groove (many styles incl. Custom pattern grid), Tracks (audio
@@ -130,5 +133,5 @@ Drills are the means; students making music is the goal.
 - Test hooks (no student data): `window.__play`, `__echo`, `__clicks`, `__groove`, `__trace`.
 
 ## Open items
-- Waiting on his Chromebook tests of recent rounds; Songs lesson waits on his real song charts/tracks.
+- Waiting on his Chromebook tests of recent rounds; Practice Room Songs: more songs wait on his charts and MIDI files; star ratings are first guesses for him to adjust.
 - Not built: About screen with full credits; class-record backend (skipped, his call).

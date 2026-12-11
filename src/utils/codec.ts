@@ -23,6 +23,7 @@ export const FORMAT_VERSION = 1;
 export const DEFAULT_ASSIGNMENT = 'open';
 
 const LABEL_CODES = { off: 0, c: 1, all: 2 } as const;
+const HAND_CODES = ['right', 'left', 'both'] as const;
 const LABEL_NAMES = ['off', 'c', 'all'] as const;
 
 // ---------- Compression (same as SynthLab/AudioPlot) ----------
@@ -81,7 +82,14 @@ export async function encodeSubmission(sub: Submission): Promise<string> {
   // [raw, note labels] and, if the chord shape helper was showing, a third number 1 (older apps ignore it).
   for (const r of sub.results)
     // A third number 1 = played with the chord shapes showing; a fourth = the speed (%) of a slowed-down MIDI song.
-    k[r.levelId] = r.speed ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed] : r.shapes ? [Math.round(r.raw), LABEL_CODES[r.labels], 1] : [Math.round(r.raw), LABEL_CODES[r.labels]];
+    // A fifth = the hand(s) on a song's piano part (1 right, 2 left, 3 both).
+    k[r.levelId] = r.hand
+      ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed ?? 0, HAND_CODES.indexOf(r.hand) + 1]
+      : r.speed
+        ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed]
+        : r.shapes
+          ? [Math.round(r.raw), LABEL_CODES[r.labels], 1]
+          : [Math.round(r.raw), LABEL_CODES[r.labels]];
   const packed: Record<string, unknown> = {
     t: Math.floor(sub.timestamp / 1000),
     k,
@@ -120,7 +128,7 @@ async function decodeV1(body: string, sum: string): Promise<Submission | null> {
       const rawScore = Math.max(0, Math.min(100, Number(v[0]) || 0));
       const labels = LABEL_NAMES[Number(v[1])] ?? 'all';
       const speed = Number(v[3]);
-      return [{ levelId, raw: rawScore, labels, at, ...(v[2] === 1 ? { shapes: true } : {}), ...(speed > 0 && speed < 100 ? { speed: Math.round(speed) } : {}) }];
+      return [{ levelId, raw: rawScore, labels, at, ...(v[2] === 1 ? { shapes: true } : {}), ...(speed > 0 && speed < 100 ? { speed: Math.round(speed) } : {}), ...(HAND_CODES[Number(v[4]) - 1] ? { hand: HAND_CODES[Number(v[4]) - 1] } : {}) }];
     });
     return {
       ...(typeof d.n === 'string' && d.n.trim() ? { name: d.n.trim().slice(0, 60) } : {}),

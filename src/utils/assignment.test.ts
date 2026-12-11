@@ -75,3 +75,13 @@ describe('a Reps drill in a link', () => {
   });
 });
 
+
+describe('song task', () => {
+  it('round-trips one song, or the student’s choice with fewest stars', async () => {
+    const one = (await decodeAssignment(await encodeAssignment({ title: 'S', levels: [], song: { what: 'piano', song: 'ls-imagine' } }), ['ls-imagine']))!;
+    expect(one.song).toEqual({ what: 'piano', song: 'ls-imagine' });
+    expect(openTab(one)).toBe('sandbox');
+    const any = (await decodeAssignment(await encodeAssignment({ title: 'S', levels: [], song: { what: 'either', minStars: 2 } }), []))!;
+    expect(any.song).toEqual({ what: 'either', minStars: 2 });
+  });
+});

@@ -4,7 +4,9 @@ import { bestByLevel, floored, passed } from './grading';
 import lessons from '../data/lessons.json';
 
 export const ALL_LESSONS: Lesson[] = lessons.lessons as unknown as Lesson[];
-export const ALL_LEVELS: Level[] = ALL_LESSONS.flatMap((l) => l.levels);
+/** Songs (Practice Room): the chords level of each song, and its piano part (`<id>-piano`, unlisted) where there is one. */
+export const ALL_SONGS: Level[] = (lessons as unknown as { songs: Level[] }).songs;
+export const ALL_LEVELS: Level[] = [...ALL_LESSONS.flatMap((l) => l.levels), ...ALL_SONGS];
 export const levelInfo = (id: string) => ALL_LEVELS.find((l) => l.id === id);
 
 /** An attempt where every raw score is under this is treated as "obviously not a real try" and left out of the class average. */
@@ -21,6 +23,8 @@ export interface LevelLine {
   shapes?: boolean;
   /** A MIDI song played slowed down (percent). */
   speed?: number;
+  /** A song's piano part: the hand(s) played. */
+  hand?: string;
 }
 
 export interface BatchEntry {
@@ -60,6 +64,7 @@ export function summarize(sub: Submission): { levels: LevelLine[]; headline: num
       labels: r.labels,
       ...(r.shapes ? { shapes: true } : {}),
       ...(r.speed ? { speed: r.speed } : {}),
+      ...(r.hand ? { hand: r.hand } : {}),
     };
   });
   const headline = levels.length ? Math.round(levels.reduce((a, l) => a + l.grade, 0) / levels.length) : null;

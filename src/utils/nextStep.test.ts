@@ -43,3 +43,11 @@ describe('assignment steps', () => {
     expect(assignmentSteps(as, shown, { ...all, repsDone: false }).at(-1)!.done).toBe(false);
   });
 });
+
+describe('song task', () => {
+  it('adds a song step in the Practice Room, done when the song is', () => {
+    const a = { title: 'Song week', levels: [], song: { what: 'chords' as const } };
+    expect(nextStep(a, [], none)).toMatchObject({ mode: 'sandbox', songs: true });
+    expect(nextStep(a, [], { ...none, songDone: true })).toMatchObject({ mode: 'report' });
+  });
+});
