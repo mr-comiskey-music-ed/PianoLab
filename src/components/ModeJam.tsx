@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { GROOVES, Groove, GrooveStyle, TRACKS } from '../audio/groove';
 import { Chord, Diatonic, KEYS, KeyDef, Quality, chordName, chordPcs, detectChord, diatonic, diatonicSevenths, keyById, makeKey, parseChord, parseNumeral, pcName } from '../utils/chords';
-import { KEY_COUNT, pc, pcOf } from '../utils/music';
+import { keyCount, pc, pcOf } from '../utils/music';
 import { MAJOR_SCALE } from '../utils/scales';
 import { textOn } from './ChordStrip';
 import { PianoRoll } from './PianoRoll';
@@ -497,7 +497,7 @@ export function useJam(ctx: ModeCtx, active: boolean): ModeParts {
 
   // Melody mode / Key lock: the key's notes on the keys in view.
   const inKey = new Set(scaleSteps.map((st) => pc(key.tonic + st)));
-  const view = Array.from({ length: KEY_COUNT }, (_, i) => ctx.viewStart + i);
+  const view = Array.from({ length: keyCount() }, (_, i) => ctx.viewStart + i);
   const tint = active && melody ? new Set(view.filter((m) => inKey.has(pc(m)))) : undefined;
   const dim = active && keyLock ? new Set(view.filter((m) => !inKey.has(pc(m)))) : undefined;
   const silence = active && keyLock ? (m: number) => !inKey.has(pc(m)) : undefined;

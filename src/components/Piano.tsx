@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { BLACK_NAMES, KEY_COUNT, isBlack, letterOf, octaveOf } from '../utils/music';
+import { BLACK_NAMES, keyCount, isBlack, letterOf, octaveOf } from '../utils/music';
 import { pitchColor, textOn } from '../utils/colors';
 
 export type KeyMark = 'target' | 'ok' | 'bad';
@@ -31,7 +31,7 @@ export const Piano: React.FC<Props> = ({ start, pressed, lit, forceLabel, marks,
   const root = useRef<HTMLDivElement>(null);
   /** Is this key held by any finger other than `pointerId`? (Gliding over or off it then leaves it sounding.) */
   const heldByOther = (midi: number, pointerId: number) => [...held.current].some(([id, m]) => id !== pointerId && m === midi);
-  const keys = Array.from({ length: KEY_COUNT }, (_, i) => start + i);
+  const keys = Array.from({ length: keyCount() }, (_, i) => start + i);
   const whites = keys.filter((m) => !isBlack(m));
   const wW = 100 / whites.length;
 

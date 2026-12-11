@@ -1,5 +1,5 @@
 import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
-import { KEY_COUNT, isBlack, letterOf } from '../utils/music';
+import { keyCount, isBlack, letterOf } from '../utils/music';
 import { PerfNote } from '../utils/performance';
 import { pitchColor, themeColor, withAlpha } from '../utils/colors';
 
@@ -52,9 +52,9 @@ export function makeRollMap(notes: PerfNote[]) {
 
 /** Left edge and width (0-1 of the piano's width) of a key, laid out exactly like Piano.tsx. */
 export function keyBox(midi: number, start: number): { x: number; w: number } | null {
-  if (midi < start || midi >= start + KEY_COUNT) return null;
+  if (midi < start || midi >= start + keyCount()) return null;
   let whites = 0;
-  for (let m = start; m < start + KEY_COUNT; m++) if (!isBlack(m)) whites++;
+  for (let m = start; m < start + keyCount(); m++) if (!isBlack(m)) whites++;
   const wW = 1 / whites;
   let wi = -1;
   for (let m = start; m <= midi; m++) if (!isBlack(m)) wi++;
@@ -143,7 +143,7 @@ export const PianoRoll: React.FC<{
       const { notes: list, start: s, now: clock } = live.current;
       // Faint lines at every C (left edge of the key), so bars are easy to match to keys.
       g.fillStyle = withAlpha(themeColor('brass'), 0.1);
-      for (let m = s; m < s + KEY_COUNT; m++) {
+      for (let m = s; m < s + keyCount(); m++) {
         if (letterOf(m) !== 'C') continue;
         const k = keyBox(m, s);
         if (k) g.fillRect(Math.round(k.x * W), 0, 1, H);

@@ -1,4 +1,5 @@
-import { Chord, KeyDef, Quality, chordName, keyById, matchesChord, parseChord, voicing } from './chords';
+import { Chord, KeyDef, Quality, chordName, chordPcs, diatonic, keyById, matchesChord, parseChord, smoothestVoicing, voicing } from './chords';
+import type { BarInfo, TimedHit, Timeline } from './patternEngine';
 import { pc, pcOf } from './music';
 import type { PianoSpec } from './pianoPart';
 
@@ -287,17 +288,35 @@ export function unitAt(units: SongUnit[], beat: number): number {
   return -1;
 }
 
-/** Is this unit graded at all? (No-chord bars are skipped for chords and bass.) */
-export const graded = (part: SongPart, u: SongUnit) => part === 'melody' || !!u.chord;
+/**
+ * Songs not on a click (tapped bars) are graded more loosely (his call): a chord played up to half a beat early or late
+ * still counts, and quick passing chords (shorter than a beat) aren't graded at all.
+ */
+export const LOOSE_BEATS = 0.5;
+export const isLoose = (song: Pick<SongChart, 'bars'>) => !!song.bars && song.bars.length >= 2;
+
+/** Is this unit graded at all? (No-chord bars are skipped for chords and bass; loose songs skip passing chords.) */
+export const graded = (part: SongPart, u: SongUnit, loose = false) => (part === 'melody' || !!u.chord) && !(loose && u.len < 1 - 1e-6);
+
+/** The units a moment can count for: the one playing (leaning early), and on loose songs the ones half a beat either side. */
+export function unitsNear(units: SongUnit[], beat: number, loose: boolean): number[] {
+  const early = loose ? LOOSE_BEATS : EARLY_BEATS;
+  const late = loose ? LOOSE_BEATS : 0;
+  const out: number[] = [];
+  units.forEach((u, i) => {
+    if (beat + early >= u.at && beat - late < u.at + u.len) out.push(i);
+  });
+  return out;
+}
 
 /** Final score: the share of graded beats that were right (a half-bar chord counts half a bar). */
-export function songScore(part: SongPart, units: SongUnit[], tallies: UnitTally[]): { raw: number; right: number; total: number } {
+export function songScore(part: SongPart, units: SongUnit[], tallies: UnitTally[], loose = false): { raw: number; right: number; total: number } {
   let got = 0;
   let all = 0;
   let right = 0;
   let total = 0;
   units.forEach((u, i) => {
-    if (!graded(part, u)) return;
+    if (!graded(part, u, loose)) return;
     all += u.len;
     total++;
     const t = tallies[i] ?? emptyTally();
@@ -398,4 +417,29 @@ export function tidyBarTaps(taps: number[], beatsPerBar = 4): { bars: number[]; 
   const bpms = bars.slice(1).map((x, i) => (60 * beatsPerBar) / (x - bars[i]));
   const bpm = (60 * beatsPerBar * (bars.length - 1)) / (bars[bars.length - 1] - bars[0]);
   return { bars, bpm, minBpm: Math.min(...bpms), maxBpm: Math.max(...bpms), filled };
+}
+
+/**
+ * The chords as falling notes (his "less educational" view: the blocks show the keys, so you can do well without
+ * knowing the chords). Each chord moves to the nearest voicing of the next, kept on the keys in view (low..high).
+ */
+export function chartTimeline(units: SongUnit[], key: KeyDef, low: number, high: number, bpm: number, loose = false): Timeline {
+  const dia = diatonic(key);
+  let prev: number[] | null = null;
+  const anchor = low + 12 + 4;
+  const hits: TimedHit[] = [];
+  // One "bar" entry per chord (the waterfall colours each block and draws each change from these).
+  const bars: BarInfo[] = [];
+  units.forEach((u) => {
+    if (!u.chord || !graded('chords', u, loose)) return;
+    const notes: number[] = prev ? smoothestVoicing(prev, u.chord, [low, high], anchor).notes : voicing(u.chord, 0, Math.min(high - 8, low + 12));
+    prev = notes;
+    const pcs = chordPcs(u.chord);
+    const d = dia.find((x) => x.chord.root === u.chord!.root);
+    bars.push({ bar: bars.length, beat: u.at, symbol: u.text, numeral: d?.numeral ?? '', color: d?.color ?? '#66584a' });
+    hits.push({ beat: u.at, dur: u.len, notes, pcs, kind: 'chord', bar: bars.length - 1, chordPcs: pcs });
+  });
+  const end = units.length ? units[units.length - 1].at + units[units.length - 1].len : 4;
+  const nBars = Math.max(1, Math.ceil(end / 4 - 1e-6));
+  return { key, hits, bars, beats: nBars * 4, tempo: bpm };
 }

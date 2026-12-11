@@ -924,6 +924,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     stage,
     sound: selLevel.sound ?? ctx.lesson.sound,
     low: (selLevel.pattern?.octave ?? 0) < 0,
+    wide: isSong,
     navLabel: `Level ${Math.max(0, levels.findIndex((l) => l.id === selLevel.id)) + 1}`,
     lit,
     marks,

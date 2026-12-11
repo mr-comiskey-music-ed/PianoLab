@@ -97,6 +97,8 @@ export interface ModeParts {
   sound?: string;
   /** This screen's part sits an octave low (bass lines): App asks once per visit to press Oct −. */
   low?: boolean;
+  /** The Piano size choice (37 / 49 keys) applies here: Songs levels. */
+  wide?: boolean;
   /** Phones: where you are, for the lesson-menu button ("Step 2", "Level 3"). */
   navLabel?: string;
   /** Jam Room Melody mode: keys to mark with a brass dot (the key's notes). */

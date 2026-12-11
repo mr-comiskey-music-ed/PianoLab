@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { KEY_COUNT, letterOf } from '../utils/music';
+import { keyCount, letterOf } from '../utils/music';
 import { Timeline, beatMs } from '../utils/patternEngine';
 import { HitResult } from '../utils/timing';
 import { themeColor, withAlpha } from '../utils/colors';
@@ -50,7 +50,7 @@ export const Waterfall: React.FC<{
       const lineY = H - 6;
       const accent = themeColor('brass');
       // Key guides: faint lines between keys, stronger at every C.
-      for (let m = L.viewStart; m < L.viewStart + KEY_COUNT; m++) {
+      for (let m = L.viewStart; m < L.viewStart + keyCount(); m++) {
         const k = keyBox(m, L.viewStart);
         if (!k || letterOf(m).length > 1) continue;
         g.fillStyle = letterOf(m) === 'C' ? withAlpha(accent, 0.16) : 'rgba(255,255,255,0.04)';
@@ -150,7 +150,7 @@ export const Waterfall: React.FC<{
             // Anything still off the keys (a chord wider than the view) is drawn on the same letter in view.
             let m = n + shift;
             while (m < L.viewStart) m += 12;
-            while (m >= L.viewStart + KEY_COUNT) m -= 12;
+            while (m >= L.viewStart + keyCount()) m -= 12;
             const k = keyBox(m, L.viewStart);
             if (!k) continue;
             g.fillStyle = withAlpha(color, alpha);
@@ -199,7 +199,7 @@ export function viewShift(notes: number[], viewStart: number): number {
   let best = 0;
   let bestIn = -1;
   for (const s of [0, -12, 12, -24, 24, -36, 36]) {
-    const n = notes.filter((m) => m + s >= viewStart && m + s < viewStart + KEY_COUNT).length;
+    const n = notes.filter((m) => m + s >= viewStart && m + s < viewStart + keyCount()).length;
     if (n > bestIn) {
       best = s;
       bestIn = n;

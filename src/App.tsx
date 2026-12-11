@@ -34,7 +34,7 @@ import { useScreenKind } from './utils/screen';
 import { useJam } from './components/ModeJam';
 import { Labels, ModeCtx, NoteEvent } from './components/modeTypes';
 import { LevelResult } from './types';
-import { DEFAULT_START, KEY_COUNT, clampStart, inView, letterOf, noteName, startFor } from './utils/music';
+import { DEFAULT_START, KEY_COUNT, clampStart, keyCount, setKeyCount, inView, letterOf, noteName, startFor } from './utils/music';
 import { LearnProgress, WorkSnapshot, clearSaved, hasWork, loadLatency, loadSaved, writeSaved } from './utils/autosave';
 import lessonsData from './data/lessons.json';
 import { Lesson } from './types';
@@ -48,6 +48,29 @@ const octColor = (n: number) =>
   n <= 0 ? '' : n === 1 ? 'oct-1' : n === 2 ? 'oct-2' : 'oct-3';
 
 const LESSONS = (lessonsData.lessons as unknown as Lesson[]);
+
+/** Piano size (right panel; Songs, Practice Room and Jam Room). Outside App on purpose: right panel controls must be. */
+const PianoSizePanel: React.FC<{ size: number; onSize: (n: number) => void }> = ({ size, onSize }) => (
+  <div className="mb-3 flex flex-col gap-1" data-testid="piano-size">
+    <span className="h text-[12px] uppercase tracking-wide text-wal3">Piano size</span>
+    <div className="flex gap-1">
+      {[25, 37, 49].map((n) => (
+        <button
+          key={n}
+          className={`btn flex-1 px-1 py-1 text-[13px] ${size === n ? 'btn-brass' : ''}`}
+          aria-pressed={size === n}
+          onClick={(e) => {
+            onSize(n);
+            e.currentTarget.blur();
+          }}
+          data-testid={`piano-size-${n}`}
+        >
+          {n} keys
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 type Mode = 'learn' | 'challenge' | 'sandbox' | 'jam' | 'report';
 const engine = AudioEngine.get();
@@ -137,6 +160,19 @@ export default function App() {
   const [latencySkipped, setLatencySkipped] = useState(false);
   // Phones (a nice-to-have): sideways = compact layout with pull-out drawers; upright = "turn your phone sideways".
   const screen = useScreenKind();
+  /** Piano size (his call: Songs, Practice Room and Jam Room only; computers only; not saved). */
+  const [pianoSize, setPianoSize] = useState(25);
+  const [challengeWide, setChallengeWide] = useState(false);
+  const wideOk = screen === 'full' && (mode === 'sandbox' || mode === 'jam' || (mode === 'challenge' && challengeWide));
+  const keysOn = wideOk ? pianoSize : KEY_COUNT;
+  setKeyCount(keysOn);
+  // A bigger piano starts at C2 (37 keys = C2-C5, 49 = C2-C6); back to 25 keys, back to C3-C5.
+  const keysWas = useRef(keysOn);
+  useEffect(() => {
+    if (keysWas.current === keysOn) return;
+    keysWas.current = keysOn;
+    setViewStart(keysOn > KEY_COUNT ? 36 : DEFAULT_START);
+  }, [keysOn]);
   const phone = screen === 'phone';
   const compact = screen !== 'full';
   const [drawer, setDrawer] = useState<null | 'left' | 'right'>(null);
@@ -320,7 +356,7 @@ export default function App() {
   /** Octaves away from the home view (C3-C5): + is up, - is down. */
   const octShift = Math.round((viewStart - DEFAULT_START) / 12);
 
-  const midiStatus = useInputs({ noteOn: (m, v, s) => noteOn(m, v, s), noteOff: (m) => noteOff(m), octave }, viewStart);
+  const midiStatus = useInputs({ noteOn: (m, v, s) => noteOn(m, v, s), noteOff: (m) => noteOff(m), octave }, viewStart + (keysOn > KEY_COUNT ? 12 : 0));
 
   // ---- Modes ----
   // ---- Assignment steps (his request: lesson by lesson Learn then Challenges, then Reps, then the Jam Room, then the code;
@@ -411,6 +447,7 @@ export default function App() {
   };
   const learn = useLearn(ctx);
   const challenge = useChallenge(ctx, mode === 'challenge');
+  useEffect(() => setChallengeWide(!!challenge.wide), [challenge.wide]);
   // The Practice Room has two halves: Free play (record, import MIDI) and Reps (drills with a practice log).
   const sandbox = useSandbox(ctx, mode === 'sandbox' && !repsOn);
   const reps = useReps(ctx, mode === 'sandbox' && repsOn);
@@ -508,7 +545,7 @@ export default function App() {
 
   /** Notes sounding (play back / scrubbing) that are off the 25 keys on screen: flash the Oct button that would show them. */
   const litList = parts.lit ? [...parts.lit] : [];
-  const offAbove = litList.some((m) => m >= viewStart + KEY_COUNT);
+  const offAbove = litList.some((m) => m >= viewStart + keyCount());
   const offBelow = litList.some((m) => m < viewStart);
 
 
@@ -787,7 +824,7 @@ export default function App() {
             )}
             {octDown}
             <span className="h w-20 text-center text-[14px]" data-testid="range">
-              {noteName(viewStart)}–{noteName(viewStart + KEY_COUNT - 1)}
+              {noteName(viewStart)}–{noteName(viewStart + keyCount() - 1)}
             </span>
             {octUp}
             {(offAbove || offBelow) && (
@@ -868,7 +905,14 @@ export default function App() {
               void pickSound('custom');
               setCustomOpen(true);
             }}
-            top={teacher ? <TeacherPanel show={teacherShow} onChange={setTeacherShow} onExit={stopTeacher} /> : undefined}
+            top={
+              teacher || wideOk ? (
+                <>
+                  {teacher && <TeacherPanel show={teacherShow} onChange={setTeacherShow} onExit={stopTeacher} />}
+                  {wideOk && <PianoSizePanel size={pianoSize} onSize={setPianoSize} />}
+                </>
+              ) : undefined
+            }
           />
         </aside>
       </div>

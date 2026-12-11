@@ -831,3 +831,16 @@ About page; no composition rubric):
 - Song start screen, his call ("listing out the full chord progression is silly… too cluttered"): the chords used, once
   each, as big coloured chips with numerals (bass: the roots); one short line ("Any rhythm, any inversion · 80% to
   pass"); shorter blurbs. Piano part: one line ("Half timing, half right notes · no pass mark").
+
+## Piano size; song strip; falling chords; looser grading for live songs
+- Piano size (his OK, "only in this songs area, the Practice Room, and the Jam Room"): 25 / 37 / 49 keys in the right
+  panel there (computers only, not saved). `keyCount()`/`setKeyCount()` in utils/music.ts (App sets it every render;
+  Learn and the other Challenges stay 25). Bigger sizes start at C2 (49 = C2-C6); typing keys still start at C3.
+  "Both hands" on a piano part opens when the part fits the size picked (Let It Be and Imagine fit 49).
+- Song run screen: the whole progression laid out left to right sliding under a fixed playhead (`ProgressionStrip`),
+  bar numbers, section labels, green/red edges on chords already played. Start screen "Show: Chord names | Falling
+  notes (easier, but you learn less)": falling notes = each chord moving smoothly to the next (`chartTimeline`), keys lit.
+- Loose grading on songs not on a click (tapped bars): a chord up to half a beat early or late counts, and quick
+  passing chords (under a beat, e.g. Lean On Me's C Dm Em walk-ups) aren't graded (shown dimmer).
+- Let It Be: the verses' last bar is now just [F C] (his call).
+- Browser tests can fake YouTube now: scratch `yt-stub.js` defines `window.YT` in an init script.

@@ -1,4 +1,5 @@
 import { KeyDef } from './chords';
+import { keyCount } from './music';
 import { MidiImport } from './midiImport';
 import { MidiSong, midiTimeline, pickPart } from './midiSong';
 import { PerfNote } from './performance';
@@ -52,10 +53,10 @@ export function firstBar(notes: PerfNote[], bpm: number, beats = 4): number {
 
 export const handNotes = (notes: PerfNote[], split: number, hand: Hand) => notes.filter((n) => hand === 'both' || (hand === 'right' ? n.m >= split : n.m < split));
 
-/** Does this hand fit on 25 keys (two octaves) without moving the view? */
-export function handFits(notes: PerfNote[], split: number, hand: Hand): boolean {
+/** Does this hand fit on the keys on screen (25 = two octaves; more with a bigger Piano size) without moving the view? */
+export function handFits(notes: PerfNote[], split: number, hand: Hand, keys = keyCount()): boolean {
   const ms = handNotes(notes, split, hand).map((n) => n.m);
-  return ms.length > 0 && Math.max(...ms) - Math.min(...ms) <= 24;
+  return ms.length > 0 && Math.max(...ms) - Math.min(...ms) <= keys - 1;
 }
 
 /** Shift the part so the MIDI's `bar1` is the song's beat 0. */

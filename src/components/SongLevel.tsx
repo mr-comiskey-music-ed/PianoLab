@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Level } from '../types';
 import { chordName, diatonic, keyById, pcName } from '../utils/chords';
-import { pc } from '../utils/music';
-import { SongPart, SongUnit, UnitTally, chordOk, emptyTally, graded, melodyOk, melodyPcs, parseChart, songClock, songScore, unitAt } from '../utils/song';
+import { keyCount, pc } from '../utils/music';
+import { SongPart, SongUnit, UnitTally, isLoose, unitsNear, chordOk, emptyTally, graded, melodyOk, melodyPcs, parseChartFull, chartTimeline, songClock, songScore, unitAt } from '../utils/song';
 import { JAM_MODES, sameFamily } from './ModeJam';
 import { ModeCtx } from './modeTypes';
 import { StageBox } from './StageRow';
@@ -24,6 +24,70 @@ const PART_TEXT: Record<SongPart, { play: string; rule: string; result: string }
 };
 /** If the video's time jumps more than this from where it should be, the student moved it: the run stops. */
 const JUMP_S = 2;
+
+/** How much of the song the strip shows: beats behind the playhead and ahead of it. */
+const STRIP_BACK = 4;
+const STRIP_AHEAD = 14;
+
+/**
+ * The whole progression laid out left to right, sliding under a fixed playhead (his request): what's playing now sits
+ * on the line, what's coming slides in from the right. Bar numbers and section labels ride along; chords already played
+ * get a green or red edge.
+ */
+const ProgressionStrip: React.FC<{
+  units: SongUnit[];
+  sections: { name: string; unit: number }[];
+  beatNow: number;
+  beats: number;
+  colorOf: (u: SongUnit) => string;
+  label: (u: SongUnit) => string;
+  numeral: (u: SongUnit) => string;
+  graded: (i: number) => boolean;
+  done: (i: number) => boolean;
+}> = ({ units, sections, beatNow, beats, colorOf, label, numeral, graded: isGraded, done }) => {
+  const span = STRIP_BACK + STRIP_AHEAD;
+  const x = (beat: number) => `${((beat - beatNow + STRIP_BACK) / span) * 100}%`;
+  const w = (len: number) => `calc(${(len / span) * 100}% - 4px)`;
+  const inView = (a: number, b: number) => b > beatNow - STRIP_BACK - 1 && a < beatNow + STRIP_AHEAD + 1;
+  const end = units.length ? units[units.length - 1].at + units[units.length - 1].len : 0;
+  const barLines = [];
+  for (let b = Math.max(0, Math.floor((beatNow - STRIP_BACK) / beats) * beats); b <= Math.min(end, beatNow + STRIP_AHEAD); b += beats) barLines.push(b);
+  return (
+    <div className="relative h-[124px] w-full overflow-hidden bg-fall/85" data-testid="song-strip">
+      {barLines.map((b) => (
+        <div key={b} className="absolute inset-y-0 border-l border-line2/40" style={{ left: x(b) }}>
+          <span className="h absolute left-1 top-0.5 text-[11px] text-line2/80">{b / beats + 1}</span>
+        </div>
+      ))}
+      {sections.map((sec) =>
+        sec.unit < units.length && inView(units[sec.unit].at, units[sec.unit].at + 1) ? (
+          <span key={sec.unit} className="h absolute top-0.5 ml-6 rounded bg-brass px-1.5 text-[12px] text-panel" style={{ left: x(units[sec.unit].at) }}>
+            {sec.name}
+          </span>
+        ) : null,
+      )}
+      {units.map((u, i) => {
+        if (!u.chord || !inView(u.at, u.at + u.len)) return null;
+        const past = beatNow >= u.at + u.len;
+        const now = beatNow >= u.at && !past;
+        const mark = past && isGraded(i) ? (done(i) ? 'ring-4 ring-[#7fb04f]' : 'ring-4 ring-[#c0574f] opacity-60') : '';
+        return (
+          <div
+            key={i}
+            className={`h absolute top-6 flex h-[88px] flex-col justify-center overflow-hidden rounded-lg px-2 leading-none text-panel shadow ${now ? 'ring-4 ring-panel' : ''} ${mark} ${isGraded(i) ? '' : 'opacity-70'}`}
+            style={{ left: `calc(${x(u.at)} + 2px)`, width: w(u.len), background: colorOf(u) }}
+            data-testid={now ? 'song-now' : undefined}
+          >
+            <span className={u.len >= 2 ? 'text-[36px]' : u.len >= 1 ? 'text-[22px]' : 'text-[14px]'}>{label(u)}</span>
+            {u.len >= 1 && <span className="mt-1 text-[13px] opacity-90">{numeral(u)}</span>}
+          </div>
+        );
+      })}
+      {/* The playhead: now. */}
+      <div className="pointer-events-none absolute inset-y-0 w-1 -translate-x-1/2 bg-brass shadow-[0_0_8px_rgba(0,0,0,0.6)]" style={{ left: `${(STRIP_BACK / span) * 100}%` }} />
+    </div>
+  );
+};
 
 export interface SongDone {
   right: number;
@@ -80,8 +144,17 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const viewRef = useRef(ctx.viewStart);
   viewRef.current = ctx.viewStart;
   const beats = song?.beats ?? 4;
-  const units: SongUnit[] = useMemo(() => (song ? parseChart(song.chart, beats) : []), [song, beats]);
+  const loose = !!song && isLoose(song);
+  const parsedChart = useMemo(() => (song ? parseChartFull(song.chart, beats) : { units: [], sections: [] }), [song, beats]);
+  const units: SongUnit[] = parsedChart.units;
+  /** Chords: the scrolling chord strip (default), or falling notes (the blocks show the keys: less to learn from). */
+  const [view, setView] = useState<'strip' | 'falling'>('strip');
   const key = keyById(song?.key ?? 'C');
+  const falling = song?.part === 'chords' && view === 'falling';
+  const fallTimeline = useMemo(
+    () => (falling && song ? chartTimeline(units, keyById(song.key), ctx.viewStart, ctx.viewStart + keyCount() - 1, song.bpm, isLoose(song)) : null),
+    [falling, song, units, ctx.viewStart],
+  );
   const scale = useMemo(() => (song ? melodyPcs(song, song.scale ? JAM_MODES.find((m) => m.id === song.scale)?.steps : undefined) : []), [song]);
   const videoId = song ? youTubeId(song.video) : null;
   const control = useRef<YTControl | null>(null);
@@ -134,16 +207,21 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   /** Mark the unit a moment belongs to, from what's held (chords) or the key just pressed (bass, melody). */
   const judgeUnit = (beat: number, pressed?: number) => {
     if (!song || !runningRef.current || isPiano) return;
+    if (song.part !== 'melody') {
+      // Chords and bass: the unit playing now, and on loose songs the ones just before and after too.
+      for (const i of unitsNear(units, beat, loose)) {
+        const u = units[i];
+        const t = (tallies.current[i] ??= emptyTally());
+        if (!u.chord || t.ok) continue;
+        if (song.part === 'chords' ? chordOk(ctx.getHeld(), u.chord) : pressed !== undefined && pc(pressed) === u.chord.root) t.ok = true;
+      }
+      return;
+    }
     const i = unitAt(units, beat);
     if (i < 0) return;
-    const u = units[i];
     const t = (tallies.current[i] ??= emptyTally());
-    if (song.part === 'chords') {
-      if (u.chord && !t.ok && chordOk(ctx.getHeld(), u.chord)) t.ok = true;
-    } else if (pressed !== undefined) {
-      if (song.part === 'bass') {
-        if (u.chord && pc(pressed) === u.chord.root) t.ok = true;
-      } else {
+    if (pressed !== undefined) {
+      {
         t.notes++;
         if (scale.includes(pc(pressed))) t.inKey++;
       }
@@ -179,14 +257,15 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       const rep = c.time();
       const est = videoNow(now);
       const pianoTick = (beat: number) => {
-        if (!judge.current || !timeline) return;
-        judge.current.tick(videoNow(now) * 1000);
+        const tl = judge.current ? timeline : fallTimeline;
+        if (!tl) return;
+        judge.current?.tick(videoNow(now) * 1000);
         // The keys of the notes now falling onto the line light up, in the octave the blocks show them.
-        const h = timeline.hits.find((x) => beat >= x.beat - 0.1 && beat < x.beat + x.dur * 0.9);
+        const h = tl.hits.find((x) => beat >= x.beat - 0.1 && beat < x.beat + x.dur * 0.9);
         const k = h ? h.notes.join() : '';
         if (k !== litKey) {
           litKey = k;
-          const shift = timelineShift(timeline.hits, viewRef.current);
+          const shift = timelineShift(tl.hits, viewRef.current);
           setLit(h ? new Set(h.notes.map((n) => n + shift)) : undefined);
         }
       };
@@ -228,13 +307,13 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
           finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano' });
           return;
         }
-        const s = songScore(song.part, units, tallies.current);
+        const s = songScore(song.part, units, tallies.current, loose);
         finishRef.current(s.raw, { right: s.right, total: s.total, part: song.part });
       }
     }, 25);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, song, units, clicks, timeline]);
+  }, [running, song, units, clicks, timeline, fallTimeline]);
   // Leaving the level or the tab: stop the video.
   useEffect(
     () => () => {
@@ -313,7 +392,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   // The start screen: each chord once, in the order it first comes (bass: each root once).
   const used = units.filter((u, i) => u.chord && units.findIndex((x) => (song.part === 'bass' ? x.chord?.root === u.chord!.root : x.text === u.text)) === i);
   const done = (i: number) => (song.part === 'melody' ? melodyOk(tallies.current[i] ?? emptyTally()) : !!tallies.current[i]?.ok);
-  const sofar = units.map((u, i) => ({ u, i })).filter(({ u, i }) => graded(song.part, u) && (cur < 0 ? beatNow >= u.at + u.len : i < cur));
+  const sofar = units.map((u, i) => ({ u, i })).filter(({ u, i }) => graded(song.part, u, loose) && (cur < 0 ? beatNow >= u.at + u.len : i < cur));
   const right = sofar.filter(({ i }) => done(i)).length;
   const toGo = Math.ceil(-beatNow);
 
@@ -367,42 +446,37 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   ) : running ? (
     <div className="relative h-full w-full overflow-hidden" data-testid="song-run">
       {video}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-2 p-3">
-        {/* One square per graded bar: green right, red missed, grey still to come. */}
-        <div className="flex max-w-full flex-wrap justify-center gap-[3px]" data-testid="song-marks">
-          {units.map((u, i) =>
-            graded(song.part, u) ? (
-              <span key={i} className={`h-2.5 w-2.5 rounded-sm ${i === cur ? 'bg-brass' : (cur < 0 ? beatNow >= u.at + u.len : i < cur) ? (done(i) ? 'bg-[#7fb04f]' : 'bg-[#c0574f]') : 'bg-muted'}`} />
-            ) : null,
-          )}
+      {falling && fallTimeline ? (
+        <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px] z-10">
+          <Waterfall timeline={fallTimeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow()) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={[]} />
         </div>
-        {beatNow < 0 ? (
+      ) : song.part === 'melody' ? (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
+          <div className="h rounded-md bg-fall/80 px-3 py-1 text-[22px] text-panel">Melody in {key.label}</div>
+        </div>
+      ) : (
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2">
+          <ProgressionStrip
+            units={units}
+            sections={parsedChart.sections}
+            beatNow={beatNow}
+            beats={beats}
+            colorOf={colorOf}
+            label={label}
+            numeral={(u) => (u.chord ? (diatonic(key).find((d) => sameFamily(d.chord, u.chord!))?.numeral ?? '') : '')}
+            graded={(i) => graded(song.part, units[i], loose)}
+            done={done}
+          />
+        </div>
+      )}
+      {beatNow < 0 && (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center">
           <div className="h rounded-xl bg-fall/85 px-5 py-2 text-center text-panel" data-testid="song-countdown">
             <div className="text-[15px] text-line2">{text.play}{song.part === 'melody' ? ` in ${key.label}` : ''}</div>
             <div className="text-[44px] leading-none">{toGo <= beats ? toGo : 'Get ready'}</div>
           </div>
-        ) : (
-          <div className="flex items-end gap-2" data-testid="song-bars">
-            {units.slice(Math.max(0, cur), Math.max(0, cur) + 4).map((u, k) => {
-              const i = Math.max(0, cur) + k;
-              const now = i === cur;
-              const prog = now ? Math.min(1, Math.max(0, (beatNow + 0.25 - u.at) / u.len)) : 0;
-              return (
-                <div
-                  key={i}
-                  className={`h relative overflow-hidden rounded-lg text-center text-panel shadow ${now ? 'px-5 py-2 text-[40px] ring-2 ring-brass' : 'px-3 py-1 text-[22px] opacity-80'}`}
-                  style={{ background: colorOf(u) }}
-                  data-testid={now ? 'song-now' : undefined}
-                >
-                  {label(u)}
-                  {now && <span className="absolute bottom-0 left-0 h-1.5 bg-panel/80" style={{ width: `${prog * 100}%` }} />}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {song.part === 'melody' && beatNow >= 0 && <div className="h rounded-md bg-fall/80 px-2 py-0.5 text-[14px] text-line2">Melody in {key.label}</div>}
-      </div>
+        </div>
+      )}
       <div className="absolute bottom-2 right-3 z-10 flex items-center gap-3">
         <span className="h rounded-md bg-fall/85 px-2 py-1 text-[15px] text-panel" data-testid="song-score">
           {right} of {sofar.length} bars
@@ -462,7 +536,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
                         setHand(h);
                         e.currentTarget.blur();
                       }}
-                      title={ok ? undefined : 'Both hands are too far apart for 25 keys on this song'}
+                      title={ok ? undefined : `Both hands are too far apart for ${keyCount()} keys on this song`}
                       data-testid={`song-hand-${h}`}
                     >
                       {HAND_LABEL[h]}
@@ -472,7 +546,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
               </div>
               {midiErr ? <div className="text-panel">{midiErr}</div> : !midi ? <div>Loading the piano part…</div> : null}
               <div className="text-[14px]">
-                Half timing, half right notes · no pass mark{midi && !fits('both') ? ' · both hands don’t fit on 25 keys here' : ''}
+                Half timing, half right notes · no pass mark{midi && !fits('both') ? ` · both hands need ${handFits(midi.notes, midi.split, 'both', 49) ? 'a bigger Piano size (right panel)' : 'more than 49 keys'}` : ''}
               </div>
             </div>
           ) : (
@@ -495,6 +569,31 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
               <div className="text-[14px]">
                 {text.rule} · {level.pass}% to pass
               </div>
+              {song.part === 'chords' && (
+                <div className="flex items-center gap-1 text-[13px]" role="radiogroup" aria-label="What to show" data-testid="song-view">
+                  <span className="mr-1">Show:</span>
+                  {(
+                    [
+                      ['strip', 'Chord names'],
+                      ['falling', 'Falling notes (easier, but you learn less)'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      key={v}
+                      role="radio"
+                      aria-checked={view === v}
+                      className={`btn px-2 py-0.5 text-[13px] ${view === v ? 'btn-brass' : 'btn-dark'}`}
+                      onClick={(e) => {
+                        setView(v);
+                        e.currentTarget.blur();
+                      }}
+                      data-testid={`song-view-${v}`}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
           <label className="flex items-center gap-2 text-[14px] text-line2">
@@ -510,5 +609,5 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     </div>
   );
 
-  return { stage, running, lit: isPiano ? lit : undefined, stop: () => { control.current?.pause(); stop(); } };
+  return { stage, running, lit: isPiano || falling ? lit : undefined, stop: () => { control.current?.pause(); stop(); } };
 }
