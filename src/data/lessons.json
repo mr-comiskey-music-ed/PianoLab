@@ -7901,7 +7901,7 @@
       "levels": [
         {
           "id": "ls-lean-on-me",
-          "title": "Lean On Me (Bill Withers)",
+          "title": "Lean On Me - Bill Withers",
           "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
@@ -7954,7 +7954,7 @@
         },
         {
           "id": "ls-stay-with-me",
-          "title": "Stay With Me (Sam Smith)",
+          "title": "Stay With Me - Sam Smith",
           "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
@@ -7972,7 +7972,7 @@
         },
         {
           "id": "ls-let-it-be",
-          "title": "Let It Be (The Beatles)",
+          "title": "Let It Be - The Beatles",
           "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
@@ -8025,7 +8025,7 @@
         },
         {
           "id": "ls-let-it-be-piano",
-          "title": "Let It Be (The Beatles): piano part",
+          "title": "Let It Be - The Beatles · piano part",
           "blurb": "Play the real piano part (intro, verse and chorus so far).",
           "type": "song",
           "octave": "any",
@@ -8033,6 +8033,7 @@
           "labels": "c",
           "prompts": [],
           "song": {
+            "unlisted": true,
             "video": "QDYfEBY9NM4",
             "beat1": 0.03,
             "bpm": 73.03,
@@ -8084,7 +8085,7 @@
         },
         {
           "id": "ls-imagine",
-          "title": "Imagine (John Lennon)",
+          "title": "Imagine - John Lennon",
           "blurb": "Play the chords with the band.",
           "type": "song",
           "octave": "any",
@@ -8140,7 +8141,7 @@
         },
         {
           "id": "ls-imagine-piano",
-          "title": "Imagine (John Lennon): piano part",
+          "title": "Imagine - John Lennon · piano part",
           "blurb": "Play the real piano part.",
           "type": "song",
           "octave": "any",
@@ -8148,6 +8149,7 @@
           "labels": "c",
           "prompts": [],
           "song": {
+            "unlisted": true,
             "video": "rAn-AWXtHv0",
             "beat1": 1.06,
             "bpm": 75.54,

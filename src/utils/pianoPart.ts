@@ -1,9 +1,10 @@
-import { KeyDef } from './chords';
+import { KeyDef, chordPcs, diatonic, pcName } from './chords';
 import { keyCount } from './music';
 import { MidiImport } from './midiImport';
 import { MidiSong, midiTimeline, pickPart } from './midiSong';
 import { PerfNote } from './performance';
-import { Timeline } from './patternEngine';
+import { BarInfo, Timeline } from './patternEngine';
+import type { SongUnit } from './song';
 
 /**
  * Songs with a piano part (his Imagine request): besides the chords, a song can come with a MIDI file of the real piano
@@ -70,4 +71,58 @@ export function pianoTimeline(notes: PerfNote[], bpm: number, key: KeyDef, opts:
   const part = shiftToBar1(handNotes(notes, opts.split, opts.hand), bpm, opts.bar1, opts.beats);
   const song: MidiSong = { part, band: [], drums: [], bpm, key, partName: '' };
   return midiTimeline(song, bpm);
+}
+
+/**
+ * Name the piano part's chords from the song's chord chart (his call: chords read from the MIDI alone were all over the
+ * place, "Am7/G", "Dm9/F"), made more exact by what the piano really plays in each chart chord: a 7th held for at least
+ * half of the chord makes it a 7th chord (C -> Cmaj7), and a chord tone other than the root in the bass at the
+ * start makes it a slash chord (C/E). Anything else (passing notes, runs) is left out of the name.
+ */
+export function chartChordName(u: SongUnit, notes: { m: number; beat: number; len: number }[], flats = false): string {
+  const c = u.chord;
+  if (!c) return '';
+  const start = u.at;
+  const end = u.at + u.len;
+  const tones = chordPcs(c);
+  const held = new Map<number, number>();
+  for (const n of notes) {
+    const o = Math.min(end, n.beat + n.len) - Math.max(start, n.beat);
+    if (o > 0) held.set(((n.m % 12) + 12) % 12, (held.get(((n.m % 12) + 12) % 12) ?? 0) + o);
+  }
+  let name = u.text;
+  const plain = !/[0-9/]|maj|sus|add|dim|°|ø|\+/.test(u.text);
+  if (plain) {
+    const has = (step: number) => (held.get((c.root + step) % 12) ?? 0) >= u.len * 0.5;
+    const minor = c.quality === 'min';
+    if (c.quality === 'maj' && has(11)) name = `${u.text}maj7`;
+    else if (c.quality === 'maj' && has(10)) name = `${u.text}7`;
+    else if (minor && has(10)) name = `${u.text}7`;
+    // The bass: the lowest note sounding near the chord's start.
+    const early = notes.filter((n) => n.beat < start + Math.min(1, u.len / 2) && n.beat + n.len > start + 0.05);
+    if (early.length) {
+      const low = ((Math.min(...early.map((n) => n.m)) % 12) + 12) % 12;
+      if (low !== c.root && tones.includes(low)) name = `${name}/${pcName(low, flats)}`;
+    }
+  }
+  return name;
+}
+
+/** The piano part's waterfall labelled and coloured by the chart's chords (one entry per chart chord). */
+export function labelFromChart(t: Timeline, units: SongUnit[], allNotes: PerfNote[], bpm: number, bar1: number, key: KeyDef, beatsPerBar = 4): Timeline {
+  if (!units.length) return t;
+  const bm = 60000 / bpm;
+  const off = (bar1 - 1) * beatsPerBar;
+  const notes = allNotes.map((n) => ({ m: n.m, beat: n.t / bm - off, len: n.d / bm }));
+  const dia = diatonic(key);
+  const bars: BarInfo[] = units.map((u, i) => {
+    const d = u.chord ? dia.find((x) => x.chord.root === u.chord!.root) : undefined;
+    return { bar: i, beat: u.at, symbol: chartChordName(u, notes, key.flats), numeral: d?.numeral ?? '', color: d?.color ?? (u.chord ? '#66584a' : '#3a2f24') };
+  });
+  const at = (beat: number) => {
+    const b = beat + 0.1;
+    const i = units.findIndex((u) => b >= u.at && b < u.at + u.len);
+    return i < 0 ? (b < units[0].at ? 0 : units.length - 1) : i;
+  };
+  return { ...t, bars, hits: t.hits.map((h) => ({ ...h, bar: at(h.beat) })) };
 }

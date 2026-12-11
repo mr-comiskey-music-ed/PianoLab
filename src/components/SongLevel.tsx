@@ -12,7 +12,7 @@ import { Waterfall, timelineShift } from './Waterfall';
 import { Level as LevelT } from '../types';
 import { readMidiFile } from '../utils/midiImport';
 import { PerfNote } from '../utils/performance';
-import { HAND_LABEL, Hand, autoSplit, firstBar, handFits, pianoNotes, pianoTimeline } from '../utils/pianoPart';
+import { HAND_LABEL, Hand, labelFromChart, autoSplit, firstBar, handFits, pianoNotes, pianoTimeline } from '../utils/pianoPart';
 import { beatMs } from '../utils/patternEngine';
 import { HitResult, TimingJudge, summarize } from '../utils/timing';
 
@@ -155,7 +155,9 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       const t = pianoTimeline(midi.notes, midi.bpm, keyById(song.key), { bar1: midi.bar1, split: midi.split, hand: useHand, beats: song.beats });
       // The piano part stops where the chart does (the tapped timing goes no further).
       const end = units.length ? units[units.length - 1].at + units[units.length - 1].len : Infinity;
-      return { ...t, hits: t.hits.filter((h) => h.beat >= -0.01 && h.beat < end - 0.01) };
+      const cut = { ...t, hits: t.hits.filter((h) => h.beat >= -0.01 && h.beat < end - 0.01) };
+      // Labels and colours from the chord chart, made exact by what the piano plays (both hands).
+      return labelFromChart(cut, units, midi.notes, midi.bpm, midi.bar1, keyById(song.key), song.beats);
     },
     [midi, song, useHand, units],
   );

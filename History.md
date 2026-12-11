@@ -856,3 +856,12 @@ About page; no composition rubric):
 - Stopping a song early (his call): after 12 bars, Stop becomes "■ Stop and get my score" and scores the chords (or
   piano notes) played so far; the result says "stopped after N bars". Before 12 bars, Stop just stops. The counts now
   say "chords" (a bar can hold several) instead of "bars", except for melodies.
+
+## Song names; piano part folded into its song; piano chords named from the chart
+- Songs listed "Song Name - Artist Name". A song's piano part is no longer its own row (`unlisted` level): the start
+  screen's "The chords | The piano part" toggle opens it (ids unchanged, so codes still work).
+- Piano part chord names (his report: read from the MIDI alone they were "all over the place"): now the chart's chords,
+  made exact by what the piano plays (`chartChordName` in utils/pianoPart.ts): a 7th held for half the chord makes it a
+  7th chord, a chord tone in the bass at the start makes a slash chord. Imagine: C Cmaj7 F … F Am/E Dm7 F/C G G … F G C
+  E7; Let It Be: C G Am Fmaj7 C G F C.
+- He isn't sure the piano part belongs in Challenges at all; asked where it should live (Practice Room or Jam Room).

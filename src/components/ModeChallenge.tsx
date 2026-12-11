@@ -574,10 +574,11 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
       </div>
       <div className={`flex flex-col ${levels.some((v) => v.section) ? "gap-px" : "gap-0.5"}`}>
         {levels.map((l, k) => {
+          if (l.unlisted) return null;
           const r = bestResult(l.id);
           // With section headings (Chord rhythms) the rows get a little slimmer so the list still fits a Chromebook.
           const sections = levels.some((v) => v.section);
-          const sel = l.id === selected;
+          const sel = l.id === selected || `${l.id}-piano` === selected;
           const head = l.section && l.section !== levels[k - 1]?.section ? l.section : null;
           return (
             <Fragment key={l.id}>
@@ -595,7 +596,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
             >
               {/* One line per level ("1 · Name C, F and G"), so a lesson with 6 levels still fits a Chromebook screen. */}
               <span className="min-w-0 text-[14px] font-semibold leading-tight text-wal3">
-                <span className="h mr-1 text-[12px] text-muted">{k + 1} ·</span>
+                <span className="h mr-1 text-[12px] text-muted">{levels.filter((v, j) => j <= k && !v.unlisted).length} ·</span>
                 {l.title}
               </span>
               <span className={`h shrink-0 ${r ? 'text-[13px]' : 'text-[11px]'} ${r && passed(r.raw, l) ? 'text-good' : 'text-muted'}`}>
@@ -926,7 +927,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     sound: selLevel.sound ?? ctx.lesson.sound,
     low: (selLevel.pattern?.octave ?? 0) < 0,
     wide: isSong,
-    navLabel: `Level ${Math.max(0, levels.findIndex((l) => l.id === selLevel.id)) + 1}`,
+    navLabel: `Level ${Math.max(0, levels.filter((l) => !l.unlisted).findIndex((l) => l.id === selLevel.id || `${l.id}-piano` === selLevel.id)) + 1}`,
     lit,
     marks,
     labels: effective(selLevel),

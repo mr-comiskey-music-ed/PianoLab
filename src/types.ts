@@ -126,6 +126,8 @@ export interface Level {
   midiTrack?: string;
   /** song: the video and its chart (where bar 1 is, tempo, chords bar by bar, what the student plays). */
   song?: SongChart;
+  /** Not shown in the Challenges level list (a song's piano part: its start screen toggle opens it). */
+  unlisted?: boolean;
   /** smooth: the first chord's keys, e.g. ["C4","E4","G4"]. */
   start?: string[];
   prompts: Prompt[];
