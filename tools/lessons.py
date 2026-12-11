@@ -524,6 +524,17 @@ SONGS = [
                piano_blurb='Play the real piano part (the same 8 bars over and over).', stars=1, piano_stars=2,
                video='g9aNdMLYUrk', beat1=0.09, bpm=85.98, key='C', part='chords',
                chart='(C G Am F)x8'),
+    # His chart (recorded to a click, 112 BPM, bar 1 at 0.27 s) for the verse; the rest worked out from his MIDI (its bar 3 =
+    # bar 1; the pre-chorus starts at bar 25 = 0:51.7, as he said). 108 bars: verse x6, pre-chorus, chorus (C Dm Am F)x2,
+    # verse x3, pre-chorus, chorus, one verse line, bridge, pre-chorus (starting on Dm), chorus x4, last line ending on F.
+    *song_pair('ls-stay', 'Stay - Rihanna', 'Play the chords with the band.',
+               piano={'midi': '/songs/stay.mid', 'bar1': 3},
+               piano_blurb='Play the real piano part.', stars=2, piano_stars=3,
+               video='7aVS-6m_lDQ', beat1=0.27, bpm=112, key='C', part='chords',
+               chart='Verse: ([C . . . . Dm . .] Am Am Am)x6 Pre-Chorus: F Dm Am Am F Dm G G Chorus: (C Dm Am F)x2 '
+                     'Verse_2: ([C . . . . Dm . .] Am Am Am)x3 Pre-Chorus: F Dm Am Am F Dm G G Chorus: (C Dm Am F)x2 '
+                     'Verse_3: [C . . . . Dm . .] Am Am Am Bridge: F Am Dm [Dm Em] F Am Dm Dm Pre-Chorus: Dm F Am Am Dm F G G '
+                     'Chorus: (C Dm Am F)x4 Outro: C Dm Am F'),
 ]
 
 d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8]

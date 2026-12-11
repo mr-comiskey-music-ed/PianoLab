@@ -49,7 +49,33 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [title, setTitle] = useState('');
   const [key, setKey] = useState('C');
   const [part, setPart] = useState<'chords' | 'bass' | 'melody'>('chords');
-  const [chords, setChords] = useState('');
+  const [chords, setChordsNow] = useState('');
+  /** Undo / redo for the chords (his request: a stray click lost his work). Typing in the box saves a step per pause. */
+  const [chordPast, setChordPast] = useState<string[]>([]);
+  const [chordFuture, setChordFuture] = useState<string[]>([]);
+  const lastTyped = useRef(0);
+  const setChords = (t: string, typing = false) => {
+    if (t === chords) return;
+    const now = performance.now();
+    if (!typing || now - lastTyped.current > 1200) setChordPast((p) => [...p.slice(-200), chords]);
+    lastTyped.current = typing ? now : 0;
+    setChordFuture([]);
+    setChordsNow(t);
+  };
+  const undoChords = () => {
+    if (!chordPast.length) return;
+    setChordFuture((f) => [chords, ...f]);
+    setChordsNow(chordPast[chordPast.length - 1]);
+    setChordPast((p) => p.slice(0, -1));
+    lastTyped.current = 0;
+  };
+  const redoChords = () => {
+    if (!chordFuture.length) return;
+    setChordPast((p) => [...p, chords]);
+    setChordsNow(chordFuture[0]);
+    setChordFuture((f) => f.slice(1));
+    lastTyped.current = 0;
+  };
   const [copied, setCopied] = useState(false);
   /** The real piano part (optional): a MIDI file lined up with bar 1, to check along with the video and send in. */
   const [pf, setPf] = useState<{ name: string; imp: MidiImport; track: number; bar1: number; split: number } | null>(null);
@@ -458,12 +484,36 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="h text-[12px] uppercase text-muted">{timing ? '5' : '4'} · The chords</span>
+              <div className="flex items-center gap-2">
+                <span className="h text-[12px] uppercase text-muted">{timing ? '5' : '4'} · The chords</span>
+                <button
+                  className="btn px-2 py-0.5 text-[13px]"
+                  disabled={!chordPast.length}
+                  onClick={(e) => {
+                    undoChords();
+                    e.currentTarget.blur();
+                  }}
+                  data-testid="chords-undo"
+                >
+                  ↶ Undo
+                </button>
+                <button
+                  className="btn px-2 py-0.5 text-[13px]"
+                  disabled={!chordFuture.length}
+                  onClick={(e) => {
+                    redoChords();
+                    e.currentTarget.blur();
+                  }}
+                  data-testid="chords-redo"
+                >
+                  ↷ Redo
+                </button>
+              </div>
               <ChordTimeline
                 engine={engine}
                 keyId={key}
                 text={chords}
-                onText={setChords}
+                onText={(t) => setChords(t)}
                 beatNow={beatNow}
                 clock={clock}
                 onPlayVideo={
@@ -477,7 +527,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                 }
               />
               <span className="mt-1 text-muted">The same chart as text (type here, or build it above). One bar each: C · C*2 = two bars · G,D = half each · [C . . . . Dm . Em] = 8th notes (1 &amp; 2 &amp; 3 &amp; 4 &amp;), a dot holds · (…)x4 repeats · Verse: labels.</span>
-              <textarea className={`${field} h-24 font-mono text-[13px]`} value={chords} onChange={(e) => setChords(e.target.value)} placeholder="e.g. Verse: C [C . . . . Dm . Em] F [F . . . . Em . Dm]" data-testid="chart-chords" />
+              <textarea className={`${field} h-24 font-mono text-[13px]`} value={chords} onChange={(e) => setChords(e.target.value, true)} placeholder="e.g. Verse: C [C . . . . Dm . Em] F [F . . . . Em . Dm]" data-testid="chart-chords" />
               {units.length > 0 && <span className="text-muted" data-testid="chart-summary">Reads as: {chartSummary(units)}</span>}
             </div>
             <div className="flex flex-col gap-1" data-testid="chart-piano">

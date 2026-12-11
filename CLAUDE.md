@@ -123,7 +123,7 @@ Drills are the means; students making music is the goal.
   (`DRUM_KITS`). Lessons/levels can set a `sound`; the student's own sound comes back after. Metronome = wood block.
 - **Grade Report**: Get my code (`CodePanel`), "Not finished yet!" steps; **Teacher tools**: Batch grade codes (with
   Listen), Make an assignment link (`utils/assignment.ts`: everything assignable), Chart a song (`ChartSong.tsx`: tap every
-  beat, or every bar for songs not on a click (`bars`, `songClock`); chord timeline `ChordTimeline.tsx` (drag chords in, deleting leaves a gap, playback, own chords like G/B); 8th-note chart
+  beat, or every bar for songs not on a click (`bars`, `songClock`); chord timeline `ChordTimeline.tsx` (drag chords in, deleting leaves a gap, playback, own chords like G/B, Undo/Redo); 8th-note chart
   slots `[C . . Dm]`, `Verse:` labels).
 - **Assignment steps** (`utils/nextStep.ts`, `AssignmentSteps.tsx`, `utils/assignProgress.ts`): checklist bar under the
   tabs and "Next: …" buttons guide students through the assignment and on to the code.

@@ -886,3 +886,13 @@ About page; no composition rubric):
   YouTube's own playback speed. The song clock, count-in and clicks follow it (and the speed YouTube really plays at, in
   case it rounds). A slowed run is saved with its speed (result `speed`, same as slowed MIDI songs): the result screen,
   Grade Report and batch view show it.
+
+## Stay; chord Undo in Chart a song; merge to main
+- His answer: a slowed-down run still counts toward a song assignment (no change).
+- Chart a song: ↶ Undo / ↷ Redo next to "The chords" (his request after losing work to a stray click). Every timeline
+  change (drop, replace, delete, resize, sections, close the gap) is one step; typing in the text box is one step per pause.
+- Added Stay - Rihanna (112 BPM, bar 1 at 0.27 s, his verse chart). The rest from his MIDI (its bar 3 = bar 1; the
+  pre-chorus lands on bar 25 = 0:51.7, matching his note): verse x6, pre-chorus F Dm Am Am F Dm G G, chorus (C Dm Am F)x2,
+  verse x3, pre-chorus, chorus, one verse line, bridge F Am Dm [Dm Em] F Am Dm Dm, pre-chorus from Dm, chorus x4, outro.
+  108 bars. Chords ★★, piano part (his MIDI, both hands) ★★★.
+- Merged to main at his request.
