@@ -904,3 +904,8 @@ About page; no composition rubric):
 - His next request: Learn steps 9-10 (were "Root, octave, 5th") now play four dotted 8ths on the root (1, the "e" of 1... beats
   0, 0.75, 1.5, 2.25), then the octave as a quarter on 4 (`DOT`). Retitled "Dotted 8ths and the octave". Step ids unchanged.
   The Challenge level lb-edm still uses root, octave, 5th.
+- Challenge level lb-edm now uses the same rhythm (retitled "Dotted 8ths and the octave"; id unchanged, old codes fine).
+- His request: Learn steps 7 (Octaves) and 9 (Dotted 8ths) play the example fast first, then at the speed students
+  play it. New step key `fast` (BPM): ▶ Listen plays at that tempo ("Full speed"), then counts in again at the step's own
+  tempo ("Now slower, your speed"). Octaves 112 then 80; dotted 8ths 116 then 90 (the Challenge tempos).
+- Merged to main at his request.

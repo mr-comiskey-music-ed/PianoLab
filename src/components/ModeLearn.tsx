@@ -560,7 +560,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         </div>
       ) : step.rhythm ? (
         // A rhythm, on a counting grid, played in time with the clicks (Chord rhythms lesson).
-        <RhythmBox ctx={ctx} pattern={step.rhythm} onLit={setDemoLit} groove={step.groove} grooveBass={step.grooveBass} pad={step.pad} />
+        <RhythmBox ctx={ctx} pattern={step.rhythm} onLit={setDemoLit} groove={step.groove} grooveBass={step.grooveBass} pad={step.pad} fast={step.fast} />
       ) : (
         fingerTags ? (
           // Major scales: the finger numbers on a hand, lighting up with the demo (his request).

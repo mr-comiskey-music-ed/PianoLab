@@ -4596,7 +4596,7 @@
           "id": "lb-learn-octave",
           "section": "Dance music",
           "title": "Octaves",
-          "say": "Disco and dance music bounce between the root and the root an octave up, in 8th notes.",
+          "say": "Disco and dance music bounce between the root and the root an octave up, in 8th notes.\n▶ Listen plays it at full speed, then slower, at the speed you will play it.",
           "need": 0,
           "rhythm": {
             "id": "lb-l-oct",
@@ -4652,6 +4652,7 @@
           },
           "groove": "disco",
           "grooveBass": false,
+          "fast": 112,
           "show": true
         },
         {
@@ -4720,7 +4721,7 @@
           "id": "lb-learn-octave5",
           "section": "Dance music",
           "title": "Dotted 8ths and the octave",
-          "say": "Now a bouncier rhythm: four dotted 8th notes on the root, then the octave as a quarter note on 4.\nEach dotted 8th is three 16ths long, so the notes land a little off the beat.",
+          "say": "Now a bouncier rhythm: four dotted 8th notes on the root, then the octave as a quarter note on 4.\nEach dotted 8th is three 16ths long, so the notes land a little off the beat.\n▶ Listen plays it at full speed, then slower, at the speed you will play it.",
           "need": 0,
           "rhythm": {
             "id": "lb-l-oct5",
@@ -4769,6 +4770,7 @@
           },
           "groove": "house",
           "grooveBass": false,
+          "fast": 116,
           "show": true
         },
         {
@@ -5380,8 +5382,8 @@
         },
         {
           "id": "lb-edm",
-          "title": "Root, octave, 5th",
-          "blurb": "Root on 1, the octave on the + of 2, the 5th on 4.",
+          "title": "Dotted 8ths and the octave",
+          "blurb": "The root in four dotted 8ths, then the octave on 4.",
           "type": "play",
           "octave": "any",
           "pass": 80,
@@ -5406,16 +5408,26 @@
               {
                 "b": 0,
                 "n": "R",
-                "d": 1.5
+                "d": 0.75
+              },
+              {
+                "b": 0.75,
+                "n": "R",
+                "d": 0.75
               },
               {
                 "b": 1.5,
-                "n": "O",
-                "d": 1.5
+                "n": "R",
+                "d": 0.75
+              },
+              {
+                "b": 2.25,
+                "n": "R",
+                "d": 0.75
               },
               {
                 "b": 3,
-                "n": "5",
+                "n": "O",
                 "d": 1
               }
             ],

@@ -40,9 +40,14 @@ export const RhythmBox: React.FC<{
   grooveBass?: boolean;
   /** Soft chords low under the line (riffs). */
   pad?: boolean;
-}> = ({ ctx, pattern, tryIt, onPass, onLit, groove, grooveBass, pad }) => {
-  const tl: Timeline = useMemo(() => buildTimeline(pattern), [pattern]);
-  const bm = beatMs(tl.tempo);
+  /** Listen plays it at this tempo first (how it really sounds), then again at the pattern's own tempo. */
+  fast?: number;
+}> = ({ ctx, pattern, tryIt, onPass, onLit, groove, grooveBass, pad, fast }) => {
+  const base: Timeline = useMemo(() => buildTimeline(pattern), [pattern]);
+  // The timeline playing now: the fast one during a fast Listen, otherwise the pattern's own.
+  const [cur, setCur] = useState<Timeline | null>(null);
+  const tl = cur ?? base;
+  const fastTl: Timeline | null = useMemo(() => (fast ? buildTimeline({ ...pattern, tempo: fast }) : null), [pattern, fast]);
   const [phase, setPhase] = useState<'idle' | 'listen' | 'play'>('idle');
   const [pos, setPos] = useState(-1); // beats since the first downbeat (negative in the count-in)
   const [result, setResult] = useState<{ right: number; total: number } | null>(null);
@@ -73,12 +78,16 @@ export const RhythmBox: React.FC<{
   useEffect(() => {
     stop();
     setResult(null);
+    setCur(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pattern.id]);
 
-  const run = (listen: boolean) => {
+  const run = (listen: boolean, quick = false) => {
     stop();
     setResult(null);
+    const tl = quick && fastTl ? fastTl : base;
+    const bm = beatMs(tl.tempo);
+    setCur(tl);
     ctx.stopMetronome();
     void ctx.engine.unlock();
     let firstHeardAt: number;
@@ -140,7 +149,7 @@ export const RhythmBox: React.FC<{
           if (right / total >= RHYTHM_PASS) onPass?.();
         }, t0 - performance.now() + (tl.beats + 0.6) * bm),
       );
-    } else timers.current.push(window.setTimeout(stop, t0 - performance.now() + (tl.beats + 0.3) * bm));
+    } else timers.current.push(window.setTimeout(() => (quick ? run(true) : stop()), t0 - performance.now() + (tl.beats + 0.3) * bm));
     const loop = () => {
       const now = performance.now();
       judge.current?.tick(now);
@@ -220,7 +229,7 @@ export const RhythmBox: React.FC<{
               </div>
             )}
             <div className="absolute right-3 top-2 flex items-center gap-2">
-              <span className="h text-[12px] uppercase tracking-wider text-brass">{phase === 'listen' ? 'Listening' : 'Play along'} · {tl.tempo} BPM</span>
+              <span className="h text-[12px] uppercase tracking-wider text-brass">{phase === 'listen' ? (fastTl && tl === fastTl ? 'Full speed' : fastTl ? 'Now slower, your speed' : 'Listening') : 'Play along'} · {tl.tempo} BPM</span>
               <button className="btn btn-dark px-3 py-1 text-[13px]" onClick={stop}>
                 Stop
               </button>
@@ -229,7 +238,7 @@ export const RhythmBox: React.FC<{
           stageEl,
         )}
       <div className="flex items-center gap-2">
-        <button className="btn btn-dark text-[15px]" disabled={phase !== 'idle'} onClick={() => run(true)} data-testid="rhythm-listen">
+        <button className="btn btn-dark text-[15px]" disabled={phase !== 'idle'} onClick={() => run(true, !!fastTl)} data-testid="rhythm-listen">
           ▶ Listen
         </button>
         {tryIt && (
@@ -242,7 +251,7 @@ export const RhythmBox: React.FC<{
             Stop
           </button>
         )}
-        <span className="h text-[12px] uppercase tracking-wider text-brass">{tl.tempo} BPM</span>
+        <span className="h text-[12px] uppercase tracking-wider text-brass">{fastTl ? `${fastTl.tempo}, then ${base.tempo}` : base.tempo} BPM</span>
       </div>
       {result && !(tryIt && result.right / result.total >= RHYTHM_PASS) && (
         <div className={`rounded-lg px-3 py-1 text-[15px] ${result.right / result.total >= RHYTHM_PASS ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`} data-testid="rhythm-result">

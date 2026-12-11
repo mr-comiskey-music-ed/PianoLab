@@ -187,6 +187,8 @@ export interface LearnStep {
   sound?: string;
   /** With `rhythm`: soft chords play low under the line (riffs). */
   pad?: boolean;
+  /** With `rhythm` on a show step: ▶ Listen plays it at this tempo first, then at the rhythm's own tempo. */
+  fast?: number;
   /** With tryProgression: show chord names (Cmaj7, Fmaj7...) instead of numerals; the chords need not be in one key. */
   tryNames?: boolean;
   /** Show-and-tell: chord strips on the Stage (key ids, e.g. ["C"] or ["C", "G"]) in place of the chord names. */
