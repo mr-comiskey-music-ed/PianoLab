@@ -1,4 +1,5 @@
 import * as Tone from 'tone';
+import { smoothOn } from './smooth';
 import { EngineExtras, SubtractiveEngine } from './synthEngine';
 import { SynthParams } from '../types';
 import { SYNTH_BASS, SYNTH_KEYS_BRIGHT, SYNTH_KEYS_WARM, SYNTH_PAD, SYNTH_SQUARE_BASS } from '../data/defaults';
@@ -139,6 +140,7 @@ export class AudioEngine {
   /** The synth patch last applied to the shared synth engine. */
   private appliedSynth: string | null = null;
   private metroEvent: number | null = null;
+  private reverbOn = false;
 
   onState?: (id: string, state: LoadState, message?: string) => void;
   states: Record<string, LoadState> = {};
@@ -146,7 +148,8 @@ export class AudioEngine {
   private constructor() {
     this.bus.chain(this.eq, this.comp);
     this.comp.connect(this.dry);
-    this.comp.connect(this.reverb);
+    // The reverb only joins in while its Mix is above 0 (it works hard even when silent: old Chromebooks), and never
+    // with Smooth sound on.
     this.reverb.chain(this.reverbTone, this.wet);
     this.dry.connect(this.master);
     this.wet.connect(this.master);
@@ -495,6 +498,12 @@ export class AudioEngine {
     this.reverbTone.frequency.value = 800 * Math.pow(20, color); // 800 Hz .. 16 kHz
     this.wet.gain.value = mix;
     this.dry.gain.value = 1 - mix * 0.4;
+    const on = mix > 0 && !smoothOn();
+    if (on !== this.reverbOn) {
+      if (on) this.comp.connect(this.reverb);
+      else this.comp.disconnect(this.reverb);
+      this.reverbOn = on;
+    }
   }
 
   // ---------- Metronome ----------

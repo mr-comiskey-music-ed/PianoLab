@@ -25,7 +25,7 @@ export function playMidiBand(engine: AudioEngine, song: MidiSong, bar1At: number
   let stopped = false;
   const pump = () => {
     if (stopped) return;
-    const horizon = performance.now() + 200; // short, so Stop stops the band at once
+    const horizon = performance.now() + 400; // short enough that Stop stops the band at once; long enough to ride out a hiccup (was 200)
     while (i < ev.length && when(ev[i].t) < horizon) {
       const e = ev[i++];
       const at = engine.perfToAudio(Math.max(performance.now() + 20, when(e.t)));

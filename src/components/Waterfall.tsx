@@ -1,3 +1,4 @@
+import { drawScale } from '../utils/screen';
 import React, { useEffect, useRef } from 'react';
 import { keyCount, letterOf } from '../utils/music';
 import { Timeline, beatMs } from '../utils/patternEngine';
@@ -33,9 +34,14 @@ export const Waterfall: React.FC<{
     const c = canvas.current;
     if (!c) return;
     let raf = 0;
+    // Pixels drawn per screen pixel: by the screen and how strong the computer is (old Chromebooks: 1).
+    const scale = drawScale();
+    // The accent colour, read from the page once a second rather than every frame (reading it every frame costs time).
+    let accent = themeColor('brass');
+    let frames = 0;
     const draw = () => {
       raf = requestAnimationFrame(draw);
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = scale;
       const W = c.clientWidth;
       const H = c.clientHeight;
       if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
@@ -48,7 +54,7 @@ export const Waterfall: React.FC<{
       g.clearRect(0, 0, W, H);
       const L = live.current;
       const lineY = H - 6;
-      const accent = themeColor('brass');
+      if (++frames % 60 === 0) accent = themeColor('brass');
       // Key guides: faint lines between keys, stronger at every C.
       for (let m = L.viewStart; m < L.viewStart + keyCount(); m++) {
         const k = keyBox(m, L.viewStart);

@@ -28,3 +28,26 @@ export function useScreenKind(): ScreenKind {
   }, []);
   return kind;
 }
+
+/**
+ * A slower computer (an old Chromebook: 4 or fewer processor cores, or 4 GB of memory or less), or Smooth sound turned
+ * on. Used to draw the falling notes with less work.
+ */
+export function lowPower(): boolean {
+  try {
+    if (window.localStorage.getItem('pianolab:v1:smooth') === '1') return true; // Smooth sound (audio/smooth.ts)
+  } catch {
+    /* storage blocked: go by the hardware */
+  }
+  const n = navigator as Navigator & { deviceMemory?: number };
+  return (n.hardwareConcurrency ?? 8) <= 4 || (n.deviceMemory ?? 8) <= 4;
+}
+
+/**
+ * How many canvas pixels to draw per screen pixel. A sharp (Retina) screen on a strong computer gets up to 2, so it stays
+ * crisp; a slower computer draws 1 to 1 (up to 4 times fewer pixels each frame). Never more than the screen has.
+ */
+export function drawScale(): number {
+  const dpr = window.devicePixelRatio || 1;
+  return lowPower() ? Math.min(dpr, 1) : Math.min(dpr, 2);
+}

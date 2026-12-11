@@ -1,3 +1,5 @@
+// First: Smooth sound has to set up the sound engine before anything else touches it.
+import './audio/smooth';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';

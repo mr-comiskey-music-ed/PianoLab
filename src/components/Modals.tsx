@@ -14,6 +14,7 @@ import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS, ALL_SONGS } from '../
 import { songList, taskLevels } from '../utils/songs';
 import { floored, passed, bestByLevel } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
+import { setSmooth, smoothOn } from '../audio/smooth';
 import { STEADY_MS, tapSpread } from '../utils/timing';
 import { cleanBacking, downloadMidi, formatLength, perfLength, perfLink, unpackPerf } from '../utils/performance';
 import { backingEnd, playBacking } from '../audio/backing';
@@ -119,6 +120,41 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
 };
 
 // ---------------- Latency calibration ----------------
+
+/** Smooth sound on or off (audio/smooth.ts). The page has to reload, so it asks once first (no browser pop-ups). */
+const SmoothSound: React.FC = () => {
+  const on = smoothOn();
+  const [ask, setAsk] = useState(false);
+  return (
+    <div className="mt-3 border-t border-line pt-2 text-[14px] text-wal1" data-testid="smooth-sound">
+      <div className="flex items-center gap-2">
+        <span className="flex-1">
+          <span className="h text-wal3">Smooth sound: {on ? 'On' : 'Off'}</span>
+          <br />
+          {on ? 'For slow computers. Turn it off for the quickest sound.' : 'Sound crackling or cutting out? Turn this on.'}
+        </span>
+        {!ask && (
+          <button className="btn shrink-0" onClick={() => setAsk(true)} data-testid="smooth-toggle">
+            Turn {on ? 'off' : 'on'}
+          </button>
+        )}
+      </div>
+      {ask && (
+        <div className="mt-1.5 rounded-lg bg-tint2 px-2 py-1.5">
+          <div>The page reloads. A recording you haven’t saved will be lost. Then check your latency again.</div>
+          <div className="mt-1.5 flex gap-2">
+            <button className="btn btn-brass flex-1" onClick={() => setSmooth(!on)} data-testid="smooth-confirm">
+              Reload now
+            </button>
+            <button className="btn flex-1" onClick={() => setAsk(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 const BPM = 90;
 const BEATS = 12;
 export const LatencyModal: React.FC<{
@@ -188,6 +224,7 @@ export const LatencyModal: React.FC<{
           <button className="btn btn-brass mt-3 w-full" onClick={start} data-testid="latency-start">
             Start
           </button>
+            <SmoothSound />
         </>
       )}
       {phase === 'running' && (

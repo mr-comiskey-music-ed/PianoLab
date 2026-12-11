@@ -106,12 +106,19 @@ textarea, input { user-select: text; -webkit-user-select: text; }
 /* A hint that has to be seen (the low-bass "press Oct −" bubble): drops in, then bounces a few times. */
 @keyframes hint-bounce { 0%,100% { transform: translateY(0) } 30% { transform: translateY(-10px) } 55% { transform: translateY(0) } 75% { transform: translateY(-4px) } }
 .hint-bounce { animation: pop 0.14s ease-out, hint-bounce 0.9s ease-in-out 0.2s 4; }
-/* A lit key: warm gradient inside, and a soft blurred glow that breathes around it (no hard edge growing outward). */
-@keyframes lit-glow {
-  0%,100% { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--color-brass) 35%, transparent), inset 0 -40px 30px -20px color-mix(in srgb, var(--color-brass) 35%, transparent); }
-  50%     { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--color-brass) 65%, transparent), inset 0 -60px 40px -20px color-mix(in srgb, var(--color-brass) 60%, transparent); }
+/* A lit key: warm gradient inside, and a soft blurred glow that breathes around it (no hard edge growing outward).
+   Speed (his report: old Chromebooks glitching): the glow is drawn once, on a layer over the key, and only that layer's
+   opacity breathes. Animating the blurred shadow itself made the browser repaint every frame. */
+@keyframes lit-breathe { 0%,100% { opacity: 0 } 50% { opacity: 1 } }
+.lit {
+  z-index: 5;
+  box-shadow: 0 0 6px 0 color-mix(in srgb, var(--color-brass) 35%, transparent), inset 0 -40px 30px -20px color-mix(in srgb, var(--color-brass) 35%, transparent);
 }
-.lit { animation: lit-glow 1.2s ease-in-out infinite; z-index: 5; }
+.lit::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; will-change: opacity;
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--color-brass) 65%, transparent), inset 0 -60px 40px -20px color-mix(in srgb, var(--color-brass) 60%, transparent);
+  animation: lit-breathe 1.2s ease-in-out infinite;
+}
 .lit.bg-brass2 { z-index: 15; }
 
 .btn {

@@ -909,3 +909,18 @@ About page; no composition rubric):
   play it. New step key `fast` (BPM): ▶ Listen plays at that tempo ("Full speed"), then counts in again at the step's own
   tempo ("Now slower, your speed"). Octaves 112 then 80; dotted 8ths 116 then 90 (the Challenge tempos).
 - Merged to main at his request.
+
+## Old Chromebooks: glitchy sound with falling notes
+- His report: on some students' Chromebooks the falling notes (with or without a groove) crackle, then all sound stops;
+  closing tabs only sometimes helps. Suggested to him: charger in, restart the Chromebook, wired headphones, zoom 100%
+  (full screen is fine), nothing else playing, ask IT about screen-monitoring extensions. His OK to build all of:
+- Lit keys: the breathing glow now fades a layer's opacity instead of animating a blurred box-shadow (every frame repaint).
+- Learn rhythm grid: the play line moves without React; the grid only re-renders each half beat (was 60 times a second).
+- Falling notes: drawn at `drawScale()` pixels: 1 on slower computers (4 or fewer cores, 4 GB or less, or Smooth sound),
+  up to 2 on strong ones (crisp on a Mac). The accent colour is read once a second, not every frame.
+- Grooves line drums up 0.8 s ahead (was 0.3: a longer hiccup dropped hits); a gate silences them at once on Stop.
+  MIDI band 0.4 s (was 0.2).
+- The master reverb is only connected while its Mix is above 0 (it ran silently before).
+- **Smooth sound** (Latency check window): bigger sound chunks (`latencyHint: 'balanced'`), no master reverb, lighter
+  drawing. Reloads the page (asks first). Saved as `pianolab:v1:smooth` = "1" (his OK). Re-check latency after.
+- Sound watchdog (always): if the browser stops the sound, it is started again on the next click/key (or within a second).

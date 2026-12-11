@@ -124,6 +124,10 @@ export interface BackingTrack {
 /** Mr. Comiskey's tracks (`src/data/tracks.json`). */
 export const TRACKS = (tracksData as { tracks: BackingTrack[] }).tracks;
 
+/** How far ahead (seconds) drums are lined up on the audio clock. Longer rides out a busy moment on an old Chromebook
+ *  (was 0.3 s: a hiccup longer than that dropped or bunched drum hits). Stop still silences at once (the gate). */
+const LOOKAHEAD = 0.8;
+
 export class Groove {
   private static inst: Groove | null = null;
   static get() {
@@ -139,6 +143,8 @@ export class Groove {
   }
 
   readonly out = new Tone.Gain(0.8);
+  /** Closes the instant Stop is pressed, so drums already lined up ahead (LOOKAHEAD) don't play on after it. */
+  private gate = new Tone.Gain(1);
   readonly meter = new Tone.Meter({ smoothing: 0.85 });
   private kick = new Tone.MembraneSynth({ pitchDecay: 0.04, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0 } });
   private snare = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } });
@@ -220,7 +226,7 @@ export class Groove {
     this.openHat.chain(this.openFilter, this.out);
     this.bass.connect(this.out);
     this.out.connect(this.meter);
-    this.out.toDestination();
+    this.out.chain(this.gate, Tone.getDestination());
     // For browser tests: where the groove is (no student data).
     (window as unknown as { __groove?: Groove }).__groove = this;
   }
@@ -281,6 +287,7 @@ export class Groove {
     this.loadKit(this.kitId);
     this.spb = 60 / bpm;
     const now = Tone.getContext().currentTime;
+    this.openGate(now + lead);
     // A bar of clicks to count in (beats -4 to -1), then the groove from beat 1 (beat 0). Play back of a saved
     // performance can start part-way through (`fromBeat`): beat `fromBeat` sounds `lead` seconds from now.
     this.t0 = now + lead - fromBeat * this.spb;
@@ -291,7 +298,7 @@ export class Groove {
     let step = Math.max(0, Math.ceil(fromBeat * 4 - 0.01)); // the next 16th to schedule
     const pump = () => {
       if (!this.running) return;
-      const horizon = Tone.getContext().currentTime + 0.3;
+      const horizon = Tone.getContext().currentTime + LOOKAHEAD;
       for (;;) {
         const bar = Math.floor(step / 16);
         const s = step % 16;
@@ -364,6 +371,7 @@ export class Groove {
     }
     this.spb = 60 / (track.bpm ?? 120);
     const start = Tone.getContext().currentTime + lead;
+    this.openGate(start);
     this.player.start(start, Math.max(0, fileOffset));
     this.running = true;
     this.t0 = start + (track.offset ?? 0) - fileOffset;
@@ -375,9 +383,21 @@ export class Groove {
     return AudioEngine.get().audioToPerf(this.t0 - (track.offset ?? 0));
   }
 
+  /** Open the gate again just before the next run's first sound (anything left over from the last run stays silent). */
+  private openGate(at: number) {
+    const g = this.gate.gain;
+    g.cancelScheduledValues(0);
+    g.setValueAtTime(0, Tone.getContext().currentTime);
+    g.setValueAtTime(1, Math.max(Tone.getContext().currentTime, at - 0.03));
+  }
+
   stop() {
     this.running = false;
     window.clearTimeout(this.timer);
+    const g = this.gate.gain;
+    g.cancelScheduledValues(0);
+    g.setValueAtTime(0, Tone.getContext().currentTime);
+    g.setValueAtTime(1, Tone.getContext().currentTime + LOOKAHEAD + 0.1);
     try {
       this.player?.stop();
     } catch {

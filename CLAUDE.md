@@ -19,7 +19,7 @@ Drills are the means; students making music is the goal.
   the code; the app never stores it. Older codes with no name still work (batch view uses text pasted next to the code).
 - Only things kept in the browser (all `pianolab:v1:*`): `autosave`, `latency` (`"2:<ms>"`), `best`, `synths` (Custom Synth
   patches), `welcomed` = "1", `reps` (practice log: dates, drill ids, loops, seconds, tempo), `steps` (assignment step
-  memos per link checksum, 20 links), `colors` = "lt" (Lane Tech colour-way). Never a student name. Anything new needs his OK.
+  memos per link checksum, 20 links), `colors` = "lt" (Lane Tech colour-way), `smooth` = "1" (Smooth sound, `audio/smooth.ts`). Never a student name. Anything new needs his OK.
 - "Restore your last session?" prompt first; autosave stays off until answered. Start Fresh asks once more.
 - Recordings live in memory only unless saved as a code/link/.mid.
 - **Chromebooks first**: 25-key USB MIDI keyboard + headphones. Keep it light and fast. **Sounds/samples/drum kits load
@@ -42,6 +42,8 @@ Drills are the means; students making music is the goal.
 - Notes are MIDI numbers (60 = C4). 25-key view = C3-C5 (`src/utils/music.ts`); Piano size 37/49 in Songs, Practice
   Room and Jam Room only: use `keyCount()`, not `KEY_COUNT`, in anything that lays out keys there. Flats read as sharps internally (`pcOf`).
 - Inputs: Web MIDI, computer keyboard (A row white, W row black, Z/X octave), touch/mouse incl. glissando (`src/input/`).
+- Old Chromebooks: keep per-frame work small (no animated box-shadows, no React state set every frame, canvases via
+  `drawScale()`); groove look-ahead `LOOKAHEAD` + gate in `groove.ts`; reverb only connected while its Mix > 0.
 - Live notes use `Tone.immediate()`, never `Tone.now()` (100 ms look-ahead). Scheduled notes go on the audio clock ahead
   of time (`engine.noteOn(m, v, at)`), not on timers. Timing compares when sounds are HEARD on the `performance.now()`
   clock (`engine.audioToPerf`), latency taken off.

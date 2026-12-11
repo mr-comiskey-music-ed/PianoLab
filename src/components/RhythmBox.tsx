@@ -58,6 +58,8 @@ export const RhythmBox: React.FC<{
   const stopClicks = useRef<() => void>(() => {});
   const judge = useRef<TimingJudge | null>(null);
   const raf = useRef(0);
+  /** The moving play line: moved directly every frame, so the grid isn't re-drawn 60 times a second (old Chromebooks). */
+  const line = useRef<HTMLDivElement>(null);
 
   const stop = () => {
     stopClicks.current();
@@ -150,10 +152,18 @@ export const RhythmBox: React.FC<{
         }, t0 - performance.now() + (tl.beats + 0.6) * bm),
       );
     } else timers.current.push(window.setTimeout(() => (quick ? run(true) : stop()), t0 - performance.now() + (tl.beats + 0.3) * bm));
+    const gb = pattern.end ? pattern.bars * 4 : tl.beats;
     const loop = () => {
       const now = performance.now();
       judge.current?.tick(now);
-      setPos((now - t0) / bm);
+      const p = (now - t0) / bm;
+      // React only hears about each half beat (the count and the lit "+"); the line itself moves without React.
+      const half = Math.floor(p * 2) / 2;
+      setPos((x) => (x === half ? x : half));
+      if (line.current) {
+        line.current.style.left = `${(Math.max(0, Math.min(gb, p)) / gb) * 100}%`;
+        line.current.style.display = p >= 0 ? '' : 'none';
+      }
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop);
@@ -206,7 +216,7 @@ export const RhythmBox: React.FC<{
               );
             })}
           </div>
-          {phase !== 'idle' && pos >= 0 && <div className="absolute bottom-0 top-0 w-0.5 bg-panel" style={{ left: at(Math.min(gridBeats, pos)) }} />}
+          {phase !== 'idle' && <div ref={line} className="absolute bottom-0 top-0 w-0.5 bg-panel" style={{ left: 0, display: 'none' }} />}
           {counting > 0 && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-wal3/70">
               <span className="h text-[32px] text-brass" data-testid="rhythm-count">
