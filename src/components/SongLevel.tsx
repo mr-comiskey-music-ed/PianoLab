@@ -94,10 +94,15 @@ const ProgressionStrip: React.FC<{
   );
 };
 
+/** Stopping early still gets a score once this many bars are played (his call). */
+export const EARLY_SCORE_BARS = 12;
+
 export interface SongDone {
   right: number;
   total: number;
   part: SongPart;
+  /** Stopped early: the bars played (the score covers only those). */
+  early?: number;
 }
 
 /**
@@ -199,6 +204,28 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   /** The song beat a played key belongs to: the video's time, less the student's latency. */
   const playedBeat = () => beatAt(videoNow(performance.now() - ctx.latency));
 
+  /** Stop: after EARLY_SCORE_BARS bars, score what was played so far; before that, just stop. */
+  const stopButton = () => {
+    control.current?.pause();
+    const beat = beatNow;
+    if (!song || beat < EARLY_SCORE_BARS * beats) {
+      stop();
+      return;
+    }
+    const playedBars = Math.floor(beat / beats);
+    if (judge.current && timeline) {
+      judge.current.tick(videoNow() * 1000);
+      const sum = summarize(judge.current.results.filter((_, i) => timeline.hits[i].beat + timeline.hits[i].dur <= beat));
+      stop();
+      finishRef.current(sum.raw, { right: sum.notesRight, total: sum.total, part: 'piano', early: playedBars });
+      return;
+    }
+    const k = units.findIndex((u) => u.at + u.len > beat + 1e-6);
+    const n = k < 0 ? units.length : k;
+    const sc = songScore(song.part, units.slice(0, n), tallies.current.slice(0, n), loose);
+    stop();
+    finishRef.current(sc.raw, { right: sc.right, total: sc.total, part: song.part, early: playedBars });
+  };
   const stop = (msg = '') => {
     judge.current = null;
     setLit(undefined);
@@ -449,8 +476,8 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
         <span className="h rounded-md bg-fall/85 px-2 py-1 text-[15px] text-panel" data-testid="song-score">
           {pianoRight} of {pianoDone.length} notes
         </span>
-        <button className="btn btn-dark px-3 py-1" onClick={() => { control.current?.pause(); stop(); }} data-testid="song-stop">
-          ■ Stop
+        <button className="btn btn-dark px-3 py-1" onClick={stopButton} data-testid="song-stop">
+          {beatNow >= EARLY_SCORE_BARS * beats ? '■ Stop and get my score' : '■ Stop'}
         </button>
       </div>
     </div>
@@ -490,10 +517,10 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       )}
       <div className="absolute bottom-2 right-3 z-10 flex items-center gap-3">
         <span className="h rounded-md bg-fall/85 px-2 py-1 text-[15px] text-panel" data-testid="song-score">
-          {right} of {sofar.length} bars
+          {right} of {sofar.length} {song.part === 'melody' ? 'bars' : 'chords'}
         </span>
-        <button className="btn btn-dark px-3 py-1" onClick={() => { control.current?.pause(); stop(); }} data-testid="song-stop">
-          ■ Stop
+        <button className="btn btn-dark px-3 py-1" onClick={stopButton} data-testid="song-stop">
+          {beatNow >= EARLY_SCORE_BARS * beats ? '■ Stop and get my score' : '■ Stop'}
         </button>
       </div>
     </div>

@@ -665,7 +665,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
           <div className="text-[15px] text-line2" data-testid="song-total">
             {finished.song.part === 'piano'
               ? `Right notes on ${finished.song.right} of ${finished.song.total} notes (half timing, half right notes)`
-              : `${finished.song.part === 'chords' ? 'Right chord in' : finished.song.part === 'bass' ? 'Right root in' : 'In the key in'} ${finished.song.right} of ${finished.song.total} bars`}
+              : `${finished.song.part === 'chords' ? 'Right chord in' : finished.song.part === 'bass' ? 'Right root in' : 'In the key in'} ${finished.song.right} of ${finished.song.total} ${finished.song.part === 'melody' ? 'bars' : 'chords'}`}
+            {finished.song.early ? ` · stopped after ${finished.song.early} bars` : ''}
           </div>
         )}
         {finished.speedCount !== undefined && (

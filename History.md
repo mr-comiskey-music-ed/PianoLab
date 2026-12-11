@@ -853,3 +853,6 @@ About page; no composition rubric):
 - Imagine added (`ls-imagine` + `ls-imagine-piano`): his tapped bars and first bars; the rest worked out from his MIDI:
   Intro 4, Verse 12 (C Cmaj7 / F ×4, F Am / Dm7 F / G / G), Verse 2, Chorus (F G / C E7 ×3, F G / C) = 36 bars. The piano
   part stops where the chart ends.
+- Stopping a song early (his call): after 12 bars, Stop becomes "■ Stop and get my score" and scores the chords (or
+  piano notes) played so far; the result says "stopped after N bars". Before 12 bars, Stop just stops. The counts now
+  say "chords" (a bar can hold several) instead of "bars", except for melodies.
