@@ -1,4 +1,4 @@
-import { Chord, KeyDef, Quality, chordName, chordPcs, diatonic, keyById, matchesChord, parseChord, smoothestVoicing, voicing } from './chords';
+import { Chord, KeyDef, Quality, chordName, chordPcs, diatonic, keyById, matchesChord, parseChord, voicing } from './chords';
 import type { BarInfo, TimedHit, Timeline } from './patternEngine';
 import { pc, pcOf } from './music';
 import type { PianoSpec } from './pianoPart';
@@ -421,20 +421,23 @@ export function tidyBarTaps(taps: number[], beatsPerBar = 4): { bars: number[]; 
 
 /**
  * The chords as falling notes (his "less educational" view: the blocks show the keys, so you can do well without
- * knowing the chords). Each chord moves to the nearest voicing of the next, kept on the keys in view (low..high).
+ * knowing the chords). Every chord as written, 8th-note chords too, in root position (his call: Lean On Me has no
+ * inversions), except a slash chord, which puts its bass note on the bottom (G/B). Kept on the keys in view (low..high),
+ * around middle of the view.
  */
-export function chartTimeline(units: SongUnit[], key: KeyDef, low: number, high: number, bpm: number, loose = false): Timeline {
+export function chartTimeline(units: SongUnit[], key: KeyDef, low: number, high: number, bpm: number): Timeline {
   const dia = diatonic(key);
-  let prev: number[] | null = null;
-  const anchor = low + 12 + 4;
   const hits: TimedHit[] = [];
   // One "bar" entry per chord (the waterfall colours each block and draws each change from these).
   const bars: BarInfo[] = [];
   units.forEach((u) => {
-    if (!u.chord || !graded('chords', u, loose)) return;
-    const notes: number[] = prev ? smoothestVoicing(prev, u.chord, [low, high], anchor).notes : voicing(u.chord, 0, Math.min(high - 8, low + 12));
-    prev = notes;
+    if (!u.chord) return;
     const pcs = chordPcs(u.chord);
+    const b = chartBass(u.text);
+    const inv = b === null ? 0 : Math.max(0, pcs.indexOf(b));
+    // The lowest note around the middle of the view (C4 on 25 keys), an octave lower when it would run off the top.
+    let notes = voicing(u.chord, inv, low + 12);
+    while (notes[notes.length - 1] > high && notes[0] - 12 >= low) notes = notes.map((n) => n - 12);
     const d = dia.find((x) => x.chord.root === u.chord!.root);
     bars.push({ bar: bars.length, beat: u.at, symbol: u.text, numeral: d?.numeral ?? '', color: d?.color ?? '#66584a' });
     hits.push({ beat: u.at, dur: u.len, notes, pcs, kind: 'chord', bar: bars.length - 1, chordPcs: pcs });

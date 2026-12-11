@@ -510,6 +510,15 @@ LS = {
                chart='Intro: [C G] [Am F] [C G] [F C] Verse: ([C G] [Am F] [C G] [F C])x2 '
                      'Chorus: [Am G] [F C] [C G] [F C] Verse_2: ([C G] [Am F] [C G] [F C])x2 '
                      'Chorus: ([Am G] [F C] [C G] [F C])x2'),
+    # His chart (tapped bars) for the first bars; the rest worked out from his MIDI (public/songs/imagine.mid, its bar 2
+    # = bar 1): intro 4, verse 12 (ending F Am Dm7 F G G), verse 2, chorus (F G C E7 x3, F G C). 36 bars; his taps
+    # cover 35 (the last bar follows the tempo before it). The piano part stops where the chart does.
+    *song_pair('ls-imagine', 'Imagine (John Lennon)', 'Play the chords with the band.',
+               piano={'midi': '/songs/imagine.mid', 'bar1': 2, 'split': 48},
+               piano_blurb='Play the real piano part.',
+               video='rAn-AWXtHv0', beat1=1.06, bpm=75.54, key='C', part='chords',
+               bars=[1.06, 4.36, 7.60, 10.80, 13.94, 17.11, 20.25, 23.40, 26.55, 29.66, 32.91, 36.10, 39.28, 42.48, 45.61, 48.83, 52.13, 55.34, 58.51, 61.70, 64.88, 68.06, 71.21, 74.30, 77.47, 80.67, 83.84, 86.94, 90.23, 93.43, 96.57, 99.69, 102.84, 105.99, 109.16, 112.25],
+               chart='Intro: ([C . . Cmaj7] F)x2 Verse: ([C . . Cmaj7] F)x4 [F Am] [Dm7 F] G G Verse_2: ([C . . Cmaj7] F)x4 [F Am] [Dm7 F] G G Chorus: ([F G] [C E7])x3 [F G] C'),
     song_level('ls-sample-d', 'D major pop rock', 'Play the chords with the band.', video='QwCmqS-5nqw', beat1=0, bpm=100, key='D', part='chords', chart='(D A Bm G)x8'),
     # His MIDI tracks (tracks.json, midi: true): the student's part falls and is graded note by note; the band plays.
     level('ls-midi-sample', 'Sample: pop melody (MIDI)', 'Play the melody with the band.', 'play', 'c', [], midiTrack='sample-pop-c', screen='blocks'),

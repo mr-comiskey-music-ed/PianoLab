@@ -844,3 +844,12 @@ About page; no composition rubric):
   passing chords (under a beat, e.g. Lean On Me's C Dm Em walk-ups) aren't graded (shown dimmer).
 - Let It Be: the verses' last bar is now just [F C] (his call).
 - Browser tests can fake YouTube now: scratch `yt-stub.js` defines `window.YT` in an init script.
+
+## Readable 8th-note chords; falling chords as written; Imagine
+- Song strip: songs with 8th-note chords zoom in (2 beats behind, 8 ahead) so the names fit; chord text uses the
+  readable colour for each chord colour (`textOn`); passing chords (not graded on loose songs) are shorter boxes, not faded.
+- Falling notes (his report: Lean On Me's version skipped the 8th notes and added inversions): every chord as written,
+  8th notes too, root position, a slash chord with its bass on the bottom (G/B); no smooth voice leading.
+- Imagine added (`ls-imagine` + `ls-imagine-piano`): his tapped bars and first bars; the rest worked out from his MIDI:
+  Intro 4, Verse 12 (C Cmaj7 / F ×4, F Am / Dm7 F / G / G), Verse 2, Chorus (F G / C E7 ×3, F G / C) = 36 bars. The piano
+  part stops where the chart ends.
