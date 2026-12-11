@@ -477,7 +477,7 @@ LM = {
 def song_level(id, title, blurb, labels='c', pass_=80, **song):
     return level(id, title, blurb, 'song', labels, [], song=song, **{'pass': pass_})
 LS = {
-  'id': 'lesson-songs', 'number': 12, 'title': 'Songs', 'soon': True, 'key': 'C', 'numerals': True, 'blackKeys': True,
+  'id': 'lesson-songs', 'number': 12, 'title': 'Songs', 'key': 'C', 'numerals': True, 'blackKeys': True,
   'practice': 'Pick a song in Challenges and play along with the video. Start with Clicks along turned on, then try it without.',
   'learn': [
     step('ls-learn-how', 'Songs', 'Playing with a song', 'Each song is a real track on YouTube.\nThe app follows the video and shows the chord for each bar, plus the next ones coming.\nA bar counts if you play the right thing somewhere in it, in any rhythm you like.\nSome songs want the chords, some the bass, some a melody in the key: the start screen says which.', show=True),

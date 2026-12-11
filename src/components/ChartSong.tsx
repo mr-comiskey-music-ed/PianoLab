@@ -31,9 +31,16 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [isPlaying, setIsPlaying] = useState(false);
   const clearTaps = () => {
     setTaps([]);
+    setUndo([]);
     setShiftBeats(0);
     setNudgeMs(0);
+    setAsk(null);
   };
+  /** Each tap's taps-before, so a stray tap can be undone. */
+  const [undo, setUndo] = useState<number[][]>([]);
+  /** Throwing away 5+ taps asks first (his request: a stray click lost 30-45 s of tapping): 'clear', or a mode to switch to. */
+  const [ask, setAsk] = useState<null | 'clear' | 'beat' | 'bar'>(null);
+  const askOr = (what: 'clear' | 'beat' | 'bar', go: () => void) => (taps.length >= 5 ? setAsk(what) : go());
   const [flash, setFlash] = useState(0);
   const [clicks, setClicks] = useState(false);
   const [title, setTitle] = useState('');
@@ -71,8 +78,16 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const tap = () => {
     if (!playing.current) return;
     const t = videoNow();
-    // Tapping bars and went back in the video to redo a stretch: the taps from there on are replaced.
-    setTaps((old) => (mode === 'bar' ? [...old.filter((x) => x < t - 0.5), t] : [...old, t]));
+    // Went back in the video to redo a stretch: each new tap replaces the old tap near it (within 40% of the usual gap),
+    // and the taps further on stay.
+    setUndo((u) => [...u.slice(-200), taps]);
+    setTaps((old) => {
+      if (!old.length || t > old[old.length - 1] + 0.05) return [...old, t];
+      const s = [...old].sort((a, b) => a - b);
+      const gaps = s.slice(1).map((x, i) => x - s[i]).sort((a, b) => a - b);
+      const usual = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 2;
+      return [...old.filter((x) => Math.abs(x - t) > usual * 0.4), t].sort((a, b) => a - b);
+    });
     setFlash((n) => n + 1);
   };
   const tapRef = useRef(tap);
@@ -241,10 +256,11 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                     aria-checked={mode === m}
                     className={`btn px-2.5 py-1 text-[13px] ${mode === m ? 'btn-brass' : ''}`}
                     onClick={(e) => {
-                      if (mode !== m) {
-                        setMode(m);
-                        clearTaps();
-                      }
+                      if (mode !== m)
+                        askOr(m, () => {
+                          setMode(m);
+                          clearTaps();
+                        });
                       e.currentTarget.blur();
                     }}
                     data-testid={`chart-mode-${m}`}
@@ -256,16 +272,52 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
               <span>
                 {mode === 'beat'
                   ? 'Play the video. Start tapping on beat 1 of bar 1, then tap every beat. Tap at least 2 bars; a whole verse makes it more exact. A missed beat is fine.'
-                  : 'Play the video. Tap on beat 1 of bar 1, then on beat 1 of EVERY bar, through the verse and chorus. A missed bar is filled in. Tapped a stretch badly? Go back in the video to just before it and tap again from there: the taps after that point are replaced.'}
+                  : 'Play the video. Tap on beat 1 of bar 1, then on beat 1 of EVERY bar, through the verse and chorus. A missed bar is filled in. Tapped a stretch badly? Go back in the video to just before it and tap it again: each new tap replaces the old one near it, and the taps after it stay.'}
               </span>
               <div className="flex items-center gap-2">
-                <button key={flash} className="btn btn-brass pop flex-1 py-3 text-[18px]" onClick={tap} data-testid="chart-tap">
+                <button key={flash} className="btn btn-brass pop flex-1 py-3 text-[18px]" onClick={(e) => { tap(); e.currentTarget.blur(); }} data-testid="chart-tap">
                   Tap (or space bar)
                 </button>
-                <button className="btn py-3" onClick={clearTaps} disabled={!taps.length} data-testid="chart-clear">
+                <button
+                  className="btn py-3"
+                  onClick={(e) => {
+                    const last = undo[undo.length - 1];
+                    if (last) {
+                      setTaps(last);
+                      setUndo((u) => u.slice(0, -1));
+                    }
+                    e.currentTarget.blur();
+                  }}
+                  disabled={!undo.length}
+                  data-testid="chart-undo"
+                >
+                  ↶ Undo last tap
+                </button>
+                <button className="btn py-3" onClick={(e) => { askOr('clear', clearTaps); e.currentTarget.blur(); }} disabled={!taps.length} data-testid="chart-clear">
                   Start over
                 </button>
               </div>
+              {ask && (
+                <div className="flex flex-wrap items-center gap-2 rounded-md border border-bad bg-white px-2 py-1.5" data-testid="chart-ask">
+                  <span className="h text-wal3">
+                    Are you sure? {ask === 'clear' ? 'Start over' : 'Changing how you tap'} throws away your {taps.length} taps.
+                  </span>
+                  <button
+                    className="btn px-2 py-0.5 text-[13px]"
+                    onClick={(e) => {
+                      if (ask !== 'clear') setMode(ask);
+                      clearTaps();
+                      e.currentTarget.blur();
+                    }}
+                    data-testid="chart-ask-yes"
+                  >
+                    Yes, throw them away
+                  </button>
+                  <button className="btn btn-brass px-2 py-0.5 text-[13px]" onClick={(e) => { setAsk(null); e.currentTarget.blur(); }} data-testid="chart-ask-no">
+                    No, keep them
+                  </button>
+                </div>
+              )}
               <div data-testid="chart-fit">
                 {taps.length === 0
                   ? 'No taps yet.'
