@@ -924,3 +924,4 @@ About page; no composition rubric):
 - **Smooth sound** (Latency check window): bigger sound chunks (`latencyHint: 'balanced'`), no master reverb, lighter
   drawing. Reloads the page (asks first). Saved as `pianolab:v1:smooth` = "1" (his OK). Re-check latency after.
 - Sound watchdog (always): if the browser stops the sound, it is started again on the next click/key (or within a second).
+- Merged to main at his request.
