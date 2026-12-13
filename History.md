@@ -936,3 +936,6 @@ About page; no composition rubric):
   beats again so the notes don't rush (`Timeline.meter`).
 - He picked Somewhere Over the Rainbow (IZ), Zombie, Wake Me Up, Shake It Off and Good Riddance (+ the two 6/8 songs). I sent
   first-draft charts (from memory: to check with "Play the chords along" before sending back with his timing).
+- Song queue doc for him (Claude Doc "PianoLab song queue", https://claude.ai/artifact/9Xg4eTPGu1okqEp7HJ3BvZ): status table,
+  draft charts, "Your copied chart" lines he fills in, and four songs (Sign of the Times, Heather, My Body Isn't Ready,
+  Babydoll) waiting on chord sheets he pastes. Linked from CLAUDE.md's Open items.

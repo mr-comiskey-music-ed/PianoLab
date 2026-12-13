@@ -136,5 +136,7 @@ Drills are the means; students making music is the goal.
 - Test hooks (no student data): `window.__play`, `__echo`, `__clicks`, `__groove`, `__trace`.
 
 ## Open items
+- **Song queue** (prospective songs, draft charts, his copied Chart-a-song results): Claude Doc "PianoLab song queue",
+  https://claude.ai/artifact/9Xg4eTPGu1okqEp7HJ3BvZ (read it with the Claude Docs tools; add songs whose charts he pasted).
 - Waiting on his Chromebook tests of recent rounds; Practice Room Songs: more songs wait on his charts and MIDI files; star ratings are first guesses for him to adjust.
 - Not built: About screen with full credits; class-record backend (skipped, his call).
