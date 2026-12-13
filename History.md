@@ -939,3 +939,4 @@ About page; no composition rubric):
 - Song queue doc for him (Claude Doc "PianoLab song queue", https://claude.ai/artifact/9Xg4eTPGu1okqEp7HJ3BvZ): status table,
   draft charts, "Your copied chart" lines he fills in, and four songs (Sign of the Times, Heather, My Body Isn't Ready,
   Babydoll) waiting on chord sheets he pastes. Linked from CLAUDE.md's Open items.
+- Merged to main at his request (songs in 3/4 and 6/8, song queue link).
