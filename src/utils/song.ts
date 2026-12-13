@@ -17,7 +17,7 @@ export interface SongChart {
   /** Seconds into the video where bar 1's beat 1 lands. */
   beat1: number;
   bpm: number;
-  /** Beats per bar (default 4). */
+  /** Beats per bar (default 4). 3 = 3/4; 6 = 6/8, counted in 8th notes (then `bpm` is the 8th-note tempo). */
   beats?: number;
   /** Where the video starts when Start is pressed (seconds). Default: two bars before bar 1. */
   start?: number;
@@ -425,7 +425,7 @@ export function tidyBarTaps(taps: number[], beatsPerBar = 4): { bars: number[]; 
  * inversions), except a slash chord, which puts its bass note on the bottom (G/B). Kept on the keys in view (low..high),
  * around middle of the view.
  */
-export function chartTimeline(units: SongUnit[], key: KeyDef, low: number, high: number, bpm: number): Timeline {
+export function chartTimeline(units: SongUnit[], key: KeyDef, low: number, high: number, bpm: number, meter = 4): Timeline {
   const dia = diatonic(key);
   const hits: TimedHit[] = [];
   // One "bar" entry per chord (the waterfall colours each block and draws each change from these).
@@ -442,7 +442,7 @@ export function chartTimeline(units: SongUnit[], key: KeyDef, low: number, high:
     bars.push({ bar: bars.length, beat: u.at, symbol: u.text, numeral: d?.numeral ?? '', color: d?.color ?? '#66584a' });
     hits.push({ beat: u.at, dur: u.len, notes, pcs, kind: 'chord', bar: bars.length - 1, chordPcs: pcs });
   });
-  const end = units.length ? units[units.length - 1].at + units[units.length - 1].len : 4;
-  const nBars = Math.max(1, Math.ceil(end / 4 - 1e-6));
-  return { key, hits, bars, beats: nBars * 4, tempo: bpm };
+  const end = units.length ? units[units.length - 1].at + units[units.length - 1].len : meter;
+  const nBars = Math.max(1, Math.ceil(end / meter - 1e-6));
+  return { key, hits, bars, beats: nBars * meter, tempo: bpm, meter };
 }

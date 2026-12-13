@@ -50,6 +50,8 @@ export interface Timeline {
   tempo: number;
   /** A scale (Lesson 7): no chord labels on the waterfall (they sat in the way of the notes; his call). */
   scale?: boolean;
+  /** Beats per bar (songs in 3/4 = 3; 6/8 = 6, counted in 8th notes). Default 4. */
+  meter?: number;
 }
 
 /** Where hits fall inside one 4/4 bar, in beats. */

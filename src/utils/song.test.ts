@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { songClock, tidyBarTaps, chartSummary, chordOk, emptyTally, fitTaps, parseChart, parseChartFull, songScore, unitAt, writeChart, chartBass, chartChord, chartVoicing } from './song';
-import { chordName, parseChord } from './chords';
+import { songClock, tidyBarTaps, chartSummary, chordOk, emptyTally, fitTaps, parseChart, parseChartFull, songScore, unitAt, writeChart, chartBass, chartChord, chartVoicing, chartTimeline } from './song';
+import { chordName, keyById, parseChord } from './chords';
 
 describe('song charts', () => {
   it('reads bars, repeats, held bars, split bars and no-chord bars', () => {
@@ -124,5 +124,36 @@ describe('slash and custom chords', () => {
     const t = '([C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em Em] [. . . Dm . . . .] [C . . . C Dm Em F] [. . . . F Em Dm C] [. . . . C Dm Em G/B] [. . . C . . . .])x4';
     const u = parseChart(t);
     expect(u[u.length - 1].at + u[u.length - 1].len).toBe(128);
+  });
+});
+
+describe('songs in 3 and 6 (his request)', () => {
+  it('reads a 6/8 chart: one chord a bar = 6 beats, slots are 8th notes', () => {
+    const u = parseChart('C [Am . . F . .] G', 6);
+    expect(u.map((x) => [x.text, x.at, x.len, x.bar])).toEqual([
+      ['C', 0, 6, 0],
+      ['Am', 6, 3, 1],
+      ['F', 9, 3, 1],
+      ['G', 12, 6, 2],
+    ]);
+  });
+  it('reads a 3/4 chart and writes it back the same', () => {
+    const { units, sections } = parseChartFull('Verse: C [G . Am] F', 3);
+    expect(units.map((x) => [x.text, x.at, x.len])).toEqual([
+      ['C', 0, 3],
+      ['G', 3, 2],
+      ['Am', 5, 1],
+      ['F', 6, 3],
+    ]);
+    expect(writeChart(units, sections, 3)).toBe('Verse: C [G . Am] F');
+  });
+  it('falling notes know the bar length', () => {
+    const t = chartTimeline(parseChart('C G', 6), keyById('C'), 48, 72, 150, 6);
+    expect(t.meter).toBe(6);
+    expect(t.beats).toBe(12);
+  });
+  it('a steady 6/8 clock counts 8th notes', () => {
+    const c = songClock({ bpm: 120, beat1: 1, beats: 6 });
+    expect(c.secAt(6)).toBeCloseTo(4);
   });
 });

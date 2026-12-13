@@ -81,7 +81,7 @@ export function shiftToBar1(notes: PerfNote[], bpm: number, bar1: number, beats 
 export function pianoTimeline(notes: PerfNote[], bpm: number, key: KeyDef, opts: { bar1: number; split: number; hand: Hand; beats?: number }): Timeline {
   const part = shiftToBar1(handNotes(notes, opts.split, opts.hand), bpm, opts.bar1, opts.beats);
   const song: MidiSong = { part, band: [], drums: [], bpm, key, partName: '' };
-  return midiTimeline(song, bpm);
+  return { ...midiTimeline(song, bpm), meter: opts.beats ?? 4 };
 }
 
 /**

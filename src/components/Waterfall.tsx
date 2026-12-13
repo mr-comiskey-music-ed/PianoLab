@@ -66,17 +66,21 @@ export const Waterfall: React.FC<{
       g.fillStyle = accent;
       g.fillRect(0, lineY, W, 3);
       const bm = beatMs(L.tempo);
-      const pxPerMs = lineY / (BEATS_VISIBLE * bm);
+      const meter = L.timeline.meter ?? 4;
+      // 6/8 counts 8th notes (quick beats): show more of them, so the notes fall at a comfortable speed.
+      const visible = meter === 6 ? BEATS_VISIBLE * 1.5 : BEATS_VISIBLE;
+      const pxPerMs = lineY / (visible * bm);
       // Before the start, the music waits above the line (it falls in during the count-in).
-      const t = L.startAt === null ? -BEATS_VISIBLE * bm * 0.5 : L.now() - L.startAt;
+      const t = L.startAt === null ? -visible * bm * 0.5 : L.now() - L.startAt;
       const yOf = (ms: number) => lineY - (ms - t) * pxPerMs;
       // Beat lines across the Stage (all modes; they show the beat, not the answer): beat 1 (the bar line) thickest,
       // beat 3 (the half-bar) medium, beats 2 and 4 thin. The count-in beats get lines too, so the grid is steady.
-      for (let beat = -4; beat <= L.timeline.beats; beat++) {
+      // Songs in 3 or 6: the bar line every 3 or 6 beats (6/8: the half-bar line on 4).
+      for (let beat = -meter; beat <= L.timeline.beats; beat++) {
         const y = yOf(beat * bm);
         if (y < -4 || y > lineY) continue;
-        const pos = ((beat % 4) + 4) % 4;
-        const [h, a] = pos === 0 ? [4, 0.32] : pos === 2 ? [2, 0.2] : [1, 0.11];
+        const pos = ((beat % meter) + meter) % meter;
+        const [h, a] = pos === 0 ? [4, 0.32] : meter % 2 === 0 && pos === meter / 2 ? [2, 0.2] : [1, 0.11];
         g.fillStyle = `rgba(247,241,230,${a})`;
         g.fillRect(0, Math.round(y - h / 2), W, h);
       }

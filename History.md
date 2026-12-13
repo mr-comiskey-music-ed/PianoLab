@@ -925,3 +925,14 @@ About page; no composition rubric):
   drawing. Reloads the page (asks first). Saved as `pianolab:v1:smooth` = "1" (his OK). Re-check latency after.
 - Sound watchdog (always): if the browser stops the sound, it is started again on the next click/key (or within a second).
 - Merged to main at his request.
+
+## Songs in 3/4 and 6/8; chart drafts for five more songs
+- His request: songs in 3 (for Can't Help Falling in Love and Hallelujah, both in 6/8). Songs already had `beats` (beats
+  per bar). 3/4 = 3; 6/8 = 6, counted in 8th notes (`bpm` is the 8th-note tempo, clicks on every 8th, accent on 1).
+- Chart a song: Time: 4/4 · 3/4 · 6/8. In 6/8 he taps the two big beats of each bar (1 and 4) and the tempo is worked
+  out in 8th notes. Bar moves, clicks, bar taps and the chord timeline follow the time; the timeline ruler counts
+  1-6 in 6/8, and new chords are 1 bar / ½ bar / 1 eighth (3/4: 1 bar / 1 beat / ½ beat). The copied chart says the Time.
+- Falling notes and the song strip: bar lines every 3 or 6 beats (6/8: half-bar line on 4); 6/8 shows half as many
+  beats again so the notes don't rush (`Timeline.meter`).
+- He picked Somewhere Over the Rainbow (IZ), Zombie, Wake Me Up, Shake It Off and Good Riddance (+ the two 6/8 songs). I sent
+  first-draft charts (from memory: to check with "Play the chords along" before sending back with his timing).

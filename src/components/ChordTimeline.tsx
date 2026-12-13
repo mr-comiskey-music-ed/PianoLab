@@ -17,13 +17,19 @@ import { sameFamily } from './ModeJam';
  */
 
 const BARS_PER_ROW = 4;
-/** Lengths a new chord can be added at, in beats. */
+/** Lengths a new chord can be added at, in beats (4/4; songs in 3 and 6 get their own: `lengthsFor`). */
 const NEW_LENGTHS: { beats: number; label: string }[] = [
   { beats: 4, label: '1 bar' },
   { beats: 2, label: '2 beats' },
   { beats: 1, label: '1 beat' },
   { beats: 0.5, label: '½ beat' },
 ];
+/** A new chord's lengths for a song's beats per bar. */
+function lengthsFor(beats: number): { beats: number; label: string }[] {
+  if (beats === 3) return [{ beats: 3, label: '1 bar' }, { beats: 1, label: '1 beat' }, { beats: 0.5, label: '½ beat' }];
+  if (beats === 6) return [{ beats: 6, label: '1 bar' }, { beats: 3, label: '½ bar' }, { beats: 1, label: '1 eighth' }];
+  return NEW_LENGTHS;
+}
 const NC = 'N.C.';
 
 interface Item {
@@ -124,7 +130,9 @@ export const ChordTimeline: React.FC<{
 }> = ({ engine, keyId, text, onText, beats = 4, beatNow, clock, onPlayVideo }) => {
   const parsed = useMemo(() => parseChartFull(text, beats), [text, beats]);
   const [sel, setSel] = useState<number | null>(null);
-  const [newLen, setNewLen] = useState(4);
+  const [newLen, setNewLen] = useState(beats);
+  useEffect(() => setNewLen(beats), [beats]);
+  const lengths = lengthsFor(beats);
   const [sevenths, setSevenths] = useState(false);
   const [sectionName, setSectionName] = useState('Verse');
   const [resizing, setResizing] = useState<{ i: number; len: number } | null>(null);
@@ -367,7 +375,8 @@ export const ChordTimeline: React.FC<{
   const playFrom = selUnit ? Math.floor(selUnit.at / beats) * beats : 0;
   const playFromLabel = selUnit ? `from bar ${Math.floor(selUnit.at / beats) + 1}` : 'from the start';
 
-  const counts = Array.from({ length: beats * 2 }, (_, k) => (k % 2 ? '&' : String(k / 2 + 1)));
+  // 6/8 counts its six 8th notes (1 2 3 4 5 6); 4/4 and 3/4 count 1 & 2 & ...
+  const counts = beats === 6 ? Array.from({ length: 6 }, (_, k) => String(k + 1)) : Array.from({ length: beats * 2 }, (_, k) => (k % 2 ? '&' : String(k / 2 + 1)));
   const small = 'btn px-2 py-0.5 text-[13px]';
   const blurAfter = (f: () => void) => (e: React.MouseEvent<HTMLElement>) => {
     f();
@@ -422,7 +431,7 @@ export const ChordTimeline: React.FC<{
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         <span className="flex items-center gap-1">
           <span className="h text-wal3">New chords:</span>
-          {NEW_LENGTHS.map((l) => (
+          {lengths.map((l) => (
             <button key={l.beats} className={`${small} ${newLen === l.beats ? 'btn-brass' : ''}`} aria-pressed={newLen === l.beats} onClick={blurAfter(() => setNewLen(l.beats))} data-testid={`newlen-${l.beats}`}>
               {l.label}
             </button>

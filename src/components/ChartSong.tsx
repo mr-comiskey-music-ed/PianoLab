@@ -26,6 +26,10 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   const [taps, setTaps] = useState<number[]>([]);
   /** 'beat' = recorded to a click (tap every beat); 'bar' = a live band (tap beat 1 of every bar). */
   const [mode, setMode] = useState<'beat' | 'bar'>('beat');
+  /** Beats per bar (his request: songs in 3). 6/8 counts 8th notes, but he taps the two big beats of each bar (1 and 4). */
+  const [meter, setMeter] = useState<4 | 3 | 6>(4);
+  /** Taps per beat counted: 6/8 taps dotted quarters, three 8th-note beats each. */
+  const tapBeats = meter === 6 ? 3 : 1;
   const [playChords, setPlayChords] = useState(false);
   const [beatNow, setBeatNow] = useState<number | null>(null);
   /** Fixing bar 1 after tapping (his request): whole beats earlier/later, and a fine nudge in ms. */
@@ -94,9 +98,9 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
     }
   };
   const fit = mode === 'beat' ? fitTaps(taps) : null;
-  const barFit = mode === 'bar' ? tidyBarTaps(taps) : null;
+  const barFit = mode === 'bar' ? tidyBarTaps(taps, meter) : null;
   /** The song's timing from the taps alone (null until there are enough taps). */
-  const tapped = fit ? { bpm: fit.bpm, beat1: fit.beat1 } : barFit ? { bpm: barFit.bpm, beat1: barFit.bars[0], bars: barFit.bars } : null;
+  const tapped = fit ? { bpm: fit.bpm * tapBeats, beat1: fit.beat1, beats: meter } : barFit ? { bpm: barFit.bpm, beat1: barFit.bars[0], bars: barFit.bars, beats: meter } : null;
   /** ...then with bar 1 moved: every bar line moves with it, along the tapped beats (so a drifting song still lines up). */
   const timing = (() => {
     if (!tapped || (!shiftBeats && !nudgeMs)) return tapped;
@@ -106,11 +110,11 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
     // Every bar line from the new bar 1 up to the last tap (moving bar 1 a bar earlier adds a bar; later drops one).
     const lastTap = tapped.bars[tapped.bars.length - 1];
     const bars: number[] = [];
-    for (let k = 0; at(k * 4) <= lastTap + nudgeMs / 1000 + 0.01 && k < 2000; k++) bars.push(at(k * 4));
+    for (let k = 0; at(k * meter) <= lastTap + nudgeMs / 1000 + 0.01 && k < 2000; k++) bars.push(at(k * meter));
     return { ...tapped, beat1: at(0), bars: bars.length >= 2 ? bars : tapped.bars };
   })();
   const clock = timing ? songClock(timing) : null;
-  const units = chords.trim() ? parseChart(chords) : [];
+  const units = chords.trim() ? parseChart(chords, meter) : [];
 
   /** The video's time now (seconds), smoothed between YouTube's own reports. */
   const videoNow = () => {
@@ -158,9 +162,9 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   // While the video plays: clicks along with the beat, the chords played along (both to check the timing), and the
   // timeline's play line. Everything is put on the audio clock just before it's due.
   // The piano part in song beats (beat 0 = bar 1).
-  const pianoBeats = pf && playPiano ? pfNotes.map((n) => ({ m: n.m, beat: n.t / (60000 / pf.imp.bpm) - (pf.bar1 - 1) * 4, len: n.d / (60000 / pf.imp.bpm) })) : [];
-  const loop = useRef({ clock, units, clicks, playChords, pianoBeats });
-  loop.current = { clock, units, clicks, playChords, pianoBeats };
+  const pianoBeats = pf && playPiano ? pfNotes.map((n) => ({ m: n.m, beat: n.t / (60000 / pf.imp.bpm) - (pf.bar1 - 1) * meter, len: n.d / (60000 / pf.imp.bpm) })) : [];
+  const loop = useRef({ clock, units, clicks, playChords, pianoBeats, meter });
+  loop.current = { clock, units, clicks, playChords, pianoBeats, meter };
   useEffect(() => {
     let lastClick = -99;
     let lastBeat = -99;
@@ -189,7 +193,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
         if (next > lastClick && wait < 0.12) {
           lastClick = next;
           void engine.unlock();
-          engine.clickAt(at(L.clock.secAt(next)), ((next % 4) + 4) % 4 === 0 ? 0 : 1);
+          engine.clickAt(at(L.clock.secAt(next)), ((next % L.meter) + L.meter) % L.meter === 0 ? 0 : 1);
         }
       }
       if (L.playChords) {
@@ -233,6 +237,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
           `Video: https://youtu.be/${videoId}`,
           `Key: ${key}`,
           `Part: ${part}`,
+          ...(meter !== 4 ? [`Time: ${meter === 6 ? '6/8 (6 eighth-note beats a bar; tempo in 8th notes)' : '3/4'}`] : []),
           `Recorded: ${mode === 'beat' ? 'to a click (steady tempo)' : 'live band (tapped bars)'}`,
           `Tempo: ${timing.bpm.toFixed(2)} BPM${mode === 'bar' ? ' (average)' : ''}`,
           `Bar 1 at: ${timing.beat1.toFixed(2)} s`,
@@ -307,6 +312,31 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
             </div>
             <div className="flex flex-col gap-1">
               <span className="h text-[12px] uppercase text-muted">2 · Tap along</span>
+              <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Time signature">
+                <span className="mr-1">Time:</span>
+                {(
+                  [
+                    [4, '4/4 (most songs)'],
+                    [3, '3/4 (waltz: 1 2 3)'],
+                    [6, '6/8 (1 2 3 4 5 6)'],
+                  ] as const
+                ).map(([m, label]) => (
+                  <button
+                    key={m}
+                    role="radio"
+                    aria-checked={meter === m}
+                    className={`btn px-2.5 py-1 text-[13px] ${meter === m ? 'btn-brass' : ''}`}
+                    onClick={(e) => {
+                      setMeter(m);
+                      setShiftBeats(0);
+                      e.currentTarget.blur();
+                    }}
+                    data-testid={`chart-meter-${m}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="How the song was recorded">
                 {(
                   [
@@ -335,7 +365,9 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
               </div>
               <span>
                 {mode === 'beat'
-                  ? 'Play the video. Start tapping on beat 1 of bar 1, then tap every beat. Tap at least 2 bars; a whole verse makes it more exact. A missed beat is fine.'
+                  ? meter === 6
+                    ? 'Play the video. Start tapping on beat 1 of bar 1, then tap the TWO big beats of every bar (1 and 4: ONE two three FOUR five six). Tap at least 4 bars; a whole verse makes it more exact. A missed beat is fine.'
+                    : 'Play the video. Start tapping on beat 1 of bar 1, then tap every beat. Tap at least 2 bars; a whole verse makes it more exact. A missed beat is fine.'
                   : 'Play the video. Tap on beat 1 of bar 1, then on beat 1 of EVERY bar, through the verse and chorus. A missed bar is filled in. Tapped a stretch badly? Go back in the video to just before it and tap it again: each new tap replaces the old one near it, and the taps after it stay.'}
               </span>
               <div className="flex items-center gap-2">
@@ -388,7 +420,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                   : mode === 'beat'
                     ? !fit
                       ? `${taps.length} taps. Keep going…`
-                      : `${fit.beats} beats tapped · Tempo ${fit.bpm.toFixed(1)} BPM · Bar 1 at ${fmt(fit.beat1)} · ${fit.spreadMs <= 40 ? `steady (taps within ${fit.spreadMs} ms)` : `uneven (taps off by up to ${fit.spreadMs} ms): try again, or tap longer`}`
+                      : `${fit.beats} beats tapped · Tempo ${(fit.bpm * tapBeats).toFixed(1)} BPM${meter === 6 ? ' (8th notes)' : ''} · Bar 1 at ${fmt(fit.beat1)} · ${fit.spreadMs <= 40 ? `steady (taps within ${fit.spreadMs} ms)` : `uneven (taps off by up to ${fit.spreadMs} ms): try again, or tap longer`}`
                     : !barFit
                       ? `${taps.length} taps. Keep going…`
                       : `${barFit.bars.length} bars tapped · Bar 1 at ${fmt(barFit.bars[0])} · about ${barFit.bpm.toFixed(0)} BPM (bars from ${barFit.minBpm.toFixed(0)} to ${barFit.maxBpm.toFixed(0)} BPM)${barFit.filled ? ` · ${barFit.filled} missed bar${barFit.filled === 1 ? '' : 's'} filled in` : ''}`}
@@ -414,15 +446,15 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                   </span>
                   {(
                     [
-                      ['−1 bar', -4, 0],
+                      ['−1 bar', -meter, 0],
                       ['−1 beat', -1, 0],
                       ['−50 ms', 0, -50],
                       ['−10 ms', 0, -10],
                       ['+10 ms', 0, 10],
                       ['+50 ms', 0, 50],
                       ['+1 beat', 1, 0],
-                      ['+1 bar', 4, 0],
-                    ] as const
+                      ['+1 bar', meter, 0],
+                    ] as [string, number, number][]
                   ).map(([label, b, ms]) => (
                     <button
                       key={label}
@@ -514,13 +546,14 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
                 keyId={key}
                 text={chords}
                 onText={(t) => setChords(t)}
+                beats={meter}
                 beatNow={beatNow}
                 clock={clock}
                 onPlayVideo={
                   clock
                     ? (beat) => {
                         setPlayChords(true);
-                        control.current?.seekTo(Math.max(0, clock.secAt(beat - 4)));
+                        control.current?.seekTo(Math.max(0, clock.secAt(beat - meter)));
                         control.current?.play();
                       }
                     : undefined

@@ -48,8 +48,10 @@ const ProgressionStrip: React.FC<{
   done: (i: number) => boolean;
 }> = ({ units, sections, beatNow, beats, colorOf, label, numeral, graded: isGraded, done }) => {
   const zoom = units.some((u) => u.chord && u.len < 1 - 1e-6);
-  const STRIP_BACK = zoom ? STRIP_BACK_ZOOM : 4;
-  const STRIP_AHEAD = zoom ? STRIP_AHEAD_ZOOM : 14; // beats behind / ahead of the playhead
+  // 6/8 counts 8th notes, so the strip shows half as many beats again (about the same stretch of time as 4/4).
+  const k = beats === 6 ? 1.5 : 1;
+  const STRIP_BACK = (zoom ? STRIP_BACK_ZOOM : 4) * k;
+  const STRIP_AHEAD = (zoom ? STRIP_AHEAD_ZOOM : 14) * k; // beats behind / ahead of the playhead
   const span = STRIP_BACK + STRIP_AHEAD;
   const x = (beat: number) => `${((beat - beatNow + STRIP_BACK) / span) * 100}%`;
   const w = (len: number) => `calc(${(len / span) * 100}% - 4px)`;
@@ -179,7 +181,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
   const key = keyById(song?.key ?? 'C');
   const falling = song?.part === 'chords' && view === 'falling';
   const fallTimeline = useMemo(
-    () => (falling && song ? chartTimeline(units, keyById(song.key), ctx.viewStart, ctx.viewStart + keyCount() - 1, song.bpm) : null),
+    () => (falling && song ? chartTimeline(units, keyById(song.key), ctx.viewStart, ctx.viewStart + keyCount() - 1, song.bpm, beats) : null),
     [falling, song, units, ctx.viewStart],
   );
   const scale = useMemo(() => (song ? melodyPcs(song, song.scale ? JAM_MODES.find((m) => m.id === song.scale)?.steps : undefined) : []), [song]);
