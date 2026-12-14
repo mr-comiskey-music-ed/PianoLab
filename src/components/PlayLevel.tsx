@@ -462,11 +462,13 @@ export function usePlayLevel(
             {!opts.blurb && !opts.summary && <span>{level.pass}% to pass, half on timing, half on correct notes</span>}
           </div>
           </Col>
-          {!ctx.latencySet && !ctx.latencySkipped ? (
-            // First timed challenge on this device: check latency first, so the timing grades are fair.
+          {ctx.latencyNudge !== null ? (
+            // Two results in a row steadily early or late: probably the latency setting, not the student (his call:
+            // asked for in response to how they play, not before the first timed challenge).
             <div className="flex max-w-[560px] flex-col items-center gap-2 rounded-lg bg-tint2 px-4 py-3 text-[15px] text-wal2" data-testid="latency-first">
-              <span className="h text-[17px] text-wal3">First, a quick latency check (about 10 seconds).</span>
-              <span>It makes your timing grades fair for your keyboard and headphones.</span>
+              <span className="h text-[17px] text-wal3">Your last two tries were both about {Math.abs(ctx.latencyNudge)} ms {ctx.latencyNudge > 0 ? 'late' : 'early'}.</span>
+              <span>That is usually the latency setting, not you ({ctx.latency ? `it's set to ${ctx.latency} ms` : 'it was never checked'}).</span>
+              <span>A quick latency check (about 10 seconds) makes your timing grades fair.</span>
               <span>Use wired headphones: Bluetooth ones lag too much to play in time.</span>
               <div className="mt-1 flex gap-2">
                 <button className="btn btn-brass" onClick={ctx.openLatency} data-testid="latency-first-check">

@@ -163,7 +163,13 @@ export default function App() {
   const [states, setStates] = useState<Record<string, LoadState>>({});
   const [metro, setMetro] = useState<Metro>({ on: false, bpm: 80, sound: 'wood', vol: 1 });
   const [latency, setLatency] = useState<number | null>(() => loadLatency());
-  const [latencySkipped, setLatencySkipped] = useState(false);
+  // His call: no latency check before the first timed challenge any more. Instead, results that come out steadily early or
+  // late (`steadyOffset`) twice in a row ask for a check before the next timed level. This visit only, not saved.
+  const [offRun, setOffRun] = useState<{ n: number; off: number }>({ n: 0, off: 0 });
+  const newLatency = (ms: number) => {
+    setLatency(ms);
+    setOffRun({ n: 0, off: 0 });
+  };
   // Phones (a nice-to-have): sideways = compact layout with pull-out drawers; upright = "turn your phone sideways".
   const screen = useScreenKind();
   /** Piano size (his call: Songs, Practice Room and Jam Room only; computers only; not saved). */
@@ -445,9 +451,9 @@ export default function App() {
     assignment,
     openLatency: () => setModal('latency'),
     phone,
-    latencySet: latency !== null,
-    latencySkipped,
-    skipLatency: () => setLatencySkipped(true),
+    latencyNudge: offRun.n >= 2 ? offRun.off : null,
+    noteTiming: (off?: number) => setOffRun((r) => (off === undefined ? { n: 0, off: 0 } : { n: r.n + 1, off })),
+    skipLatency: () => setOffRun({ n: 0, off: 0 }),
     results,
     setResults,
     learnDone,
@@ -967,7 +973,7 @@ export default function App() {
       )}
       {parts.overlay}
       {welcome && <Welcome phone={phone} onClose={() => setWelcome(false)} />}
-      {modal === 'latency' && <LatencyModal engine={engine} subscribe={subscribe} onDone={setLatency} onClose={() => setModal(null)} pauseMetro={() => onMetro({ ...metro, on: false })} />}
+      {modal === 'latency' && <LatencyModal engine={engine} subscribe={subscribe} onDone={newLatency} onClose={() => setModal(null)} pauseMetro={() => onMetro({ ...metro, on: false })} />}
       {modal === 'batch' && <BatchModal engine={engine} onClose={() => setModal(null)} />}
       {modal === 'assign' && <AssignModal lessons={LESSONS.filter((l) => !l.soon)} onClose={() => setModal(null)} />}
       {modal === 'chart' && <ChartSongModal engine={engine} onClose={() => setModal(null)} />}

@@ -978,3 +978,13 @@ About page; no composition rubric):
   but may go 10 BPM slower (level key `slower`; the − button, 5 BPM a click). "(slowed down from 112)" shows by the tempo.
 - After 2 tries that don't pass (this visit), the result says "Tough one! Slow it down 10 BPM…" with a "Slow down to
   102 BPM" button. A slowed result goes in the code as `speed` % (batch shows "at 91% speed"); pass still uses raw.
+
+## Latency: asked for when timing shows it, not up front
+- His report: a student had set latency to 130 ms and was way off every time after. Latency is less of a problem than he
+  expected, so: the "First, a quick latency check" box before the first timed challenge is gone.
+- Instead (`offRun` in App, `ctx.latencyNudge` / `noteTiming`): when two Challenge results in a row are steadily early or
+  late (`steadyOffset`, 70 ms+), the next timed level's start screen says "Your last two tries were both about N ms
+  late/early. That is usually the latency setting, not you (it's set to N ms)", with Check latency / Skip for now. A new
+  latency setting or Skip starts the count over. This visit only, nothing saved.
+- The result-screen reminder (one steady result) stays; its Check latency button is now the bright one, and when the
+  student is early with latency set to 100 ms or more it adds "N ms is high for wired headphones: check it again."

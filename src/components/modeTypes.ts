@@ -40,10 +40,12 @@ export interface ModeCtx {
   phone?: boolean;
   /** Open the latency check (offered when timing is steadily off). */
   openLatency: () => void;
-  /** The latency check has been done on this device. */
-  latencySet: boolean;
-  /** The student chose "Skip for now" at the first timed challenge (this visit only, not saved). */
-  latencySkipped: boolean;
+  /** Two timed results in a row came out steadily early (-) or late (+) by about this many ms: ask for a latency check
+   *  before the next timed level. Null otherwise. */
+  latencyNudge: number | null;
+  /** A timed result's steady offset (ms), or undefined if the timing wasn't steadily off. */
+  noteTiming: (offset?: number) => void;
+  /** "Skip for now" on the latency nudge. */
   skipLatency: () => void;
   /** The teacher's assignment, if the app was opened from one (the Jam Room reads its setup). */
   assignment?: Assignment | null;

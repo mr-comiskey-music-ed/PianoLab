@@ -539,7 +539,10 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   // Progression Play levels run in time (PlayLevel.tsx); the other levels are question by question.
   const play = usePlayLevel(ctx, selLevel, {
     minTempo: ctx.minTempo,
-    onFinish: (raw, s, set) => recordResult(selLevel, raw, { timing: s, tempo: set.tempo }, set.shapes, set.speed),
+    onFinish: (raw, s, set) => {
+      ctx.noteTiming(s.offset);
+      recordResult(selLevel, raw, { timing: s, tempo: set.tempo }, set.shapes, set.speed);
+    },
   });
   const isPlay = selLevel.type === 'play';
   // Songs: a graded play-along with a YouTube video (SongLevel.tsx).
@@ -674,9 +677,10 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
               <span>
                 If it felt on time, your latency setting may be off ({ctx.latency ? `it's set to ${ctx.latency} ms` : 'not checked yet'}).
               </span>
+              {finished.timing.offset < 0 && ctx.latency >= 100 && <span>{ctx.latency} ms is high for wired headphones: check it again.</span>}
               {finished.timing.offset > 0 && <span>Bluetooth headphones? They lag. Wired ones keep you in time.</span>}
             </span>
-            <button className="btn btn-dark shrink-0 px-2 py-1 text-[13px]" onClick={ctx.openLatency} data-testid="check-latency">
+            <button className="btn btn-brass shrink-0 px-2 py-1 text-[13px]" onClick={ctx.openLatency} data-testid="check-latency">
               Check latency
             </button>
           </div>
