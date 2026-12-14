@@ -969,3 +969,12 @@ About page; no composition rubric):
   l6-try-c1, l6-try-f2, l6-try-g1, l6-moves (step ids aren't in codes). `l6-try-smooth` kept for the smooth moves.
 - Challenges: new first level `l6-build-c` "Build C in every inversion" (he assigned only C major); build prompts now
   say which note goes on the bottom ("(E on the bottom)").
+- His feedback on the preview: Now / Next mini keyboards removed (clutter); tips one sentence per line; Root / 3rd / 5th
+  now on the falling blocks (above the note name) instead of the piano keys, and on Flip F too (all three guided steps).
+  The chord-change names across the waterfall are hidden on guided steps (`Timeline.noLabels`; the card says it).
+
+## Lesson 8 bass lines: slow down 10 BPM
+- His report: many students struggle with Disco octaves. All Lesson 8 Challenge levels (bass lines) start at their tempo
+  but may go 10 BPM slower (level key `slower`; the − button, 5 BPM a click). "(slowed down from 112)" shows by the tempo.
+- After 2 tries that don't pass (this visit), the result says "Tough one! Slow it down 10 BPM…" with a "Slow down to
+  102 BPM" button. A slowed result goes in the code as `speed` % (batch shows "at 91% speed"); pass still uses raw.

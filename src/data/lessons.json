@@ -3120,7 +3120,7 @@
           "id": "l6-flip-f",
           "section": "Flip it",
           "title": "Flip F",
-          "say": "Same moves with F major (F, A, C).\nThis time the piano keys don't say Root, 3rd and 5th.",
+          "say": "Same moves with F major (F, A, C).\nWatch where the root goes each time.",
           "need": 1,
           "tryText": "Flip F major all the way around.",
           "guide": [
@@ -3142,7 +3142,8 @@
               "notes": "C4+F4+A4",
               "tip": "Move A up to the top. C, F, A."
             }
-          ]
+          ],
+          "guideTags": true
         },
         {
           "id": "l6-try-smooth",
@@ -5287,7 +5288,8 @@
           },
           "screen": "blocks",
           "groove": "pop",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-rock",
@@ -5354,7 +5356,8 @@
           },
           "screen": "blocks",
           "groove": "rock",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-fifth",
@@ -5399,7 +5402,8 @@
           },
           "screen": "blocks",
           "groove": "pop",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-octave",
@@ -5466,7 +5470,8 @@
           },
           "screen": "blocks",
           "groove": "disco",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-edm",
@@ -5526,7 +5531,8 @@
           },
           "screen": "blocks",
           "groove": "house",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-trap",
@@ -5580,7 +5586,8 @@
           "screen": "blocks",
           "groove": "trap",
           "grooveBass": false,
-          "sound": "808"
+          "sound": "808",
+          "slower": 10
         },
         {
           "id": "lb-walk",
@@ -5651,7 +5658,8 @@
           },
           "screen": "blocks",
           "groove": "pop",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-reggaeton",
@@ -5701,7 +5709,8 @@
           },
           "screen": "blocks",
           "groove": "reggaeton",
-          "grooveBass": false
+          "grooveBass": false,
+          "slower": 10
         },
         {
           "id": "lb-both",
@@ -5751,7 +5760,8 @@
             "ballad"
           ],
           "keys": "rhodes",
-          "fill": true
+          "fill": true,
+          "slower": 10
         }
       ]
     },

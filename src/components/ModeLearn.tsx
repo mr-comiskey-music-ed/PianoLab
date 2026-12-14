@@ -179,9 +179,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   viewRef.current = ctx.viewStart;
   /** Keys already counted in this step (each right answer must be a different key). */
   const usedKeys = useRef(new Set<number>());
-  /** Guided falling chords: the chord watcher hands chords to it; it says which piano keys are asked for next. */
+  /** Guided falling chords: the chord watcher hands chords to it. */
   const guideHandler = useRef<((held: number[]) => void) | null>(null);
-  const [guideShape, setGuideShape] = useState<number[] | null>(null);
   const showMe = useCallback(async () => {
     const s = stepRef.current;
     // Keep the demo on the keys you can see: move it by whole octaves if it would run off either end.
@@ -460,12 +459,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   }, [stepDone, last]);
 
   // Words on the keys for this step (Root / 3rd / 5th), moved with the demo if it shifted octave.
-  // Guided falling chords: Root / 3rd / 5th on the keys of the chord asked for next (when the step has `guideTags`).
-  const ROLE: Record<number, string> = { 0: 'Root', 3: '3rd', 4: '3rd', 7: '5th' };
-  const guideRoot = step.guide && guideShape ? parseChord(step.guide.find((g) => g.notes.split('+').map(parseNote).join() === guideShape.join())?.chord ?? '') : null;
-  const keyText = step.guideTags && guideShape && guideRoot
-    ? new Map(guideShape.map((m) => [m, ROLE[(((m - guideRoot.root) % 12) + 12) % 12] ?? ''] as [number, string]))
-    : step.tags
+  const keyText = step.tags
     ? new Map(
         Object.entries(step.tags)
           .map(([n, word]) => [(parseNote(n) ?? -99) + demoShift(step.demo, ctx.viewStart), word] as [number, string])
@@ -659,7 +653,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
           keyId={step.tryKey}
           handler={guideHandler}
           onLit={setDemoLit}
-          onShape={setGuideShape}
+          tags={step.guideTags}
           onPass={() => setCount(step.need)}
         />
       )}

@@ -7,11 +7,19 @@ import { Timeline, beatMs } from '../utils/patternEngine';
 import { HitResult } from '../utils/timing';
 import { ModeCtx } from './modeTypes';
 import { Waterfall } from './Waterfall';
-import { MiniKeys } from './MiniKeys';
 
 /** Slow and steady: nothing is timed, the blocks just need time to be read. */
 const TEMPO = 80;
 const BEATS_EACH = 4;
+/** Half steps above the root -> the word on the block. */
+const ROLE: Record<number, string> = { 0: 'Root', 3: '3rd', 4: '3rd', 7: '5th' };
+/** Split a tip into sentences, one per line (the same rule as Learn's explanations). */
+const sentences = (text: string) =>
+  text
+    .replace(/([.!?])\s+(?=[A-Z0-9"“(])/g, '$1\n')
+    .split('\n')
+    .map((t) => t.trim())
+    .filter(Boolean);
 
 /**
  * Guided falling chords (his idea, Lesson 6 Inversions): the falling blocks stop just above the line before each chord.
@@ -25,10 +33,10 @@ export const GuidedFall: React.FC<{
   keyId?: string;
   handler: React.MutableRefObject<((held: number[]) => void) | null>;
   onLit: (s: Set<number> | null) => void;
-  /** The piano keys of the chord the student is asked for (Root / 3rd / 5th words go on them), or null. */
-  onShape: (notes: number[] | null) => void;
+  /** Root / 3rd / 5th on the falling blocks. */
+  tags?: boolean;
   onPass: () => void;
-}> = ({ ctx, guide, keyId, handler, onLit, onShape, onPass }) => {
+}> = ({ ctx, guide, keyId, handler, onLit, tags, onPass }) => {
   const key = keyById(keyId ?? 'C');
   const chords = useMemo(
     () =>
@@ -46,8 +54,9 @@ export const GuidedFall: React.FC<{
     () => ({
       key,
       tempo: TEMPO,
+      noLabels: true,
       beats: chords.length * BEATS_EACH,
-      hits: chords.map((c, k) => ({ beat: k * BEATS_EACH, dur: BEATS_EACH, notes: c.notes, pcs: chordPcs(c.ch), kind: 'chord' as const, bar: k, chordPcs: chordPcs(c.ch) })),
+      hits: chords.map((c, k) => ({ beat: k * BEATS_EACH, dur: BEATS_EACH, notes: c.notes, pcs: chordPcs(c.ch), kind: 'chord' as const, bar: k, chordPcs: chordPcs(c.ch), ...(tags ? { tags: c.notes.map((n) => ROLE[(((n - c.ch.root) % 12) + 12) % 12] ?? '') } : {}) })),
       bars: chords.map((c, k) => ({ bar: k, beat: k * BEATS_EACH, symbol: `${c.name}, ${c.bottom} on the bottom`, numeral: c.numeral, color: c.color })),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,11 +107,6 @@ export const GuidedFall: React.FC<{
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const want = chords[idx];
-  useEffect(() => {
-    onShape(phase === 'wait' && want ? want.notes : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, idx]);
-  useEffect(() => () => onShape(null), [onShape]);
 
   const live = useRef({ phase, idx });
   live.current = { phase, idx };
@@ -147,7 +151,6 @@ export const GuidedFall: React.FC<{
 
   const stageEl = typeof document !== 'undefined' ? document.querySelector('[data-testid=stage]') : null;
   const showFall = phase === 'fall' || phase === 'wait';
-  const prev = chords[idx - 1];
   const small = !!ctx.phone;
 
   return (
@@ -174,11 +177,12 @@ export const GuidedFall: React.FC<{
                   {want.name}, {INVERSION_NAMES[want.inv].toLowerCase()} ({want.bottom} on the bottom)
                 </div>
               )}
-              {want && <p className={`leading-snug text-line ${small ? 'text-[14px]' : 'text-[17px]'}`} data-testid="guide-tip">{want.tip}</p>}
-              {!small && want && (
-                <div className="flex gap-3">
-                  {prev && <MiniKeys start={ctx.viewStart} keys={prev.notes} color={prev.color} faint label={`Now: ${prev.name} (${prev.bottom} bottom)`} />}
-                  <MiniKeys start={ctx.viewStart} keys={want.notes} color={want.color} label={`Next: ${want.name} (${want.bottom} bottom)`} testid="guide-shape" />
+              {want && (
+                // One sentence per line (his call).
+                <div className={`flex flex-col gap-0.5 leading-snug text-line ${small ? 'text-[14px]' : 'text-[17px]'}`} data-testid="guide-tip">
+                  {sentences(want.tip).map((line, k) => (
+                    <p key={k}>{line}</p>
+                  ))}
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-2">

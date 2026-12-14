@@ -117,6 +117,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   const [selected, setSelected] = useState<string>(levels[0].id);
   const [run, setRun] = useState<Run | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
+  /** Tries that didn't pass, per level, this visit: after 2, a level that may go slower suggests it (his call). */
+  const [fails, setFails] = useState<Record<string, number>>({});
   /** The chord chart is open (quiz levels with `chart`). */
   const [chartOpen, setChartOpen] = useState(false);
   /** Feedback under the question: green when right, red when wrong (with a tip). */
@@ -353,6 +355,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   /** Save a finished attempt (best on this device, the result for the code) and show the result screen. */
   const recordResult = (level: Level, raw: number, extra: Partial<Finished> = {}, shapes = false, speed?: number) => {
     setRunNow(null);
+    if (level.pass && !passed(raw, level)) setFails((f) => ({ ...f, [level.id]: (f[level.id] ?? 0) + 1 }));
     const prevBest = best[level.id] ?? 0;
     saveBest(level.id, raw);
     setBest(loadBest());
@@ -630,6 +633,22 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         <div className={`h text-[18px] ${ok ? 'text-[#cfe3b4]' : 'text-brass'}`}>
           {!finished.level.pass ? 'Done! (No pass mark on this one: it’s your percentage.)' : ok ? `Passed! (${finished.level.pass}% needed)` : `Not passed yet. You need ${finished.level.pass}%. Try again!`}
         </div>
+        {!ok && finished.level.slower && (fails[finished.level.id] ?? 0) >= 2 && play.tempo > play.floorTempo && (
+          // Two tries that didn't pass: offer the slower tempo (his call for Lesson 8's bass lines).
+          <div className="flex max-w-[640px] flex-wrap items-center gap-3 rounded-lg bg-tint2 px-3 py-1.5 text-[15px] text-wal2" data-testid="slow-down-hint">
+            <span>Tough one! Slow it down {play.tempo - play.floorTempo} BPM, get it clean, then speed back up.</span>
+            <button
+              className="btn btn-brass shrink-0 px-2 py-1 text-[14px]"
+              data-testid="slow-down"
+              onClick={() => {
+                play.setTempo(play.floorTempo);
+                setFinished(null);
+              }}
+            >
+              Slow down to {play.floorTempo} BPM
+            </button>
+          </div>
+        )}
         {finished.level.type === 'smooth' && (
           <div className="text-[15px] text-line2" data-testid="smooth-total">
             Half steps moved: {finished.moved} (the smoothest possible: {finished.bestMoves})

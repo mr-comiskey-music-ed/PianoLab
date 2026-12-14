@@ -113,6 +113,9 @@ export interface Level {
   grooves?: string[];
   /** play: each bar's chord is played on this sound (e.g. "rhodes"), mid-keyboard, while the student plays the bass. */
   keys?: string;
+  /** play: students may slow it down this many BPM below its tempo (Lesson 8 bass lines: 10). A slowed result says
+   *  so in the code (`speed`, %). Otherwise the level's tempo is the slowest allowed. */
+  slower?: number;
   /** A heading over this level in the level list (the same sections as Learn); shown when it changes. */
   section?: string;
   /** This level's own sound (overrides the lesson's). */
@@ -181,7 +184,7 @@ export interface LearnStep {
   /** Or: guided falling chords (Lesson 6). The blocks fall and stop just above the line before each chord; a tip says
    *  what changes and why, the Now / Next shapes show it, and the fall goes on once the student plays it. */
   guide?: GuideChord[];
-  /** With `guide`: Root / 3rd / 5th on the piano keys of the chord to play next. */
+  /** With `guide`: Root / 3rd / 5th on the falling blocks. */
   guideTags?: boolean;
   /** With tryProgression: the inversion each chord must be in (0 root, 1 1st, 2 2nd), e.g. a smooth-moves progression. */
   tryInversions?: number[];

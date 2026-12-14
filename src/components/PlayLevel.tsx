@@ -70,11 +70,13 @@ export function usePlayLevel(
   }, [level.id]);
   /** A MIDI song: its own tempo is full speed; students may slow it down to the track's `minSpeed` (default 50%). */
   const songBpm = song?.bpm ?? 0;
-  const floorTempo = midiTrack ? Math.max(Math.round(songBpm * (midiTrack.minSpeed ?? 0.5)), opts.minTempo ?? 0) : Math.max(pattern?.tempo ?? 80, opts.minTempo ?? 0);
-  const maxTempo = midiTrack ? Math.max(floorTempo, songBpm) : floorTempo + MAX_TEMPO_UP;
+  // The level's own tempo (where it starts); `slower` lets students go that many BPM below it (his call, Lesson 8).
+  const levelTempo = Math.max(pattern?.tempo ?? 80, opts.minTempo ?? 0);
+  const floorTempo = midiTrack ? Math.max(Math.round(songBpm * (midiTrack.minSpeed ?? 0.5)), opts.minTempo ?? 0) : Math.max((pattern?.tempo ?? 80) - (level.slower ?? 0), opts.minTempo ?? 0);
+  const maxTempo = midiTrack ? Math.max(floorTempo, songBpm) : levelTempo + MAX_TEMPO_UP;
   /** − / +: 5 BPM, or for a MIDI song 5% of its speed (96 BPM -> 91, 86, 82, 77, 72 = 75%...). */
   const stepTempo = (t: number, dir: 1 | -1) => (midiTrack && songBpm ? Math.round(songBpm * (Math.round((t / songBpm) * 20) + dir) / 20) : t + 5 * dir);
-  const [tempo, setTempo] = useState(floorTempo);
+  const [tempo, setTempo] = useState(midiTrack ? floorTempo : levelTempo);
   const [screen, setScreen] = useState<ScreenHelp>(level.screen ?? 'blocks');
   const [phase, setPhase] = useState<Phase>('idle');
   const [startAt, setStartAt] = useState<number | null>(null);
@@ -111,7 +113,7 @@ export function usePlayLevel(
 
   // A new level: back to its own starting settings.
   useEffect(() => {
-    setTempo(midiTrack ? Math.max(floorTempo, songBpm) : floorTempo);
+    setTempo(midiTrack ? Math.max(floorTempo, songBpm) : levelTempo);
     setScreen(level.screen ?? 'blocks');
     setGroovePick(level.groove);
     // Backing chords on another sound (the Electric Piano under the bass): load it now, while the start screen shows.
@@ -300,7 +302,8 @@ export function usePlayLevel(
           s.fill = [filled, bars.length];
           s.raw = Math.round(s.raw / 2 + (50 * filled) / Math.max(1, bars.length));
         }
-        const settings = { tempo, screen, shapes, ...(song && tempo < song.bpm ? { speed: Math.round((tempo / song.bpm) * 100) } : {}) };
+        const full = song ? song.bpm : (pattern?.tempo ?? 0);
+        const settings = { tempo, screen, shapes, ...(full && tempo < full ? { speed: Math.round((tempo / full) * 100) } : {}) };
         const detail = { results: j ? [...j.results] : [], timeline };
         stop();
         if (s && !listenOnly) opts.onFinish(s.raw, s, settings, detail);
@@ -384,6 +387,7 @@ export function usePlayLevel(
           {tempo} BPM
         </span>
         {song && <span className="text-[13px] text-line2" data-testid="song-speed">({Math.round((tempo / song.bpm) * 100)}% speed)</span>}
+        {!song && tempo < levelTempo && <span className="text-[13px] text-line2" data-testid="slowed">(slowed down from {levelTempo})</span>}
         <button className="btn btn-dark px-2 py-0.5" disabled={tempo >= maxTempo} onClick={() => setTempo((t) => Math.min(maxTempo, stepTempo(t, 1)))} aria-label="Faster">
           +
         </button>
@@ -529,5 +533,5 @@ export function usePlayLevel(
     <div className="flex h-full items-center justify-center px-6 text-center text-[18px] text-line2" data-testid="song-loading">{midiTrack ? songErr || 'Loading the song…' : 'This level has no pattern.'}</div>
   );
 
-  return { stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen, setTempo, setScreen, finishNow: () => finishRef.current() };
+  return { floorTempo, levelTempo, stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen, setTempo, setScreen, finishNow: () => finishRef.current() };
 }

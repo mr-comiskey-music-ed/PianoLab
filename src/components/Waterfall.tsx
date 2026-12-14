@@ -87,7 +87,7 @@ export const Waterfall: React.FC<{
       // Chord changes (blocks mode; not for scales). His report: the old filled name boxes at the left edge looked like
       // note blocks to play. Now each chord change is a dashed line in the chord's colour across the WHOLE Stage (no one
       // piano key), with its name as plain outlined text on it. (A fixed Now / Next box was tried and dropped: the scroll shows it.)
-      if (L.screen === 'blocks' && !L.timeline.scale) {
+      if (L.screen === 'blocks' && !L.timeline.scale && !L.timeline.noLabels) {
         const bars = L.timeline.bars;
         const changes = bars.filter((b, i) => i === 0 || b.symbol !== bars[i - 1].symbol);
         g.font = '600 15px "Barlow Semi Condensed", sans-serif';
@@ -156,13 +156,13 @@ export const Waterfall: React.FC<{
           // Off the keys on screen (a low bass line before Oct −, or the view moved an octave): move the whole chord by
           // octaves so it keeps its shape (note by note, G B D in C2–C4 was drawn as D G B, a 2nd inversion: his report).
           const shift = runShift;
-          for (const n of h.notes) {
+          h.notes.forEach((n, j) => {
             // Anything still off the keys (a chord wider than the view) is drawn on the same letter in view.
             let m = n + shift;
             while (m < L.viewStart) m += 12;
             while (m >= L.viewStart + keyCount()) m -= 12;
             const k = keyBox(m, L.viewStart);
-            if (!k) continue;
+            if (!k) return;
             g.fillStyle = withAlpha(color, alpha);
             g.beginPath();
             g.roundRect(k.x * W + 2, top, Math.max(4, k.w * W - 4), Math.max(4, Math.min(bottom, lineY) - top), 5);
@@ -181,9 +181,16 @@ export const Waterfall: React.FC<{
               g.textAlign = 'center';
               g.fillStyle = 'rgba(30,23,16,0.85)';
               g.fillText(h.name ?? pcName(n, L.timeline.key.flats), k.x * W + (k.w * W) / 2, Math.min(bottom, lineY) - 6);
+              // A word on the block (Root / 3rd / 5th), just above the note's name.
+              const tag = h.tags?.[j];
+              if (tag && bh >= 40) {
+                g.font = `700 ${size}px "Barlow Semi Condensed", sans-serif`;
+                g.fillStyle = '#1e1710';
+                g.fillText(tag, k.x * W + (k.w * W) / 2, Math.min(bottom, lineY) - 10 - size);
+              }
               g.textAlign = 'left';
             }
-          }
+          });
         });
       }
     };

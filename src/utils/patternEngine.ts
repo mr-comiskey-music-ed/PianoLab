@@ -30,6 +30,8 @@ export interface TimedHit {
   /** A note's name when the key's own spelling would be wrong: a note outside the key leading down is a flat (E♭ into D
    * in G major), leading up a sharp. */
   name?: string;
+  /** Words on each note's block, same order as `notes` (Root / 3rd / 5th in Lesson 6's guided falling chords). */
+  tags?: string[];
 }
 
 /** A bar's chord, for the labels on the waterfall. */
@@ -52,6 +54,8 @@ export interface Timeline {
   scale?: boolean;
   /** Beats per bar (songs in 3/4 = 3; 6/8 = 6, counted in 8th notes). Default 4. */
   meter?: number;
+  /** No chord-change lines and names on the waterfall (guided falling chords: the tip card says it). */
+  noLabels?: boolean;
 }
 
 /** Where hits fall inside one 4/4 bar, in beats. */

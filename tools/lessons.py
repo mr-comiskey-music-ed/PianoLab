@@ -195,11 +195,11 @@ L6 = {
         {'chord': 'C', 'inv': 2, 'notes': 'G3+C4+E4', 'tip': 'Flip again: move E up to the top. G, C, E. Now the 5th is on the bottom.'},
         {'chord': 'C', 'inv': 0, 'notes': 'C4+E4+G4', 'tip': 'One more flip: move G up to the top. C, E, G: root position again, one octave higher.'},
     ], guideTags=True, labels='c'),
-    step('l6-flip-f', 'Flip it', 'Flip F', 'Same moves with F major (F, A, C).\nThis time the piano keys don\'t say Root, 3rd and 5th.', tryText='Flip F major all the way around.', guide=[
+    step('l6-flip-f', 'Flip it', 'Flip F', 'Same moves with F major (F, A, C).\nWatch where the root goes each time.', tryText='Flip F major all the way around.', guide=[
         {'chord': 'F', 'inv': 0, 'notes': 'F3+A3+C4', 'tip': 'Root position: F, A, C. F is on the bottom.'},
         {'chord': 'F', 'inv': 1, 'notes': 'A3+C4+F4', 'tip': 'Move the bottom note (F) up to the top. A, C, F.'},
         {'chord': 'F', 'inv': 2, 'notes': 'C4+F4+A4', 'tip': 'Move A up to the top. C, F, A.'},
-    ]),
+    ], guideTags=True),
     step('l6-try-smooth', 'Smooth moves', 'Move as little as possible', 'Good players move between chords with as little motion as they can.\nKeep the notes the two chords share. Move the others to the nearest piano key.\nThat is why inversions matter: they keep your hand in one place.', tryText='Play C – F – C – G with smooth moves.', guide=[
         {'chord': 'C', 'inv': 0, 'notes': 'C4+E4+G4', 'tip': 'Start on C: C, E, G.'},
         {'chord': 'F', 'inv': 2, 'notes': 'C4+F4+A4', 'tip': 'C and F share C, so keep it. Move E up to F and G up to A. That makes F in 2nd inversion.'},
@@ -438,6 +438,12 @@ LB = {
     play_level('lb-both', 'Your own bass line', 'The root on 1, then more notes in every bar: the root (any octave) or the 5th.', lp('lb-both', 'C', 'major', ['I', 'V', 'vi', 'IV'], OPEN, 90, 8), groove='pop', grooveBass=False, grooves=['pop', 'rock', 'funk', 'disco', 'reggaeton', 'ballad'], keys='rhodes', fill=True),
   ],
 }
+
+# His call: bass line levels start at their tempo but may go 10 BPM slower (students struggled with Disco octaves);
+# after 2 tries that don't pass, the result suggests it. A slowed result says so in the code (speed %).
+for _x in LB['levels']:
+    if _x['type'] == 'play':
+        _x['slower'] = 10
 
 # His round 6: bass lines end on I (or i) on beat 1, and (except the 808, already low) sit an octave lower (C2-C4).
 for _x in LB['learn'] + LB['levels']:
