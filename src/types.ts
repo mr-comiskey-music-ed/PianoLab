@@ -178,6 +178,11 @@ export interface LearnStep {
   /** Or: a progression, played one chord after another ("C", "G", "Am", "F"), in the key `tryKey` (for the numerals shown). */
   tryProgression?: string[];
   tryKey?: string;
+  /** Or: guided falling chords (Lesson 6). The blocks fall and stop just above the line before each chord; a tip says
+   *  what changes and why, the Now / Next shapes show it, and the fall goes on once the student plays it. */
+  guide?: GuideChord[];
+  /** With `guide`: Root / 3rd / 5th on the piano keys of the chord to play next. */
+  guideTags?: boolean;
   /** With tryProgression: the inversion each chord must be in (0 root, 1 1st, 2 2nd), e.g. a smooth-moves progression. */
   tryInversions?: number[];
   /** A rhythm on a counting grid (Chord rhythms lesson): ▶ Listen on show steps; on try steps, ▶ Play along in time. */
@@ -261,3 +266,12 @@ export interface Submission {
 
 /** SynthLab's two synth looks (only 'hardware-bench', the Modern Synth, is used here). Copied so the SynthLab panel compiles. */
 export type ThemeMode = 'studio-retro' | 'hardware-bench';
+
+/** One chord of a guided falling-chords step: the chord ("C"), its inversion (0 root position, 1 1st, 2 2nd), the exact
+ *  piano keys shown ("E3+G3+C4") and the tip shown while the blocks wait. */
+export interface GuideChord {
+  chord: string;
+  inv: number;
+  notes: string;
+  tip: string;
+}

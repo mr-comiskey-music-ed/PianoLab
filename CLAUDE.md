@@ -112,6 +112,7 @@ Drills are the means; students making music is the goal.
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes
   helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band).
+  Learn step `guide` (`GuidedFall.tsx`): guided falling chords that stop before each chord with a tip (Lesson 6).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.
   Waterfall moves a whole part by octaves as one piece (`timelineShift`); keys lit with the same shift.

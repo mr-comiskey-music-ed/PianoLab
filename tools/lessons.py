@@ -179,25 +179,38 @@ for lv in (L2['levels'][1], L2['levels'][3]):
 
 # ---------------- Lesson 6 ----------------
 INV = ['root position', '1st inversion', '2nd inversion']
+# The note on the bottom of each inversion (root, 3rd, 5th).
+BOTTOM = {'C': 'CEG', 'Dm': 'DFA', 'Em': 'EGB', 'F': 'FAC', 'G': 'GBD', 'Am': 'ACE'}
 L6 = {
   'id': 'lesson-6', 'number': 6, 'title': 'Inversions', 'key': 'C', 'numerals': True, 'blackKeys': True,
   'practice': 'Play a chord, then move its bottom note up an octave: same chord, new inversion. Then try moving between chords with as little motion as you can.',
   'learn': [
     step('l6-what', 'Inversions', 'Same chord, new bottom', 'An inversion is the same chord with a different note on the bottom. Root position: the root is lowest (C E G). 1st inversion: the 3rd is lowest (E G C). 2nd inversion: the 5th is lowest (G C E).', demo=['C3+E3+G3*1.5', 'E3+G3+C4*1.5', 'G3+C4+E4*1.5'], tags={'C3': 'Root', 'E3': '3rd', 'G3': '5th', 'C4': 'Root', 'E4': '3rd'}, show=True, labels='all'),
-    # His request: C major, then F major, in every inversion (with "(_ on the bottom)" helpers) before the mixed tries.
-    step('l6-try-c0', 'Inversions', 'C, root position', 'Start with root position: the root (C) on the bottom.', tryText='Play C major in root position (C on the bottom).', tryChord=['C'], tryInversion=0, hint='C, E, then G.'),
-    step('l6-try-c1', 'Inversions', 'C, 1st inversion', 'Now put the 3rd (E) on the bottom.', tryText='Play C major in 1st inversion (E on the bottom).', tryChord=['C'], tryInversion=1, hint='E, G, then the C above them.'),
-    step('l6-try-c2', 'Inversions', 'C, 2nd inversion', 'Now put the 5th (G) on the bottom.', tryText='Play C major in 2nd inversion (G on the bottom).', tryChord=['C'], tryInversion=2, hint='G, then C and E above it.'),
-    step('l6-try-f0', 'Inversions', 'F, root position', 'Same idea with F. Root position: the root (F) on the bottom.', tryText='Play F major in root position (F on the bottom).', tryChord=['F'], tryInversion=0, hint='F, A, then C.'),
-    step('l6-try-f1', 'Inversions', 'F, 1st inversion', 'Put the 3rd (A) on the bottom.', tryText='Play F major in 1st inversion (A on the bottom).', tryChord=['F'], tryInversion=1, hint='A, C, then the F above them.'),
-    step('l6-try-f2', 'Inversions', 'F, 2nd inversion', 'Put the 5th (C) on the bottom.', tryText='Play F major in 2nd inversion (C on the bottom).', tryChord=['F'], tryInversion=2, hint='C, then F and A above it.'),
-    step('l6-try-g1', 'Inversions', 'G, 1st inversion', 'Put the 3rd (B) on the bottom.', tryText='Play G major in 1st inversion (B on the bottom).', tryChord=['G'], tryInversion=1, hint='B, D, then the G above them.'),
-    step('l6-moves', 'Smooth moves', 'Move as little as possible', 'Good players move between chords with as little motion as they can. C to F: keep C, move E up to F and G up to A. C to G: keep G, move C down to B and E down to D.', demo=['C4+E4+G4', 'C4+F4+A4', 'C4+E4+G4', 'B3+D4+G4'], show=True, labels='all'),
-    # His request: step 6 plays the whole smooth-moves progression from step 5 (id kept, so saved progress still fits).
-    step('l6-try-smooth', 'Smooth moves', 'Your turn', 'Now play the smooth moves yourself: C, F, C, G.\nC = C E G. F = C F A (keep C). G = B D G (keep G).', tryText='Play C – F – C – G with as little motion as you can.', tryProgression=['C', 'F', 'C', 'G'], tryInversions=[0, 2, 0, 1], tryKey='C', hint='Keep your thumb on C for F. For G, keep G and move C down to B and E down to D.'),
+    # His request (after trying it): fewer, bigger steps. Guided falling chords (`guide`): the blocks stop before each
+    # chord with a tip and the Now / Next shapes, then go on once it's played. Replaces the one-chord tries and the
+    # smooth-moves demo (ids l6-try-c1, l6-try-f2, l6-try-g1, l6-moves dropped; step ids aren't in codes).
+    step('l6-flip-c', 'Flip it', 'Flip C', 'To flip a chord, move its bottom note to the top.\nSame three notes, new note on the bottom.\nThe blocks stop before each chord: read the tip, then play it.', tryText='Flip C major all the way around.', guide=[
+        {'chord': 'C', 'inv': 0, 'notes': 'C3+E3+G3', 'tip': 'Start in root position: C, E, G. The root (C) is on the bottom.'},
+        {'chord': 'C', 'inv': 1, 'notes': 'E3+G3+C4', 'tip': 'Flip it: move the bottom note (C) up to the top. E, G, C. Still C major, but now the 3rd is on the bottom.'},
+        {'chord': 'C', 'inv': 2, 'notes': 'G3+C4+E4', 'tip': 'Flip again: move E up to the top. G, C, E. Now the 5th is on the bottom.'},
+        {'chord': 'C', 'inv': 0, 'notes': 'C4+E4+G4', 'tip': 'One more flip: move G up to the top. C, E, G: root position again, one octave higher.'},
+    ], guideTags=True, labels='c'),
+    step('l6-flip-f', 'Flip it', 'Flip F', 'Same moves with F major (F, A, C).\nThis time the piano keys don\'t say Root, 3rd and 5th.', tryText='Flip F major all the way around.', guide=[
+        {'chord': 'F', 'inv': 0, 'notes': 'F3+A3+C4', 'tip': 'Root position: F, A, C. F is on the bottom.'},
+        {'chord': 'F', 'inv': 1, 'notes': 'A3+C4+F4', 'tip': 'Move the bottom note (F) up to the top. A, C, F.'},
+        {'chord': 'F', 'inv': 2, 'notes': 'C4+F4+A4', 'tip': 'Move A up to the top. C, F, A.'},
+    ]),
+    step('l6-try-smooth', 'Smooth moves', 'Move as little as possible', 'Good players move between chords with as little motion as they can.\nKeep the notes the two chords share. Move the others to the nearest piano key.\nThat is why inversions matter: they keep your hand in one place.', tryText='Play C – F – C – G with smooth moves.', guide=[
+        {'chord': 'C', 'inv': 0, 'notes': 'C4+E4+G4', 'tip': 'Start on C: C, E, G.'},
+        {'chord': 'F', 'inv': 2, 'notes': 'C4+F4+A4', 'tip': 'C and F share C, so keep it. Move E up to F and G up to A. That makes F in 2nd inversion.'},
+        {'chord': 'C', 'inv': 0, 'notes': 'C4+E4+G4', 'tip': 'Back to C: keep C, move F and A back down to E and G.'},
+        {'chord': 'G', 'inv': 1, 'notes': 'B3+D4+G4', 'tip': 'C and G share G, so keep it. Move C down to B and E down to D. That makes G in 1st inversion.'},
+    ], guideTags=True),
   ],
   'levels': [
-    level('l6-build-inv', 'Build the inversion', 'Play the chord with the right note on the bottom.', 'buildIt', 'c', [{'text': f'Play {LONG[c]}, {INV[i]}.', 'chord': c, 'inv': i} for c, i in [('C', 1), ('G', 2), ('F', 1), ('Am', 2), ('Dm', 1), ('C', 2), ('G', 1), ('Em', 0), ('F', 2), ('Am', 1)]]),
+    # His request: a C-only level first (he assigned C major). Prompts say which note goes on the bottom.
+    level('l6-build-c', 'Build C in every inversion', 'Play C major with the right note on the bottom.', 'buildIt', 'c', [{'text': f'Play C major, {INV[i]} ({BOTTOM["C"][i]} on the bottom).', 'chord': 'C', 'inv': i} for i in [0, 1, 2, 1, 2, 0, 2, 0, 1]]),
+    level('l6-build-inv', 'Build the inversion', 'Play the chord with the right note on the bottom.', 'buildIt', 'c', [{'text': f'Play {LONG[c]}, {INV[i]} ({BOTTOM[c][i]} on the bottom).', 'chord': c, 'inv': i} for c, i in [('C', 1), ('G', 2), ('F', 1), ('Am', 2), ('Dm', 1), ('C', 2), ('G', 1), ('Em', 0), ('F', 2), ('Am', 1)]]),
     level('l6-name-inv', 'Name the inversion', 'A chord lights up. Which inversion is it?', 'nameChord', 'off', [{'text': 'Which inversion is lit?', 'chord': c, 'inv': i, 'answer': [['Root position', '1st inversion', '2nd inversion'][i]]} for c, i in [('C', 1), ('F', 0), ('G', 2), ('Am', 1), ('C', 2), ('Dm', 0), ('Em', 1), ('F', 2), ('G', 0), ('Am', 2)]], choices=['Root position', '1st inversion', '2nd inversion']),
     level('l6-smooth', 'Smooth Mover', 'Move to each new chord with as few half steps as you can. The last chord stays lit.', 'smooth', 'c', [{'text': f'Smooth move to {LONG[c]}.', 'chord': c} for c in ['F', 'C', 'G', 'C', 'Am', 'F', 'G', 'C', 'Dm', 'G', 'C']], start=['C4', 'E4', 'G4']),
   ],

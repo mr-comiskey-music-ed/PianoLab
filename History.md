@@ -956,10 +956,16 @@ About page; no composition rubric):
   `tryProgression`); the right chord with the wrong bottom note gets "Right chord, but check which note is on the bottom."
 - Merged to main at his request.
 
-## Lesson 6 Learn: C and F in every inversion
-- His feedback: the smooth-moves step was harder than expected. His request: Learn steps playing C major in each
-  inversion, then F major in each (new ids `l6-try-c0`, `l6-try-c2`, `l6-try-f0`, `l6-try-f1`; `l6-try-c1`, `l6-try-f2`
-  kept). Every inversion prompt says which note goes on the bottom, e.g. "(E on the bottom)", G's too.
-- Learn is now: what, C root/1st/2nd, F root/1st/2nd, G 1st, smooth moves demo, play the smooth moves.
-- Ideas offered for next (waiting on his pick): "Flip it" steps (move the bottom note to the top), smooth moves in pairs,
-  a C-only inversion Challenge, Root/3rd/5th tags early, finger numbers, a "Show me" after a miss.
+## Lesson 6 Learn: guided falling chords (flip it, smooth moves)
+- His feedback: the smooth-moves step was harder than expected, and one-chord steps made Learn feel long. His idea: use
+  the falling chord blocks to show the move, pausing before each chord to explain it before students play it.
+- New step type `guide` (`GuidedFall.tsx`): ▶ Start; the blocks fall slowly (80 BPM, not timed, not graded) and stop
+  just above the line before each chord. A card says what's next ("C, 1st inversion (E on the bottom)"), a tip (what
+  moves and why), the Now / Next shapes (`MiniKeys`) and ▶ Hear it. Playing it carries on; the right chord with the
+  wrong bottom note says which note goes on the bottom. `guideTags`: Root / 3rd / 5th on the piano keys asked for.
+  Chords reach it through Learn's one chord watcher.
+- Lesson 6 Learn is 4 steps (was 6 on main): what an inversion is · Flip C (C E G > E G C > G C E > C E G, with tags) ·
+  Flip F (no tags) · Smooth moves C – F – C – G (keep the shared note; tips one move at a time). Dropped step ids
+  l6-try-c1, l6-try-f2, l6-try-g1, l6-moves (step ids aren't in codes). `l6-try-smooth` kept for the smooth moves.
+- Challenges: new first level `l6-build-c` "Build C in every inversion" (he assigned only C major); build prompts now
+  say which note goes on the bottom ("(E on the bottom)").

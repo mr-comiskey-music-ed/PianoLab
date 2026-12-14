@@ -2,7 +2,7 @@ import tracksData from './tracks.json';
 import { describe, expect, it } from 'vitest';
 import lessons from './lessons.json';
 import { Lesson } from '../types';
-import { KEYS, chordName, diatonic, diatonicSevenths, keyById, parseChord } from '../utils/chords';
+import { KEYS, chordName, diatonic, diatonicSevenths, keyById, parseChord, matchesChord } from '../utils/chords';
 import { parseNote, pcOf } from '../utils/music';
 import { validatePattern } from './pattern';
 import { buildTimeline } from '../utils/patternEngine';
@@ -20,13 +20,19 @@ describe('lesson content', () => {
         for (const d of s.demo ?? []) for (const n of d.replace(/\*\d+(\.\d+)?$/, '').split('+').filter((x) => x !== '_')) expect(parseNote(n), `${s.id} demo ${n}`).not.toBeNull();
         for (const n of Object.keys(s.tags ?? {})) expect(parseNote(n), `${s.id} tag ${n}`).not.toBeNull();
         if (s.tryInterval !== undefined) expect(s.tryInterval, `${s.id} interval`).toBeGreaterThan(0);
-        if (!s.show) expect((s.tryAnswer?.length ?? 0) + (s.tryChord?.length ?? 0) + (s.tryTriad ? 1 : 0) + (s.tryProgression?.length ?? 0) + (s.tryInterval ? 1 : 0) + (s.tryScale ? 1 : 0) + (s.rhythm ? 1 : 0), `${s.id} has an answer`).toBeGreaterThan(0);
+        if (!s.show) expect((s.tryAnswer?.length ?? 0) + (s.tryChord?.length ?? 0) + (s.tryTriad ? 1 : 0) + (s.tryProgression?.length ?? 0) + (s.tryInterval ? 1 : 0) + (s.tryScale ? 1 : 0) + (s.rhythm ? 1 : 0) + (s.guide?.length ?? 0), `${s.id} has an answer`).toBeGreaterThan(0);
         for (const a of s.tryAnswer ?? []) expect(pcOf(a), `${s.id} answer ${a}`).not.toBeNull();
         for (const c of [...(s.tryChord ?? []), ...(s.tryProgression ?? [])]) expect(parseChord(c), `${s.id} chord ${c}`).not.toBeNull();
         // Every progression chord belongs to its key, and every strip/demoKeys key exists.
         if (s.tryProgression && !s.tryNames) for (const c of s.tryProgression) expect([...diatonic(keyById(s.tryKey ?? 'C')), ...diatonicSevenths(keyById(s.tryKey ?? 'C'))].some((d) => chordName(d.chord) === chordName(parseChord(c)!)), `${s.id}: ${c} in ${s.tryKey}`).toBe(true);
         for (const k of [...(s.strip ?? []), ...(s.demoKeys ?? [])]) expect(KEYS.some((x) => x.id === k), `${s.id} key ${k}`).toBe(true);
         if (s.demoKeys) expect(s.demoKeys.length, `${s.id} demoKeys`).toBe(s.demo?.length);
+        // Guided falling chords: each entry's keys make its chord, with the right note on the bottom.
+        for (const g of s.guide ?? []) {
+          const notes = g.notes.split('+').map(parseNote);
+          expect(notes.every((n) => n !== null), `${s.id} guide ${g.notes}`).toBe(true);
+          expect(matchesChord(notes as number[], parseChord(g.chord)!, g.inv), `${s.id} guide ${g.chord} ${g.notes}`).toBe(true);
+        }
         if (s.tryScale) expect(KEYS.some((k) => k.mode === 'major' && k.id === s.tryScale), `${s.id} scale`).toBe(true);
         // Finger numbers / tags only on show steps: on a try step they'd show which keys to press.
         if (s.tags) expect(s.show, `${s.id} tags only on show steps`).toBe(true);

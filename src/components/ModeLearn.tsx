@@ -7,6 +7,7 @@ import { ModeCtx, ModeParts } from './modeTypes';
 import { useChordWatcher, useNoteListener } from './chordInput';
 import { Col, StageBox } from './StageRow';
 import { RhythmBox } from './RhythmBox';
+import { GuidedFall } from './GuidedFall';
 import { scaleFingers, scaleStep, scaleSteps } from '../utils/scales';
 import { crossing } from './HandDiagram';
 import { HandDiagram } from './HandDiagram';
@@ -178,6 +179,9 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   viewRef.current = ctx.viewStart;
   /** Keys already counted in this step (each right answer must be a different key). */
   const usedKeys = useRef(new Set<number>());
+  /** Guided falling chords: the chord watcher hands chords to it; it says which piano keys are asked for next. */
+  const guideHandler = useRef<((held: number[]) => void) | null>(null);
+  const [guideShape, setGuideShape] = useState<number[] | null>(null);
   const showMe = useCallback(async () => {
     const s = stepRef.current;
     // Keep the demo on the keys you can see: move it by whole octaves if it would run off either end.
@@ -345,6 +349,11 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   // Chord tries ("Play an F chord"): one chord (3+ keys together) = one answer.
   useChordWatcher(ctx.getHeld, ctx.subscribeNotes, (held) => {
       const s = stepRef.current;
+      // Guided falling chords can be played again after they're done ("Go again").
+      if (s.guide) {
+        guideHandler.current?.(held);
+        return;
+      }
       if (doneRef.current || s.show) return;
       if (s.tryInterval !== undefined) {
         // An interval: two piano keys held together, the right number of half steps apart, each on a new bottom note.
@@ -451,7 +460,12 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   }, [stepDone, last]);
 
   // Words on the keys for this step (Root / 3rd / 5th), moved with the demo if it shifted octave.
-  const keyText = step.tags
+  // Guided falling chords: Root / 3rd / 5th on the keys of the chord asked for next (when the step has `guideTags`).
+  const ROLE: Record<number, string> = { 0: 'Root', 3: '3rd', 4: '3rd', 7: '5th' };
+  const guideRoot = step.guide && guideShape ? parseChord(step.guide.find((g) => g.notes.split('+').map(parseNote).join() === guideShape.join())?.chord ?? '') : null;
+  const keyText = step.guideTags && guideShape && guideRoot
+    ? new Map(guideShape.map((m) => [m, ROLE[(((m - guideRoot.root) % 12) + 12) % 12] ?? ''] as [number, string]))
+    : step.tags
     ? new Map(
         Object.entries(step.tags)
           .map(([n, word]) => [(parseNote(n) ?? -99) + demoShift(step.demo, ctx.viewStart), word] as [number, string])
@@ -637,6 +651,18 @@ export function useLearn(ctx: ModeCtx): ModeParts {
           }}
         />
       )}
+      {step.guide && (
+        <GuidedFall
+          key={`${step.id}-${redo}`}
+          ctx={ctx}
+          guide={step.guide}
+          keyId={step.tryKey}
+          handler={guideHandler}
+          onLit={setDemoLit}
+          onShape={setGuideShape}
+          onPass={() => setCount(step.need)}
+        />
+      )}
       {step.tryScale && !stepDone && (
         // The finger for the note just played lights up; the next finger has a dashed ring.
         <HandDiagram finger={tryFinger} next={tryNext} tuck={tryTuck} size={ctx.phone ? 64 : 104} />
@@ -650,7 +676,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
           ))}
         </div>
       )}
-      <div className={`flex gap-1.5 ${step.tryProgression || step.tryScale || step.rhythm ? 'hidden' : ''}`} aria-label={`${count} of ${step.need} done`}>
+      <div className={`flex gap-1.5 ${step.tryProgression || step.tryScale || step.rhythm || step.guide ? 'hidden' : ''}`} aria-label={`${count} of ${step.need} done`}>
         {Array.from({ length: step.need }, (_, k) => (
           <span key={k} className={`h-3 w-3 rounded-full border border-brass2 ${k < count ? 'bg-brass' : 'bg-transparent'}`} />
         ))}
@@ -666,9 +692,12 @@ export function useLearn(ctx: ModeCtx): ModeParts {
       {stepDone ? (
         <>
           {nextBtn}
-          <button className="btn btn-dark text-[15px]" onClick={tryAgain} data-testid="try-again">
-            ↻ Try again
-          </button>
+          {!step.guide && (
+            // Guided falling chords have their own "Go again".
+            <button className="btn btn-dark text-[15px]" onClick={tryAgain} data-testid="try-again">
+              ↻ Try again
+            </button>
+          )}
         </>
       ) : step.demo?.length ? (
         // A demo that teaches something before you try (Start / Restart no longer sit above the piano).

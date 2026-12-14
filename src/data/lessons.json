@@ -3081,135 +3081,162 @@
           "labels": "all"
         },
         {
-          "id": "l6-try-c0",
-          "section": "Inversions",
-          "title": "C, root position",
-          "say": "Start with root position: the root (C) on the bottom.",
+          "id": "l6-flip-c",
+          "section": "Flip it",
+          "title": "Flip C",
+          "say": "To flip a chord, move its bottom note to the top.\nSame three notes, new note on the bottom.\nThe blocks stop before each chord: read the tip, then play it.",
           "need": 1,
-          "tryText": "Play C major in root position (C on the bottom).",
-          "tryChord": [
-            "C"
+          "tryText": "Flip C major all the way around.",
+          "guide": [
+            {
+              "chord": "C",
+              "inv": 0,
+              "notes": "C3+E3+G3",
+              "tip": "Start in root position: C, E, G. The root (C) is on the bottom."
+            },
+            {
+              "chord": "C",
+              "inv": 1,
+              "notes": "E3+G3+C4",
+              "tip": "Flip it: move the bottom note (C) up to the top. E, G, C. Still C major, but now the 3rd is on the bottom."
+            },
+            {
+              "chord": "C",
+              "inv": 2,
+              "notes": "G3+C4+E4",
+              "tip": "Flip again: move E up to the top. G, C, E. Now the 5th is on the bottom."
+            },
+            {
+              "chord": "C",
+              "inv": 0,
+              "notes": "C4+E4+G4",
+              "tip": "One more flip: move G up to the top. C, E, G: root position again, one octave higher."
+            }
           ],
-          "tryInversion": 0,
-          "hint": "C, E, then G."
+          "guideTags": true,
+          "labels": "c"
         },
         {
-          "id": "l6-try-c1",
-          "section": "Inversions",
-          "title": "C, 1st inversion",
-          "say": "Now put the 3rd (E) on the bottom.",
+          "id": "l6-flip-f",
+          "section": "Flip it",
+          "title": "Flip F",
+          "say": "Same moves with F major (F, A, C).\nThis time the piano keys don't say Root, 3rd and 5th.",
           "need": 1,
-          "tryText": "Play C major in 1st inversion (E on the bottom).",
-          "tryChord": [
-            "C"
-          ],
-          "tryInversion": 1,
-          "hint": "E, G, then the C above them."
-        },
-        {
-          "id": "l6-try-c2",
-          "section": "Inversions",
-          "title": "C, 2nd inversion",
-          "say": "Now put the 5th (G) on the bottom.",
-          "need": 1,
-          "tryText": "Play C major in 2nd inversion (G on the bottom).",
-          "tryChord": [
-            "C"
-          ],
-          "tryInversion": 2,
-          "hint": "G, then C and E above it."
-        },
-        {
-          "id": "l6-try-f0",
-          "section": "Inversions",
-          "title": "F, root position",
-          "say": "Same idea with F. Root position: the root (F) on the bottom.",
-          "need": 1,
-          "tryText": "Play F major in root position (F on the bottom).",
-          "tryChord": [
-            "F"
-          ],
-          "tryInversion": 0,
-          "hint": "F, A, then C."
-        },
-        {
-          "id": "l6-try-f1",
-          "section": "Inversions",
-          "title": "F, 1st inversion",
-          "say": "Put the 3rd (A) on the bottom.",
-          "need": 1,
-          "tryText": "Play F major in 1st inversion (A on the bottom).",
-          "tryChord": [
-            "F"
-          ],
-          "tryInversion": 1,
-          "hint": "A, C, then the F above them."
-        },
-        {
-          "id": "l6-try-f2",
-          "section": "Inversions",
-          "title": "F, 2nd inversion",
-          "say": "Put the 5th (C) on the bottom.",
-          "need": 1,
-          "tryText": "Play F major in 2nd inversion (C on the bottom).",
-          "tryChord": [
-            "F"
-          ],
-          "tryInversion": 2,
-          "hint": "C, then F and A above it."
-        },
-        {
-          "id": "l6-try-g1",
-          "section": "Inversions",
-          "title": "G, 1st inversion",
-          "say": "Put the 3rd (B) on the bottom.",
-          "need": 1,
-          "tryText": "Play G major in 1st inversion (B on the bottom).",
-          "tryChord": [
-            "G"
-          ],
-          "tryInversion": 1,
-          "hint": "B, D, then the G above them."
-        },
-        {
-          "id": "l6-moves",
-          "section": "Smooth moves",
-          "title": "Move as little as possible",
-          "say": "Good players move between chords with as little motion as they can. C to F: keep C, move E up to F and G up to A. C to G: keep G, move C down to B and E down to D.",
-          "need": 0,
-          "demo": [
-            "C4+E4+G4",
-            "C4+F4+A4",
-            "C4+E4+G4",
-            "B3+D4+G4"
-          ],
-          "show": true,
-          "labels": "all"
+          "tryText": "Flip F major all the way around.",
+          "guide": [
+            {
+              "chord": "F",
+              "inv": 0,
+              "notes": "F3+A3+C4",
+              "tip": "Root position: F, A, C. F is on the bottom."
+            },
+            {
+              "chord": "F",
+              "inv": 1,
+              "notes": "A3+C4+F4",
+              "tip": "Move the bottom note (F) up to the top. A, C, F."
+            },
+            {
+              "chord": "F",
+              "inv": 2,
+              "notes": "C4+F4+A4",
+              "tip": "Move A up to the top. C, F, A."
+            }
+          ]
         },
         {
           "id": "l6-try-smooth",
           "section": "Smooth moves",
-          "title": "Your turn",
-          "say": "Now play the smooth moves yourself: C, F, C, G.\nC = C E G. F = C F A (keep C). G = B D G (keep G).",
+          "title": "Move as little as possible",
+          "say": "Good players move between chords with as little motion as they can.\nKeep the notes the two chords share. Move the others to the nearest piano key.\nThat is why inversions matter: they keep your hand in one place.",
           "need": 1,
-          "tryText": "Play C – F – C – G with as little motion as you can.",
-          "tryProgression": [
-            "C",
-            "F",
-            "C",
-            "G"
+          "tryText": "Play C – F – C – G with smooth moves.",
+          "guide": [
+            {
+              "chord": "C",
+              "inv": 0,
+              "notes": "C4+E4+G4",
+              "tip": "Start on C: C, E, G."
+            },
+            {
+              "chord": "F",
+              "inv": 2,
+              "notes": "C4+F4+A4",
+              "tip": "C and F share C, so keep it. Move E up to F and G up to A. That makes F in 2nd inversion."
+            },
+            {
+              "chord": "C",
+              "inv": 0,
+              "notes": "C4+E4+G4",
+              "tip": "Back to C: keep C, move F and A back down to E and G."
+            },
+            {
+              "chord": "G",
+              "inv": 1,
+              "notes": "B3+D4+G4",
+              "tip": "C and G share G, so keep it. Move C down to B and E down to D. That makes G in 1st inversion."
+            }
           ],
-          "tryInversions": [
-            0,
-            2,
-            0,
-            1
-          ],
-          "tryKey": "C",
-          "hint": "Keep your thumb on C for F. For G, keep G and move C down to B and E down to D."
+          "guideTags": true
         }
       ],
       "levels": [
+        {
+          "id": "l6-build-c",
+          "title": "Build C in every inversion",
+          "blurb": "Play C major with the right note on the bottom.",
+          "type": "buildIt",
+          "octave": "any",
+          "pass": 80,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Play C major, root position (C on the bottom).",
+              "chord": "C",
+              "inv": 0
+            },
+            {
+              "text": "Play C major, 1st inversion (E on the bottom).",
+              "chord": "C",
+              "inv": 1
+            },
+            {
+              "text": "Play C major, 2nd inversion (G on the bottom).",
+              "chord": "C",
+              "inv": 2
+            },
+            {
+              "text": "Play C major, 1st inversion (E on the bottom).",
+              "chord": "C",
+              "inv": 1
+            },
+            {
+              "text": "Play C major, 2nd inversion (G on the bottom).",
+              "chord": "C",
+              "inv": 2
+            },
+            {
+              "text": "Play C major, root position (C on the bottom).",
+              "chord": "C",
+              "inv": 0
+            },
+            {
+              "text": "Play C major, 2nd inversion (G on the bottom).",
+              "chord": "C",
+              "inv": 2
+            },
+            {
+              "text": "Play C major, root position (C on the bottom).",
+              "chord": "C",
+              "inv": 0
+            },
+            {
+              "text": "Play C major, 1st inversion (E on the bottom).",
+              "chord": "C",
+              "inv": 1
+            }
+          ]
+        },
         {
           "id": "l6-build-inv",
           "title": "Build the inversion",
@@ -3220,52 +3247,52 @@
           "labels": "c",
           "prompts": [
             {
-              "text": "Play C major, 1st inversion.",
+              "text": "Play C major, 1st inversion (E on the bottom).",
               "chord": "C",
               "inv": 1
             },
             {
-              "text": "Play G major, 2nd inversion.",
+              "text": "Play G major, 2nd inversion (D on the bottom).",
               "chord": "G",
               "inv": 2
             },
             {
-              "text": "Play F major, 1st inversion.",
+              "text": "Play F major, 1st inversion (A on the bottom).",
               "chord": "F",
               "inv": 1
             },
             {
-              "text": "Play A minor, 2nd inversion.",
+              "text": "Play A minor, 2nd inversion (E on the bottom).",
               "chord": "Am",
               "inv": 2
             },
             {
-              "text": "Play D minor, 1st inversion.",
+              "text": "Play D minor, 1st inversion (F on the bottom).",
               "chord": "Dm",
               "inv": 1
             },
             {
-              "text": "Play C major, 2nd inversion.",
+              "text": "Play C major, 2nd inversion (G on the bottom).",
               "chord": "C",
               "inv": 2
             },
             {
-              "text": "Play G major, 1st inversion.",
+              "text": "Play G major, 1st inversion (B on the bottom).",
               "chord": "G",
               "inv": 1
             },
             {
-              "text": "Play E minor, root position.",
+              "text": "Play E minor, root position (E on the bottom).",
               "chord": "Em",
               "inv": 0
             },
             {
-              "text": "Play F major, 2nd inversion.",
+              "text": "Play F major, 2nd inversion (C on the bottom).",
               "chord": "F",
               "inv": 2
             },
             {
-              "text": "Play A minor, 1st inversion.",
+              "text": "Play A minor, 1st inversion (C on the bottom).",
               "chord": "Am",
               "inv": 1
             }
