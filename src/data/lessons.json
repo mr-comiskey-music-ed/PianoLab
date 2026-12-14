@@ -3138,14 +3138,23 @@
           "id": "l6-try-smooth",
           "section": "Smooth moves",
           "title": "Your turn",
-          "say": "From C (C E G), the smoothest F keeps C on the bottom.",
+          "say": "Now play the smooth moves yourself: C, F, C, G.\nC = C E G. F = C F A (keep C). G = B D G (keep G).",
           "need": 1,
-          "tryText": "Play F with C on the bottom (C, F, A).",
-          "tryChord": [
-            "F"
+          "tryText": "Play C – F – C – G with as little motion as you can.",
+          "tryProgression": [
+            "C",
+            "F",
+            "C",
+            "G"
           ],
-          "tryInversion": 2,
-          "hint": "Keep your thumb on C. Move the other two fingers up one white key each."
+          "tryInversions": [
+            0,
+            2,
+            0,
+            1
+          ],
+          "tryKey": "C",
+          "hint": "Keep your thumb on C for F. For G, keep G and move C down to B and E down to D."
         }
       ],
       "levels": [

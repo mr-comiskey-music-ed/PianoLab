@@ -178,6 +178,8 @@ export interface LearnStep {
   /** Or: a progression, played one chord after another ("C", "G", "Am", "F"), in the key `tryKey` (for the numerals shown). */
   tryProgression?: string[];
   tryKey?: string;
+  /** With tryProgression: the inversion each chord must be in (0 root, 1 1st, 2 2nd), e.g. a smooth-moves progression. */
+  tryInversions?: number[];
   /** A rhythm on a counting grid (Chord rhythms lesson): ▶ Listen on show steps; on try steps, ▶ Play along in time. */
   rhythm?: Pattern;
   /** With `rhythm`: an app-made groove plays along (Jam Room style id), instead of plain clicks; `grooveBass: false`

@@ -949,3 +949,9 @@ About page; no composition rubric):
   as finished, the Reps log merges day by day keeping the bigger numbers (`mergeLog`, so the same code twice doesn't
   double the practice). Then autosave keeps it as usual. Recordings in the code are not brought in.
 - Merged to main at his request.
+
+## Lesson 6 Learn step 6: play the smooth moves
+- His request: step 6 (`l6-try-smooth`, id kept) now has students play step 5's whole smooth-moves progression,
+  C – F – C – G, voiced C E G · C F A · C E G · B D G. New step key `tryInversions` (inversion per chord in a
+  `tryProgression`); the right chord with the wrong bottom note gets "Right chord, but check which note is on the bottom."
+- Merged to main at his request.

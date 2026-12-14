@@ -188,7 +188,8 @@ L6 = {
     step('l6-try-f2', 'Inversions', 'F, 2nd inversion', 'Put the 5th (C) on the bottom.', tryText='Play F major in 2nd inversion (C on the bottom).', tryChord=['F'], tryInversion=2, hint='C, then F and A above it.'),
     step('l6-try-g1', 'Inversions', 'G, 1st inversion', 'Put the 3rd (B) on the bottom.', tryText='Play G major in 1st inversion.', tryChord=['G'], tryInversion=1, hint='B, D, then the G above them.'),
     step('l6-moves', 'Smooth moves', 'Move as little as possible', 'Good players move between chords with as little motion as they can. C to F: keep C, move E up to F and G up to A. C to G: keep G, move C down to B and E down to D.', demo=['C4+E4+G4', 'C4+F4+A4', 'C4+E4+G4', 'B3+D4+G4'], show=True, labels='all'),
-    step('l6-try-smooth', 'Smooth moves', 'Your turn', 'From C (C E G), the smoothest F keeps C on the bottom.', tryText='Play F with C on the bottom (C, F, A).', tryChord=['F'], tryInversion=2, hint='Keep your thumb on C. Move the other two fingers up one white key each.'),
+    # His request: step 6 plays the whole smooth-moves progression from step 5 (id kept, so saved progress still fits).
+    step('l6-try-smooth', 'Smooth moves', 'Your turn', 'Now play the smooth moves yourself: C, F, C, G.\nC = C E G. F = C F A (keep C). G = B D G (keep G).', tryText='Play C – F – C – G with as little motion as you can.', tryProgression=['C', 'F', 'C', 'G'], tryInversions=[0, 2, 0, 1], tryKey='C', hint='Keep your thumb on C for F. For G, keep G and move C down to B and E down to D.'),
   ],
   'levels': [
     level('l6-build-inv', 'Build the inversion', 'Play the chord with the right note on the bottom.', 'buildIt', 'c', [{'text': f'Play {LONG[c]}, {INV[i]}.', 'chord': c, 'inv': i} for c, i in [('C', 1), ('G', 2), ('F', 1), ('Am', 2), ('Dm', 1), ('C', 2), ('G', 1), ('Em', 0), ('F', 2), ('Am', 1)]]),

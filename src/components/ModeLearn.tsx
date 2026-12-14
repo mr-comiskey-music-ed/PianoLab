@@ -397,7 +397,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         if (!want) return;
         const key = keyById(s.tryKey ?? 'C');
         const num = s.tryNames ? chordName(want) : ([...diatonic(key), ...diatonicSevenths(key)].find((x) => x.chord.root === want.root && x.chord.quality === want.quality)?.numeral ?? '');
-        if (matchesChord(held, want)) {
+        const inv = s.tryInversions?.[at];
+        if (matchesChord(held, want, inv)) {
           const next = at + 1;
           progRef.current = next;
           setProgIdx(next);
@@ -405,6 +406,10 @@ export function useLearn(ctx: ModeCtx): ModeParts {
             setCount(s.need);
             setMsg({ kind: 'good', text: s.tryNames ? 'Yes! All three. Nice work.' : 'Yes! The whole progression. Nice work.' });
           } else setMsg({ kind: 'good', text: `Yes, ${num}. Now the next one.` });
+          return;
+        }
+        if (inv !== undefined && matchesChord(held, want)) {
+          setMsg({ kind: 'hint', text: `Right chord, but check which note is on the bottom. ${s.hint ?? ''} Let go and try again.` });
           return;
         }
         const got = detectChord(held, key);
