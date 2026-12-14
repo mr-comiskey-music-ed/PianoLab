@@ -955,3 +955,11 @@ About page; no composition rubric):
   C – F – C – G, voiced C E G · C F A · C E G · B D G. New step key `tryInversions` (inversion per chord in a
   `tryProgression`); the right chord with the wrong bottom note gets "Right chord, but check which note is on the bottom."
 - Merged to main at his request.
+
+## Lesson 6 Learn: C and F in every inversion
+- His feedback: the smooth-moves step was harder than expected. His request: Learn steps playing C major in each
+  inversion, then F major in each (new ids `l6-try-c0`, `l6-try-c2`, `l6-try-f0`, `l6-try-f1`; `l6-try-c1`, `l6-try-f2`
+  kept). Every inversion prompt says which note goes on the bottom, e.g. "(E on the bottom)", G's too.
+- Learn is now: what, C root/1st/2nd, F root/1st/2nd, G 1st, smooth moves demo, play the smooth moves.
+- Ideas offered for next (waiting on his pick): "Flip it" steps (move the bottom note to the top), smooth moves in pairs,
+  a C-only inversion Challenge, Root/3rd/5th tags early, finger numbers, a "Show me" after a miss.

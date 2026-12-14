@@ -3081,10 +3081,23 @@
           "labels": "all"
         },
         {
+          "id": "l6-try-c0",
+          "section": "Inversions",
+          "title": "C, root position",
+          "say": "Start with root position: the root (C) on the bottom.",
+          "need": 1,
+          "tryText": "Play C major in root position (C on the bottom).",
+          "tryChord": [
+            "C"
+          ],
+          "tryInversion": 0,
+          "hint": "C, E, then G."
+        },
+        {
           "id": "l6-try-c1",
           "section": "Inversions",
           "title": "C, 1st inversion",
-          "say": "Put E on the bottom.",
+          "say": "Now put the 3rd (E) on the bottom.",
           "need": 1,
           "tryText": "Play C major in 1st inversion (E on the bottom).",
           "tryChord": [
@@ -3092,6 +3105,45 @@
           ],
           "tryInversion": 1,
           "hint": "E, G, then the C above them."
+        },
+        {
+          "id": "l6-try-c2",
+          "section": "Inversions",
+          "title": "C, 2nd inversion",
+          "say": "Now put the 5th (G) on the bottom.",
+          "need": 1,
+          "tryText": "Play C major in 2nd inversion (G on the bottom).",
+          "tryChord": [
+            "C"
+          ],
+          "tryInversion": 2,
+          "hint": "G, then C and E above it."
+        },
+        {
+          "id": "l6-try-f0",
+          "section": "Inversions",
+          "title": "F, root position",
+          "say": "Same idea with F. Root position: the root (F) on the bottom.",
+          "need": 1,
+          "tryText": "Play F major in root position (F on the bottom).",
+          "tryChord": [
+            "F"
+          ],
+          "tryInversion": 0,
+          "hint": "F, A, then C."
+        },
+        {
+          "id": "l6-try-f1",
+          "section": "Inversions",
+          "title": "F, 1st inversion",
+          "say": "Put the 3rd (A) on the bottom.",
+          "need": 1,
+          "tryText": "Play F major in 1st inversion (A on the bottom).",
+          "tryChord": [
+            "F"
+          ],
+          "tryInversion": 1,
+          "hint": "A, C, then the F above them."
         },
         {
           "id": "l6-try-f2",
@@ -3112,7 +3164,7 @@
           "title": "G, 1st inversion",
           "say": "Put the 3rd (B) on the bottom.",
           "need": 1,
-          "tryText": "Play G major in 1st inversion.",
+          "tryText": "Play G major in 1st inversion (B on the bottom).",
           "tryChord": [
             "G"
           ],
