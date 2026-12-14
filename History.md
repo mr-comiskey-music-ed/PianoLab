@@ -940,3 +940,12 @@ About page; no composition rubric):
   draft charts, "Your copied chart" lines he fills in, and four songs (Sign of the Times, Heather, My Body Isn't Ready,
   Babydoll) waiting on chord sheets he pastes. Linked from CLAUDE.md's Open items.
 - Merged to main at his request (songs in 3/4 and 6/8, song queue link).
+
+## Bring in a code (student on another computer)
+- His request: a Teacher tools button so a student who moves to another computer can pick up from their work.
+- Grade Report > Teacher tools > **Bring in a code** (`ImportModal` in `Modals.tsx`): paste the student's last code, Check
+  code shows what's in it (name only shown, never saved), "Add this work to this computer" asks "Are you sure?" in the panel.
+- Adds, never replaces (`mergeWork` in `autosave.ts`): each level keeps the better score, lessons finished in the code count
+  as finished, the Reps log merges day by day keeping the bigger numbers (`mergeLog`, so the same code twice doesn't
+  double the practice). Then autosave keeps it as usual. Recordings in the code are not brought in.
+- Merged to main at his request.

@@ -8,9 +8,10 @@ import { JAM_KEYS, PROGRESSIONS, VIDEOS, presetNumerals } from './ModeJam';
 import { youTubeId } from './YouTubeBox';
 import { SOUNDS } from '../audio/audioEngine';
 import { Labels } from './modeTypes';
-import { encodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
+import { encodeSubmission, decodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
+import { Submission } from '../types';
 import { GOALS, KEY_SETS, REPS_GROOVES, REPS_PROGS, RHYTHMS, RepsRhythm, KeySet, RepsLog, TIER_BOX, dayTotals, drillFromKey, drillName, fmtSecs, lastSchoolDays, loadLog, schoolDayTotals, schoolStreak, tierOf, today } from '../utils/reps';
-import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS, ALL_SONGS } from '../utils/batch';
+import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS, ALL_SONGS, levelInfo } from '../utils/batch';
 import { songList, taskLevels } from '../utils/songs';
 import { floored, passed, bestByLevel } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
@@ -338,6 +339,83 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
             ))}
           </div>
         </div>
+      )}
+    </Shell>
+  );
+};
+
+/**
+ * Teacher tools > Bring in a code (his request): a student moving to another computer keeps going from their last code.
+ * Their grades (the better score per level), finished Learn lessons and Reps practice are added to this browser's work.
+ * Nothing is replaced. The name in the code is only shown here, never saved; recordings stay in the code.
+ */
+export const ImportModal: React.FC<{ onImport: (sub: Submission) => void; onClose: () => void }> = ({ onImport, onClose }) => {
+  const [text, setText] = useState('');
+  const [sub, setSub] = useState<Submission | null>(null);
+  const [bad, setBad] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [done, setDone] = useState(false);
+  const check = async () => {
+    const s = await decodeSubmission(text);
+    setSub(s);
+    setBad(!s);
+    setSure(false);
+  };
+  const levels = sub ? sub.results.filter((r) => levelInfo(r.levelId)).length : 0;
+  const lessonsDone = sub ? (sub.learned ?? []).filter((id) => ALL_LESSONS.some((l) => l.id === id)).length : 0;
+  const repsDays = sub?.reps ? Object.keys(sub.reps).length : 0;
+  return (
+    <Shell title="Bring in a student’s code" onClose={onClose}>
+      {done ? (
+        <div data-testid="import-done">
+          <p className="rounded-lg border border-[#4f7a2c] bg-[#e4f1d8] p-3 text-[15px] text-[#2f4b17]">Done! This work is on this computer now.</p>
+          <p className="mt-2 text-[14px] text-wal1">The student keeps going from here. Their next “Get my code” has everything in it, old and new.</p>
+          <button className="btn btn-brass mt-3" onClick={onClose}>
+            OK
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="text-[14px] text-wal1">For a student on a different computer: paste the last code they made (from Google Classroom). Their grades, finished Learn lessons and Reps practice come onto this computer, and they keep going from there.</p>
+          <textarea value={text} onChange={(e) => { setText(e.target.value); setSub(null); setBad(false); }} rows={4} data-testid="import-input" placeholder="Paste the code here…" className="mt-2 w-full rounded-lg border border-line2 bg-white p-2 font-mono text-[12px]" />
+          <button className="btn btn-dark mt-2" onClick={() => void check()} disabled={!text.trim()} data-testid="import-check">
+            Check code
+          </button>
+          {bad && <p className="mt-2 rounded-lg border border-[#a33a2a] bg-[#f7e0da] p-2 text-[14px] text-[#7a2618]" data-testid="import-bad">That code can’t be read. Copy the whole code again (it starts with v1.) and paste it in.</p>}
+          {sub && (
+            <div className="mt-3 rounded-lg border border-line p-3 text-[14px]" data-testid="import-summary">
+              <p className="h text-[16px] text-wal3">{sub.name ? `${sub.name}’s work` : 'This code has:'}</p>
+              <ul className="mt-1 list-disc pl-5 text-wal1">
+                <li>{levels} Challenge or song {levels === 1 ? 'grade' : 'grades'}</li>
+                <li>{lessonsDone} Learn {lessonsDone === 1 ? 'lesson' : 'lessons'} finished</li>
+                {repsDays > 0 && <li>Reps practice on {repsDays} {repsDays === 1 ? 'day' : 'days'}</li>}
+              </ul>
+              <p className="mt-2 text-[13px] text-muted">Work already on this computer stays: each level keeps the better score. {sub.perf?.length ? 'The recording stays in the code (it isn’t brought in).' : ''}</p>
+              {!sure ? (
+                <button className="btn btn-brass mt-2" onClick={() => setSure(true)} data-testid="import-go">
+                  Add this work to this computer
+                </button>
+              ) : (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="text-[14px] text-wal3">Are you sure?</span>
+                  <button
+                    className="btn btn-brass"
+                    data-testid="import-yes"
+                    onClick={() => {
+                      onImport(sub);
+                      setDone(true);
+                    }}
+                  >
+                    Yes, add it
+                  </button>
+                  <button className="btn" onClick={() => setSure(false)}>
+                    No
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </Shell>
   );

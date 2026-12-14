@@ -135,3 +135,20 @@ export function saveBest(levelId: string, raw: number): boolean {
   }
   return true;
 }
+
+/** A student's code brought onto this computer (Teacher tools > Bring in a code): each level keeps the better score of
+ *  the two, and lessons finished in the code count as finished here. Nothing is replaced or lost. */
+export function mergeWork(
+  results: LevelResult[],
+  learn: Record<string, LearnProgress>,
+  add: { results: LevelResult[]; learned: string[] },
+): { results: LevelResult[]; learn: Record<string, LearnProgress> } {
+  const byLevel = new Map(results.map((r) => [r.levelId, r]));
+  for (const r of add.results) {
+    const old = byLevel.get(r.levelId);
+    if (!old || r.raw > old.raw) byLevel.set(r.levelId, r);
+  }
+  const nextLearn = { ...learn };
+  for (const id of add.learned) if (/^[a-z0-9-]{1,40}$/.test(id)) nextLearn[id] = { ...(nextLearn[id] ?? { step: 0 }), done: true };
+  return { results: [...byLevel.values()], learn: nextLearn };
+}

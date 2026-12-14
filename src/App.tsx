@@ -9,7 +9,7 @@ import { CustomSynthPanel } from './components/CustomSynthPanel';
 import { SYNTH_KEYS_WARM } from './data/defaults';
 import { loadCurrentPatch } from './utils/synthPresets';
 import { SynthParams } from './types';
-import { AssignModal, BatchModal, LatencyModal } from './components/Modals';
+import { AssignModal, BatchModal, ImportModal, LatencyModal } from './components/Modals';
 import { ChartSongModal } from './components/ChartSong';
 import { Assignment, applyAssignment, decodeAssignment, openTab } from './utils/assignment';
 import { ALL_LEVELS, ALL_SONGS } from './utils/batch';
@@ -18,7 +18,7 @@ import { NextStep, Progress, assignmentSteps, isHere, nextStep } from './utils/n
 import { StepChips } from './components/AssignmentSteps';
 import { AssignMemo, openMemo, saveMemo } from './utils/assignProgress';
 import { passed } from './utils/grading';
-import { dayTotals, goalById, loadLog as loadRepsLog, today as repsToday } from './utils/reps';
+import { dayTotals, goalById, loadLog as loadRepsLog, mergeLog, today as repsToday } from './utils/reps';
 import { GradeReport } from './components/GradeReport';
 import { LessonPicker } from './components/LessonPicker';
 import { ChordStrip } from './components/ChordStrip';
@@ -35,9 +35,9 @@ import { useChallenge } from './components/ModeChallenge';
 import { useScreenKind } from './utils/screen';
 import { useJam } from './components/ModeJam';
 import { Labels, ModeCtx, NoteEvent } from './components/modeTypes';
-import { LevelResult } from './types';
+import { LevelResult, Submission } from './types';
 import { DEFAULT_START, KEY_COUNT, clampStart, keyCount, setKeyCount, inView, letterOf, noteName, startFor } from './utils/music';
-import { LearnProgress, WorkSnapshot, clearSaved, hasWork, loadLatency, loadSaved, writeSaved } from './utils/autosave';
+import { LearnProgress, WorkSnapshot, clearSaved, hasWork, loadLatency, loadSaved, mergeWork, writeSaved } from './utils/autosave';
 import lessonsData from './data/lessons.json';
 import { Lesson } from './types';
 import { levelInfo } from './utils/batch';
@@ -212,7 +212,7 @@ export default function App() {
       window.removeEventListener('pointerdown', off);
     };
   }, [phone, navHint, welcome]);
-  const [modal, setModal] = useState<null | 'latency' | 'batch' | 'assign' | 'chart'>(null);
+  const [modal, setModal] = useState<null | 'latency' | 'batch' | 'assign' | 'chart' | 'import'>(null);
   const [customOpen, setCustomOpen] = useState(false);
   const [customParams, setCustomParams] = useState<SynthParams>(() => {
     const p = loadCurrentPatch() ?? SYNTH_KEYS_WARM;
@@ -233,6 +233,14 @@ export default function App() {
     if (applyAssignment(LESSONS, assignRef.current).some((l) => l.id === snap.lessonId && !l.soon)) setLessonId(snap.lessonId);
     // An assignment's sound wins over the saved one.
     if (snap.soundId && !assignRef.current?.sound) void pickSound(snap.soundId);
+  };
+
+  /** Teacher tools > Bring in a code: a student's last code, added to the work on this computer (nothing replaced). */
+  const importCode = (sub: Submission) => {
+    const m = mergeWork(results, learnMap, { results: sub.results.filter((r) => levelInfo(r.levelId)), learned: sub.learned ?? [] });
+    setResults(m.results);
+    setLearnMap(m.learn);
+    if (sub.reps && Object.keys(sub.reps).length) mergeLog(sub.reps);
   };
 
   useEffect(() => {
@@ -736,7 +744,7 @@ export default function App() {
       )}
       {mode === 'report' ? (
         <main className="min-h-0 flex-1 overflow-auto">
-          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onTeacherMode={screen === 'full' ? startTeacher : undefined} />
+          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onImport={() => setModal('import')} onTeacherMode={screen === 'full' ? startTeacher : undefined} />
         </main>
       ) : (
       <div className={`grid min-h-0 flex-1 grid-cols-1 ${phone ? '' : teacher ? 'lg:grid-cols-[minmax(0,1fr)_250px]' : 'lg:grid-cols-[260px_minmax(0,1fr)_250px]'}`}>
@@ -963,6 +971,7 @@ export default function App() {
       {modal === 'batch' && <BatchModal engine={engine} onClose={() => setModal(null)} />}
       {modal === 'assign' && <AssignModal lessons={LESSONS.filter((l) => !l.soon)} onClose={() => setModal(null)} />}
       {modal === 'chart' && <ChartSongModal engine={engine} onClose={() => setModal(null)} />}
+      {modal === 'import' && <ImportModal onImport={importCode} onClose={() => setModal(null)} />}
     </div>
   );
 }

@@ -15,13 +15,15 @@ export const GradeReport: React.FC<{
   onTeacher: () => void;
   onAssign: () => void;
   onChart: () => void;
+  /** Bring in a student's code (moving to another computer). */
+  onImport: () => void;
   /** Teacher Mode (whiteboard view). Left out on phones. */
   onTeacherMode?: () => void;
   /** The assignment's steps (what is left is listed above the code). */
   steps: StepItem[];
   onGo: (s: NextStep) => void;
   onCopied: () => void;
-}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, onTeacherMode, steps, onGo, onCopied }) => (
+}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, onImport, onTeacherMode, steps, onGo, onCopied }) => (
   <div className="mx-auto grid w-full max-w-4xl gap-4 p-4 md:grid-cols-[minmax(0,1fr)_260px]" data-testid="grade-report">
     <section className="card p-4">
       <h2 className="h text-[24px] text-wal3">My grade report</h2>
@@ -31,13 +33,13 @@ export const GradeReport: React.FC<{
       </div>
       <p className="mt-3 text-[13px] text-muted">Recorded something in Sandbox? Turn it in with “Save performance” there.</p>
     </section>
-    <TeacherTools onTeacher={onTeacher} onAssign={onAssign} onChart={onChart} onTeacherMode={onTeacherMode} />
+    <TeacherTools onTeacher={onTeacher} onAssign={onAssign} onChart={onChart} onImport={onImport} onTeacherMode={onTeacherMode} />
   </div>
 );
 
 /** The teacher's tools, folded away behind one button so students aren't pointed at them (his call). Not a lock: there
  *  is no login in this app, and nothing here can see or change anyone's work. Open only for this visit. */
-const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onChart: () => void; onTeacherMode?: () => void }> = ({ onTeacher, onAssign, onChart, onTeacherMode }) => {
+const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onChart: () => void; onImport: () => void; onTeacherMode?: () => void }> = ({ onTeacher, onAssign, onChart, onImport, onTeacherMode }) => {
   const [open, setOpen] = useState(false);
   return (
     <section className="card h-fit p-4">
@@ -72,6 +74,10 @@ const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onCh
           <p className="mt-3 text-[14px] text-wal1">Songs lesson: tap along with a YouTube video to find its tempo and where bar 1 starts.</p>
           <button className="btn btn-dark mt-2 w-full" onClick={onChart} data-testid="chart-song-open">
             Chart a song
+          </button>
+          <p className="mt-3 text-[14px] text-wal1">Student on a different computer? Bring in their last code so they keep going where they left off.</p>
+          <button className="btn btn-dark mt-2 w-full" onClick={onImport} data-testid="import-open">
+            Bring in a code
           </button>
         </>
       )}

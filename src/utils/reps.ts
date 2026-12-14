@@ -326,3 +326,23 @@ export function streak(log: RepsLog, end = today()): number {
   return n;
 }
 export const fmtSecs = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
+
+/** Add a log from a code (a student moving to another computer) to this browser's log and save it. Each day's drill
+ *  keeps the bigger number of the two, so bringing in the same code twice doesn't count the practice twice. */
+export function mergeLog(add: RepsLog): RepsLog {
+  const log = loadLog();
+  for (const [day, drills] of Object.entries(add))
+    for (const [k, e] of Object.entries(drills)) {
+      const old = log[day]?.[k];
+      (log[day] ??= {})[k] = (old ? e.map((x, i) => Math.max(x, old[i])) : [...e]) as DayEntry;
+    }
+  const keep = Object.keys(log).sort().slice(-KEEP_DAYS);
+  const trimmed: RepsLog = {};
+  keep.forEach((k) => (trimmed[k] = log[k]));
+  try {
+    window.localStorage.setItem(REPS_KEY, JSON.stringify(trimmed));
+  } catch {
+    /* storage full or blocked */
+  }
+  return trimmed;
+}
