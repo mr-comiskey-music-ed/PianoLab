@@ -1007,3 +1007,5 @@ About page; no composition rubric):
   9 half steps; B2 D3 G3 = 3 is off the keys) came out "Not smooth". `moveSizes` now takes the keys on screen as a range.
 - Ideas offered for Smooth Mover being too hard (waiting on his pick): hints that step up per miss (name the shared note
   > it glows "keep this" > Show me for no credit), "Almost smooth" = right for 3/4 credit, golf-style scoring, a warm-up.
+- Merged to main at his request (smooth moves stay on the 25 keys). Smooth Mover hints / "Almost smooth" / ignoring
+  passing notes / gentler cost for the right chord in a bigger move: started on the branch, not finished, not merged.
