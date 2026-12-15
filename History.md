@@ -998,3 +998,4 @@ About page; no composition rubric):
 - Now, while the student plays, the blocks are drawn on the grading clock: moved later by the latency setting, so a press
   as a block reaches the line counts as on time (PlayLevel, Learn's RhythmBox play-along, Songs). "Listen first" and
   Learn's ▶ Listen still follow the sound. With a sensible setting (a few tens of ms) the move is barely visible.
+- Merged to main at his request.
