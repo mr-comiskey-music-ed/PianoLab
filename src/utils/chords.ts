@@ -335,10 +335,14 @@ export const moveDistance = (from: number[], to: number[]) => {
 };
 
 /** Every different move size (half steps) from `from` to some voicing of `c` nearby, smallest first. */
-export function moveSizes(from: number[], c: Chord): number[] {
+export function moveSizes(from: number[], c: Chord, range?: [number, number]): number[] {
   const lo = Math.min(...from);
-  const out = new Set<number>();
-  for (let inv = 0; inv < chordPcs(c).length; inv++) for (let floor = lo - 12; floor <= lo + 12; floor++) out.add(moveDistance(from, voicing(c, inv, floor)));
+  const all: number[][] = [];
+  for (let inv = 0; inv < chordPcs(c).length; inv++) for (let floor = lo - 12; floor <= lo + 12; floor++) all.push(voicing(c, inv, floor));
+  // With `range` [lowest, highest]: only moves that stay on those keys count (his rule: a smooth move never sends a
+  // student off the 25-key keyboard). If none fits, any move counts.
+  const fit = range ? all.filter((v) => v[0] >= range[0] && v[v.length - 1] <= range[1]) : [];
+  const out = new Set((fit.length ? fit : all).map((v) => moveDistance(from, v)));
   return [...out].sort((x, y) => x - y);
 }
 

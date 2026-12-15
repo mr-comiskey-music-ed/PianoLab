@@ -999,3 +999,11 @@ About page; no composition rubric):
   as a block reaches the line counts as on time (PlayLevel, Learn's RhythmBox play-along, Songs). "Listen first" and
   Learn's ▶ Listen still follow the sound. With a sensible setting (a few tens of ms) the move is barely visible.
 - Merged to main at his request.
+
+## Smooth moves stay on the 25 keys
+- His request: no smooth mover should run students off the 25-key keyboard. Checked: Smooth Mover (Challenge) targets
+  and every smoothest timeline (Lesson 6 Smooth levels, Lesson 11 7ths in time) already stay on C3-C5. But the timed
+  levels' grading (`moveSizes`) compared against the smallest move ANYWHERE, so e.g. C E G at C3 to G (best on the keys:
+  9 half steps; B2 D3 G3 = 3 is off the keys) came out "Not smooth". `moveSizes` now takes the keys on screen as a range.
+- Ideas offered for Smooth Mover being too hard (waiting on his pick): hints that step up per miss (name the shared note
+  > it glows "keep this" > Show me for no credit), "Almost smooth" = right for 3/4 credit, golf-style scoring, a warm-up.

@@ -120,4 +120,10 @@ describe('any Roman numeral (Jam Room)', () => {
     expect(chordName(parseNumeral(keyById('Am'), 'VII')!.chord)).toBe('G');
     expect(name('X')).toBeNull();
   });
+  it('smooth moves stay on the 25 keys (C3-C5) when asked', () => {
+    // C E G at the very bottom (C3) to G: B2 D3 G3 would move 3 half steps, but B2 is off the keys.
+    expect(moveSizes([48, 52, 55], parseChord('G')!)[0]).toBe(3);
+    const onKeys = moveSizes([48, 52, 55], parseChord('G')!, [48, 72]);
+    expect(onKeys[0]).toBeGreaterThan(3);
+  });
 });

@@ -6,7 +6,7 @@ import { chordName, chordPcs, diatonic, moveDistance, moveSizes, parseChord } fr
 import { GROOVES, Groove, TRACKS, kickFollows, padChords } from '../audio/groove';
 import { MidiSong, loadMidiSong, midiTimeline } from '../utils/midiSong';
 import { playMidiBand, preloadBand } from '../audio/midiBand';
-import { pc } from '../utils/music';
+import { keyCount, pc } from '../utils/music';
 import { ModeCtx } from './modeTypes';
 import { Waterfall, timelineShift } from './Waterfall';
 import { MiniKeys } from './MiniKeys';
@@ -248,7 +248,8 @@ export function usePlayLevel(
         if (prev && chord) {
           const size = chordPcs(chord).length; // 3 for triads, 4 for 7th chords
           const moved = moveDistance(prev, notes.slice(0, size));
-          const sizes = moveSizes(prev, chord);
+          // Only moves that fit on the piano keys on screen count as the smoothest.
+          const sizes = moveSizes(prev, chord, [ctx.viewStart, ctx.viewStart + keyCount() - 1]);
           res =
             notes.length === size && moved <= sizes[0]
               ? { credit: 1 }
