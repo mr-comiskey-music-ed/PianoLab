@@ -988,3 +988,5 @@ About page; no composition rubric):
   latency setting or Skip starts the count over. This visit only, nothing saved.
 - The result-screen reminder (one steady result) stays; its Check latency button is now the bright one, and when the
   student is early with latency set to 100 ms or more it adds "N ms is high for wired headphones: check it again."
+- Merged to main at his request (Lesson 6 guided falling chords, C-only inversion Challenge, Lesson 8 slow down 10 BPM,
+  latency asked for from results).
