@@ -990,3 +990,11 @@ About page; no composition rubric):
   student is early with latency set to 100 ms or more it adds "N ms is high for wired headphones: check it again."
 - Merged to main at his request (Lesson 6 guided falling chords, C-only inversion Challenge, Lesson 8 slow down 10 BPM,
   latency asked for from results).
+
+## Falling blocks and grades agree (latency)
+- His report: a student saw a big gap between the blocks hitting the orange line and the grades. Cause: the blocks
+  landed when the click is HEARD, but grading takes the latency setting off every press, so playing on the line came out
+  early by the whole latency setting (a 130 ms setting = 130 ms early, every note).
+- Now, while the student plays, the blocks are drawn on the grading clock: moved later by the latency setting, so a press
+  as a block reaches the line counts as on time (PlayLevel, Learn's RhythmBox play-along, Songs). "Listen first" and
+  Learn's ▶ Listen still follow the sound. With a sensible setting (a few tens of ms) the move is barely visible.

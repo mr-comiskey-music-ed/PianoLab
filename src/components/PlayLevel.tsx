@@ -443,7 +443,10 @@ export function usePlayLevel(
   const stage = timeline ? (
     <div className="relative h-full w-full" data-testid="play-stage">
       <div className="absolute inset-y-0 left-[2px] right-[2px]">
-        <Waterfall timeline={timeline} tempo={tempo} startAt={startAt} now={() => performance.now()} viewStart={ctx.viewStart} screen={running ? screen : 'blocks'} results={results} />
+        {/* While the student plays, the blocks reach the line when a press counts as on time: the latency setting is
+            taken off presses, so the picture is moved the same amount (his report: the line and the grades disagreed).
+            Listen first stays with the sound. */}
+        <Waterfall timeline={timeline} tempo={tempo} startAt={startAt === null ? null : startAt + (phase === 'listen' ? 0 : ctx.latency)} now={() => performance.now()} viewStart={ctx.viewStart} screen={running ? screen : 'blocks'} results={results} />
       </div>
       {!running && (
         <div className="absolute inset-0 bg-fall/80">

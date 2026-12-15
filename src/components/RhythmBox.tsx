@@ -231,7 +231,7 @@ export const RhythmBox: React.FC<{
         createPortal(
           <div className="absolute inset-0 z-30 bg-fall" data-testid="rhythm-fall">
             <div className="absolute inset-y-0 left-[2px] right-[2px]">
-              <Waterfall timeline={tl} tempo={tl.tempo} startAt={startAt} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" results={hitResults} />
+              <Waterfall timeline={tl} tempo={tl.tempo} startAt={startAt === null ? null : startAt + (phase === 'play' ? ctx.latency : 0)} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" results={hitResults} />
             </div>
             {counting > 0 && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

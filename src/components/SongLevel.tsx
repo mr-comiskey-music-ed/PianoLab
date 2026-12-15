@@ -485,7 +485,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     <div className="relative h-full w-full overflow-hidden" data-testid="song-run">
       {video}
       <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px] z-10">
-        <Waterfall timeline={timeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow()) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={results} />
+        <Waterfall timeline={timeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow(performance.now() - ctx.latency)) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={results} />
       </div>
       {beatNow < 0 && (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
@@ -511,7 +511,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       {video}
       {falling && fallTimeline ? (
         <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px] z-10">
-          <Waterfall timeline={fallTimeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow()) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={[]} />
+          <Waterfall timeline={fallTimeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow(performance.now() - ctx.latency)) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={[]} />
         </div>
       ) : song.part === 'melody' ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
