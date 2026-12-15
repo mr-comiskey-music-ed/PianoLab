@@ -212,7 +212,7 @@ L6 = {
     level('l6-build-c', 'Build C in every inversion', 'Play C major with the right note on the bottom.', 'buildIt', 'c', [{'text': f'Play C major, {INV[i]} ({BOTTOM["C"][i]} on the bottom).', 'chord': 'C', 'inv': i} for i in [0, 1, 2, 1, 2, 0, 2, 0, 1]]),
     level('l6-build-inv', 'Build the inversion', 'Play the chord with the right note on the bottom.', 'buildIt', 'c', [{'text': f'Play {LONG[c]}, {INV[i]} ({BOTTOM[c][i]} on the bottom).', 'chord': c, 'inv': i} for c, i in [('C', 1), ('G', 2), ('F', 1), ('Am', 2), ('Dm', 1), ('C', 2), ('G', 1), ('Em', 0), ('F', 2), ('Am', 1)]]),
     level('l6-name-inv', 'Name the inversion', 'A chord lights up. Which inversion is it?', 'nameChord', 'off', [{'text': 'Which inversion is lit?', 'chord': c, 'inv': i, 'answer': [['Root position', '1st inversion', '2nd inversion'][i]]} for c, i in [('C', 1), ('F', 0), ('G', 2), ('Am', 1), ('C', 2), ('Dm', 0), ('Em', 1), ('F', 2), ('G', 0), ('Am', 2)]], choices=['Root position', '1st inversion', '2nd inversion']),
-    level('l6-smooth', 'Smooth Mover', 'Move to each new chord with as few half steps as you can. The last chord stays lit.', 'smooth', 'c', [{'text': f'Smooth move to {LONG[c]}.', 'chord': c} for c in ['F', 'C', 'G', 'C', 'Am', 'F', 'G', 'C', 'Dm', 'G', 'C']], start=['C4', 'E4', 'G4']),
+    level('l6-smooth', 'Smooth Mover', 'Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.', 'smooth', 'c', [{'text': f'Smooth move to {LONG[c]}.', 'chord': c} for c in ['F', 'C', 'G', 'C', 'Am', 'F', 'G', 'C', 'Dm', 'G', 'C']], start=['C4', 'E4', 'G4']),
   ],
 }
 

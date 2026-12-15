@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { EchoHelp, Level, Prompt } from '../types';
 import { KEY_COUNT, isBlack, letterOf, parseNote, pc, pcOf, pretty } from '../utils/music';
-import { Chord, chordLongName, chordName, chordPcs, detectChord, keyById, matchesChord, pcName, moveDistance, parseChord, smoothestVoicing, voicing } from '../utils/chords';
+import { Chord, chordLongName, chordName, chordPcs, detectChord, keyById, matchesChord, pcName, moveDistance, moveSizes, parseChord, smoothestVoicing, voicing } from '../utils/chords';
 import { accuracy, credit, floored, passed } from '../utils/grading';
 import { shuffleNoRepeats } from '../utils/shuffle';
 import { TimingSummary } from '../utils/timing';
@@ -43,6 +43,11 @@ interface Run {
   count?: number;
   moved?: number;
   bestMoves?: number;
+  /** Smooth Mover, this question: what the tries cost (a wrong chord 1, the right chord moved too far 0.25), whether
+   *  ▶ Show me was used (no credit), and the credit to give when it's answered. */
+  pen?: number;
+  shown?: boolean;
+  qCredit?: number;
   /** Chord chart: how many questions it was opened on, and the question it was last opened on. */
   charted?: number;
   chartAt?: number;
@@ -72,6 +77,28 @@ const SEVENTH_RECIPE: Partial<Record<string, string>> = {
   dom7: 'major triad + minor 7th (a whole step below the octave)',
   min7: 'minor triad + minor 7th (a whole step below the octave)',
 };
+
+/** Smooth Mover: a wrong note must stay down this long before it counts as an answer (a passing finger doesn't). */
+const SMOOTH_HOLD_MS = 500;
+/** Smooth Mover: how many half steps more than the best move still counts as "Almost smooth" (3/4 credit). */
+const ALMOST_EXTRA = 4;
+
+/** The notes of `prev` that are also in chord `c` (Smooth Mover keeps these). */
+const sharedNotes = (prev: number[], c: Chord) => prev.filter((n) => chordPcs(c).includes(pc(n)));
+
+/** Smooth Mover hints, stepping up with each try: 1st a question about the shared note, then where it is ("Keep" on
+ *  the piano), then ▶ Show me. Never lights the notes to move. */
+function smoothHint(prev: number[], c: Chord, tries: number): string {
+  const from = detectChord(prev);
+  const shared = [...new Set(sharedNotes(prev, c).map((n) => pcName(n)))];
+  const fromName = from ? chordName(from.chord) : 'Your chord';
+  const to = chordName(c);
+  const more = tries >= 3 ? ' Stuck? Press ▶ Show me.' : '';
+  if (!shared.length)
+    return (tries >= 2 ? `Nothing to keep this time: move each finger to the nearest note of ${to}, one or two piano keys.` : `${fromName} and ${to} share no notes. Move each finger as little as you can.`) + more;
+  if (tries === 1) return `${fromName} and ${to} share ${shared.length === 1 ? 'a note' : `${shared.length} notes`}. Which? Keep ${shared.length === 1 ? 'it' : 'them'}.`;
+  return `Keep ${shared.join(' and ')} (marked on the piano). Move the other ${shared.length === 2 ? 'finger' : 'fingers'} to the nearest notes of ${to}.${more}`;
+}
 
 const viewKeys = (start: number) => Array.from({ length: KEY_COUNT }, (_, k) => start + k);
 
@@ -327,7 +354,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     if (!correct) {
       if (keys.length) flash(keys, 'bad');
       setMsg(why);
-      setRunNow({ ...r, misses: r.misses + 1 });
+      setRunNow({ ...r, ...extra, misses: r.misses + 1 });
       return;
     }
     if (keys.length) flash(keys, 'ok');
@@ -370,16 +397,16 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
 
   /** Score a right answer and go to the next question (or the result). */
   const advance = (r: Run, extra: Partial<Run>) => {
-    const points = r.points + credit(r.misses);
-    const idx = r.idx + 1;
     const next = { ...r, ...extra };
+    const points = r.points + (next.qCredit ?? credit(r.misses));
+    const idx = r.idx + 1;
     if (idx >= r.prompts.length) {
       lastAsked.current[r.level.id] = sameQuestion(r.prompts[r.idx]);
       // The chord chart costs 2% for each question it was opened on.
       const charted = next.charted ?? 0;
       recordResult(r.level, Math.max(0, accuracy(points, r.prompts.length) - CHART_COST * charted), { moved: next.moved, bestMoves: next.bestMoves, ...(charted ? { charted } : {}) });
     } else {
-      setRunNow({ ...next, idx, points, misses: 0 });
+      setRunNow({ ...next, idx, points, misses: 0, pen: 0, shown: false, qCredit: undefined });
       if (listens(r.level)) window.setTimeout(() => playChord(r.level, r.prompts[idx], idx), 400);
       if (r.level.type === 'echo') {
         setReplays(0);
@@ -470,7 +497,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   });
 
   // Playing chords: Build It and Smooth Mover. One chord (3+ keys held together) = one answer.
-  useChordWatcher(ctx.getHeld, ctx.subscribeNotes, (held) => {
+  useChordWatcher(ctx.getHeld, ctx.subscribeNotes, (held, long) => {
       const r = runRef.current;
       if (!r || (r.level.type !== 'buildIt' && r.level.type !== 'smooth' && r.level.type !== 'speed')) return;
       const p = r.prompts[r.idx];
@@ -491,7 +518,11 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         answer(ok, held, `${why}${SEVENTH_RECIPE[c.quality] ? ` ${chordName(c)} = ${SEVENTH_RECIPE[c.quality]}.` : ''}`);
         return;
       }
-      // Smooth Mover: the right chord AND the fewest half steps from the lit chord.
+      // Smooth Mover (his round: let students fumble and figure it out). Only 3 keys held on purpose count: a 4th key
+      // or a passing wrong note is not an answer. The smoothest move = full credit; the next smallest = "Almost smooth"
+      // (3/4, and it moves on). The right chord with a bigger move costs a little (a quarter try); a wrong chord a whole
+      // try. Hints step up with each try: the shared note named, then marked "Keep" on the piano, then ▶ Show me.
+      if (held.length !== 3) return false;
       const prev = r.prev ?? held;
       // Playing the lit chord itself (to get your hand in place) is fine: no answer, no penalty.
       const prevChord = detectChord(prev);
@@ -499,18 +530,29 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         setFb({ kind: 'good', text: `That's the chord you're on. Now move to ${want(c)}.` });
         return;
       }
-      if (held.length !== 3 || !matchesChord(held, c)) {
-        answer(false, held, gotName ? `That is ${gotName}, not ${want(c)}. Let go and try again.` : `Play the three notes of ${want(c)}. Let go and try again.`);
+      const hint = smoothHint(prev, c, r.misses + 1);
+      if (!matchesChord(held, c)) {
+        // Not the chord: it only counts once it's held a moment (half a second), so a finger passing through doesn't.
+        if (!long) return { after: SMOOTH_HOLD_MS };
+        answer(false, held, `${gotName ? `That is ${gotName}, not ${want(c)}.` : `Those keys don’t make ${want(c)}.`} ${hint} Let go and try again.`, { pen: (r.pen ?? 0) + 1 });
         return;
       }
       const moved = moveDistance(prev, held);
-      // The target always fits on the keys on screen (a smooth move never sends you off the keyboard).
-      const bestMove = smoothestVoicing(prev, c, [viewRef.current, viewRef.current + KEY_COUNT - 1]).distance;
-      if (moved > bestMove) {
-        answer(false, held, `That is ${chordLongName(c)}, but you moved ${moved} half steps. You can do it in ${bestMove}. Let go and try again.`);
+      // Only moves that fit on the keys on screen count (a smooth move never sends you off the keyboard).
+      const sizes = moveSizes(prev, c, [viewRef.current, viewRef.current + KEY_COUNT - 1]);
+      const bestMove = sizes[0];
+      // "Almost smooth": the next smallest move, but only if it's close (within 4 half steps of the best). For most triads
+      // the next option is a big jump (C to G: 3, then 9), and that shouldn't earn 3/4.
+      const almost = Math.min(sizes[1] ?? bestMove, bestMove + ALMOST_EXTRA);
+      if (moved > almost) {
+        // The right chord, just not the smooth way: a small cost, then try again.
+        answer(false, held, `Right chord: that is ${chordLongName(c)}! But you moved ${moved} half steps. You can do it in ${bestMove}. ${hint} Let go and try again.`, { pen: (r.pen ?? 0) + 0.25 });
         return;
       }
-      answer(true, held, '', { prev: held, moved: (r.moved ?? 0) + moved, bestMoves: (r.bestMoves ?? 0) + bestMove });
+      const base = r.shown ? 0 : moved <= bestMove ? 1 : 0.75;
+      answer(true, held, '', { prev: held, moved: (r.moved ?? 0) + moved, bestMoves: (r.bestMoves ?? 0) + bestMove, qCredit: base * Math.max(0, 1 - 0.5 * (r.pen ?? 0)) });
+      if (r.shown) setFb({ kind: 'good', text: '✓ Right! (No credit for this one: you used Show me.)' }, 2200);
+      else if (moved > bestMove) setFb({ kind: 'good', text: `✓ Almost smooth! You moved ${moved} half steps; you can do it in ${bestMove}.` }, 2200);
   }, () => {
     // Triads are judged on 3 keys, 7th chords (Lesson 8) on 4.
     const r = runRef.current;
@@ -554,6 +596,21 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     if (!active && play.running) play.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
+
+  /** Smooth Mover, after 3 tries: play and light the smoothest move (on the keys on screen). The question earns 0. */
+  const showSmooth = () => {
+    const r = runRef.current;
+    const c = parseChord(r?.prompts[r.idx]?.chord ?? '');
+    if (!r || !r.prev || !c) return;
+    const notes = smoothestVoicing(r.prev, c, [viewRef.current, viewRef.current + KEY_COUNT - 1]).notes;
+    setRunNow({ ...r, shown: true });
+    setReveal(notes);
+    void ctx.engine.unlock().then(() => notes.forEach((n) => ctx.engine.noteOn(n, 0.75)));
+    window.setTimeout(() => {
+      notes.forEach((n) => ctx.engine.noteOff(n));
+      setReveal(null);
+    }, 1600);
+  };
 
   // What to light for the current prompt.
   const prompt = run?.prompts[run.idx];
@@ -745,6 +802,12 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
           <div className="text-[15px] text-line2">
             From the lit chord ({detectChord(run.prev) ? chordName(detectChord(run.prev)!.chord) : ''}). Half steps moved so far: {run.moved ?? 0}
           </div>
+        )}
+        {run.level.type === 'smooth' && run.prev && run.misses >= 3 && (
+          // Third try and still stuck: the app plays the smooth move (this question then earns no credit).
+          <button className="btn btn-dark px-3 py-1 text-[14px]" onClick={showSmooth} data-testid="smooth-show">
+            {run.shown ? '▶ Show me again' : '▶ Show me (no credit for this one)'}
+          </button>
         )}
         </Col>
         <Col phone={ctx.phone}>
@@ -953,6 +1016,11 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     navLabel: `Level ${Math.max(0, levels.filter((l) => !l.unlisted).findIndex((l) => l.id === selLevel.id || `${l.id}-piano` === selLevel.id)) + 1}`,
     lit,
     marks,
+    // Smooth Mover, 2nd try on: "Keep" on the lit chord's notes that the next chord shares.
+    keyText:
+      run?.level.type === 'smooth' && run.prev && run.misses >= 2 && !reveal && parseChord(prompt?.chord ?? '')
+        ? new Map(sharedNotes(run.prev, parseChord(prompt!.chord!)!).map((n) => [n, 'Keep'] as [number, string]))
+        : undefined,
     labels: effective(selLevel),
     labelControl: {
       value: effective(selLevel),

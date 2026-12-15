@@ -3398,7 +3398,7 @@
         {
           "id": "l6-smooth",
           "title": "Smooth Mover",
-          "blurb": "Move to each new chord with as few half steps as you can. The last chord stays lit.",
+          "blurb": "Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.",
           "type": "smooth",
           "octave": "any",
           "pass": 80,

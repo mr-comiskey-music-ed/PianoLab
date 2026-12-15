@@ -1007,5 +1007,18 @@ About page; no composition rubric):
   9 half steps; B2 D3 G3 = 3 is off the keys) came out "Not smooth". `moveSizes` now takes the keys on screen as a range.
 - Ideas offered for Smooth Mover being too hard (waiting on his pick): hints that step up per miss (name the shared note
   > it glows "keep this" > Show me for no credit), "Almost smooth" = right for 3/4 credit, golf-style scoring, a warm-up.
-- Merged to main at his request (smooth moves stay on the 25 keys). Smooth Mover hints / "Almost smooth" / ignoring
-  passing notes / gentler cost for the right chord in a bigger move: started on the branch, not finished, not merged.
+- Merged to main at his request (smooth moves stay on the 25 keys).
+
+## Smooth Mover: room to fumble and figure it out
+- His feedback: too hard when he wants students to mess up and work it out. His picks: step-up hints + "Almost smooth";
+  plus his rules: passing notes don't count, and the right chord in another inversion costs less.
+- Only 3 keys held on purpose count (`chordWatcher` judges can now answer `false` = keep watching, or `{ after }` = ask
+  again if the same keys are still down). 4 keys: not an answer. 3 keys that aren't the chord count only after 0.5 s
+  (`SMOOTH_HOLD_MS`), so a finger passing through doesn't.
+- Credit per question: smoothest = 1; "Almost smooth" (the next smallest move, if within 4 half steps of the best,
+  `ALMOST_EXTRA`; C to G's next option is 9 vs 3, too far) = 3/4 and it moves on. Costs before it's answered: a wrong
+  chord 1, the right chord moved too far 0.25 ("Right chord: that is F major! But you moved 15..."); credit x (1 - half
+  the costs). ▶ Show me used = 0 for that question.
+- Hints in the red box: 1st try "C and F share a note. Which? Keep it."; 2nd on, "Keep C (marked on the piano)" and
+  "Keep" on that piano key (never the notes to move); 3rd on, ▶ Show me (plays and lights the smooth move, no credit).
+- Merged to main at his request.
