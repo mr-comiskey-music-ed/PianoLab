@@ -9,9 +9,28 @@ const SETTLE_MS = 90;
  * moment. After a judgement it waits until every key is let go before judging again, so one chord = one answer.
  * Returns a note-event handler to pass to ctx.subscribeNotes, plus a reset.
  */
-export function chordWatcher(getHeld: () => number[], judge: (held: number[]) => void, minNotes: () => number = () => 3) {
+/**
+ * What a judge can answer: nothing (judged: wait for every key to be let go), `false` (not an answer: keep watching
+ * these keys), or `{ after }` (not sure yet: if the very same keys are still held after `after` ms, ask again with
+ * `long` = true). Smooth Mover uses the last two so a passing wrong note or a 4th key doesn't count (his call).
+ */
+export type JudgeReply = void | false | { after: number };
+
+export function chordWatcher(getHeld: () => number[], judge: (held: number[], long: boolean) => JudgeReply, minNotes: () => number = () => 3) {
   let timer: number | undefined;
   let armed = true;
+  const fire = (long: boolean, same?: string) => {
+    const now = [...getHeld()].sort((a, b) => a - b);
+    if (!armed || now.length < minNotes()) return;
+    if (same !== undefined && now.join() !== same) return;
+    const reply = judge(now, long);
+    if (reply === false) return;
+    if (reply && typeof reply === 'object') {
+      timer = window.setTimeout(() => fire(true, now.join()), reply.after);
+      return;
+    }
+    armed = false;
+  };
   const handle = (e: NoteEvent) => {
     window.clearTimeout(timer);
     const held = getHeld();
@@ -19,13 +38,10 @@ export function chordWatcher(getHeld: () => number[], judge: (held: number[]) =>
       armed = true;
       return;
     }
-    if (!armed || !e.on) return;
-    timer = window.setTimeout(() => {
-      const now = getHeld();
-      if (!armed || now.length < minNotes()) return;
-      armed = false;
-      judge([...now].sort((a, b) => a - b));
-    }, SETTLE_MS);
+    if (!armed) return;
+    // Letting go of one key can leave a chord to judge too (4 keys down, then 3), while nothing has been judged yet.
+    if (!e.on && held.length < minNotes()) return;
+    timer = window.setTimeout(() => fire(false), SETTLE_MS);
   };
   return {
     handle,
@@ -46,7 +62,7 @@ export function chordWatcher(getHeld: () => number[], judge: (held: number[]) =>
 export function useChordWatcher(
   getHeld: () => number[],
   subscribeNotes: (fn: (e: NoteEvent) => void) => () => void,
-  judge: (held: number[]) => void,
+  judge: (held: number[], long: boolean) => JudgeReply,
   /** How many keys make an answer (3 for chords; 2 for intervals). Read fresh each time. */
   minNotes: () => number = () => 3,
 ) {
@@ -55,7 +71,7 @@ export function useChordWatcher(
   const min = useRef(minNotes);
   min.current = minNotes;
   useEffect(() => {
-    const w = chordWatcher(getHeld, (held) => latest.current(held), () => min.current());
+    const w = chordWatcher(getHeld, (held, long) => latest.current(held, long), () => min.current());
     const off = subscribeNotes(w.handle);
     return () => {
       off();
