@@ -1022,3 +1022,18 @@ About page; no composition rubric):
 - Hints in the red box: 1st try "C and F share a note. Which? Keep it."; 2nd on, "Keep C (marked on the piano)" and
   "Keep" on that piano key (never the notes to move); 3rd on, ▶ Show me (plays and lights the smooth move, no credit).
 - Merged to main at his request.
+
+## Games: Note Rush and Chord Rush (Lessons 1 and 2)
+- His request: Bop It style games for more reps and some fun, in Lessons 1 and 2. His picks: separate Play it / Name it
+  games (4 in all), high scores kept in the browser (new key `pianolab:v1:games`, his OK, numbers only), full names on
+  the leaderboard, and an optional target score in assignment links.
+- `GameLevel.tsx` (level type `game`, `game: play | name`, under a "Games" heading): a drums-only groove (Pop's beat, no
+  bass so nothing clashes); a new prompt on every 1. Speeds 1-2 give two bars per prompt (70, 84 BPM), then one bar at 72,
+  84, 96... +12 BPM each speed; 4 prompts per speed, a bar of clicks ("Faster!") between speeds. 3 lives: a prompt not
+  answered by the next 1 loses one. Play it: a wrong note/chord only costs time. Name it: a wrong tap loses that prompt
+  (or tapping every button would win). Name it lights a random piano key / root-position triad in view, no labels.
+- Points: (100 + 50 x speed) per right answer, up to half again for a quick one. Raw is always 100 (played); the score
+  is the 6th number of the result in the code. Games stay out of % averages and lesson ticks (unless a target is set).
+- Grade Report shows ★ best score per game. Batch grading: a "Games ★" chip per student, and 🏆 Game leaderboards (one
+  per game, best per student by name, ties share a rank, "Big" size for the projector).
+- Assignment link key `q` = target score per game; reaching it = done (✓); without one, playing once is enough.

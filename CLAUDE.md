@@ -19,7 +19,7 @@ Drills are the means; students making music is the goal.
   the code; the app never stores it. Older codes with no name still work (batch view uses text pasted next to the code).
 - Only things kept in the browser (all `pianolab:v1:*`): `autosave`, `latency` (`"2:<ms>"`), `best`, `synths` (Custom Synth
   patches), `welcomed` = "1", `reps` (practice log: dates, drill ids, loops, seconds, tempo), `steps` (assignment step
-  memos per link checksum, 20 links), `colors` = "lt" (Lane Tech colour-way), `smooth` = "1" (Smooth sound, `audio/smooth.ts`). Never a student name. Anything new needs his OK.
+  memos per link checksum, 20 links), `colors` = "lt" (Lane Tech colour-way), `smooth` = "1" (Smooth sound, `audio/smooth.ts`), `games` (game high scores by level id, numbers only). Never a student name. Anything new needs his OK.
 - "Restore your last session?" prompt first; autosave stays off until answered. Start Fresh asks once more.
 - Recordings live in memory only unless saved as a code/link/.mid.
 - **Chromebooks first**: 25-key USB MIDI keyboard + headphones. Keep it light and fast. **Sounds/samples/drum kits load
@@ -61,7 +61,7 @@ Drills are the means; students making music is the goal.
 - **Level ids, lesson ids, Reps drill ids and assignment-link keys are saved in codes/links. Never rename or remove one.**
   (Lesson `number` is display only: e.g. `lesson-7` shows as Lesson 10.)
 - Code keys include: `l`/`L` Learn finished, `a` assignment name, `p` performance, `j` backing segments, `r` Reps log
-  (last 60 days), result extras (shapes on, speed %). Assignment link `?a=` keys t, v, n, b, s, l, e, w, o, m, j, h, r, g.
+  (last 60 days), result extras (shapes on, speed %, hand, 6th number = game score). Assignment link `?a=` keys t, v, n, b, s, l, e, w, o, m, j, h, r, g, q (game target scores).
 - Grades are percentages, no stars. First try full credit, second try half (`credit()` in `grading.ts`). Pass mark per
   level (default 80). **50% floor** on completed attempts (student sees floored; batch shows floored + raw; pass uses raw;
   code stores raw). Class average leaves out failed attempts (all raw under 25).
@@ -111,7 +111,9 @@ Drills are the means; students making music is the goal.
   playback rate; result `speed`).
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes
-  helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band).
+  helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band), game (`GameLevel.tsx`: Note Rush /
+  Chord Rush in Lessons 1-2, `game` play/name; a prompt on every 1 over a drums-only groove, faster each 4 prompts, 3 lives;
+  points not percent, raw always 100, pass 0 unless an assignment sets a target; out of % averages; batch leaderboards).
   Learn step `guide` (`GuidedFall.tsx`): guided falling chords that stop before each chord with a tip (Lesson 6).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.
