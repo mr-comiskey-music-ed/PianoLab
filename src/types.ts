@@ -136,8 +136,8 @@ export interface Level {
   unlisted?: boolean;
   /** Songs: how hard, 1-3 stars (the song list and "a song of your choice" assignments). */
   stars?: number;
-  /** game: play = the name shows, play it; name = a key or triad lights up, tap its name. */
-  game?: 'play' | 'name';
+  /** game: play = the name shows, play it; name = a key or triad lights up, tap its name; fall = falling blocks (FallGame.tsx). */
+  game?: 'play' | 'name' | 'fall';
   /** smooth: the first chord's keys, e.g. ["C4","E4","G4"]. */
   start?: string[];
   prompts: Prompt[];

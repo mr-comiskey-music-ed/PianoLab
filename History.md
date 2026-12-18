@@ -1037,3 +1037,15 @@ About page; no composition rubric):
 - Grade Report shows ★ best score per game. Batch grading: a "Games ★" chip per student, and 🏆 Game leaderboards (one
   per game, best per student by name, ties share a rank, "Big" size for the projector).
 - Assignment link key `q` = target score per game; reaching it = done (✓); without one, playing once is enough.
+
+## Games: falling-block versions (Note Rush: Falling, Chord Rush: Falling)
+- His follow-up: falling-note versions too ("more like Guitar Hero", a different skill, more reps). His picks: new games
+  with their own scores (`l1-game-fall`, `l2-game-fall`, `game: 'fall'`), busier then faster, a health meter, names on
+  the blocks.
+- `FallGame.tsx`: the timed levels' Waterfall and TimingJudge over the games' drums-only groove. 16-beat stretches, a
+  bar of clicks ("Faster!") between them. Notes: one every 4 beats, then 2, then every beat, then +8 BPM each stretch
+  from 72. Triads stop at every 2 beats (every beat was too much), then speed up. Random note / root-position triad on
+  the keys in view, never the same twice in a row; letters on every block, chord name + numeral on each chord line.
+- Health starts at 60/100: Perfect +5, Good +4, Early/Late +2, miss or wrong notes -15; empty = game over. Points:
+  Perfect 100 / Good 80 / Early-Late 50, x(1 + 0.25 x speed), times a streak multiplier (x2 after 8 in a row, up to x4).
+  Same high scores, codes, leaderboards and target scores as the other games.

@@ -114,6 +114,8 @@ Drills are the means; students making music is the goal.
   helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band), game (`GameLevel.tsx`: Note Rush /
   Chord Rush in Lessons 1-2, `game` play/name; a prompt on every 1 over a drums-only groove, faster each 4 prompts, 3 lives;
   points not percent, raw always 100, pass 0 unless an assignment sets a target; out of % averages; batch leaderboards).
+  `game: 'fall'` (`FallGame.tsx`, Note Rush / Chord Rush: Falling): Waterfall blocks over the same groove, 16-beat stretches
+  getting busier then faster, health meter, streak multiplier; test hook `window.__fall`.
   Learn step `guide` (`GuidedFall.tsx`): guided falling chords that stop before each chord with a tip (Lesson 6).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.
@@ -136,7 +138,7 @@ Drills are the means; students making music is the goal.
   under it (`TeacherBoard.tsx`, switches in the right panel), optional strip row of chords from outside the key
   (`utils/teacher.ts`). "Teacher Mode ✕" badge in the top bar.
 - Welcome walkthrough (`Welcome.tsx`, "?" reopens). Latency check (wired headphones advice).
-- Test hooks (no student data): `window.__play`, `__echo`, `__clicks`, `__groove`, `__trace`.
+- Test hooks (no student data): `window.__play`, `__echo`, `__clicks`, `__groove`, `__trace`, `__fall`.
 
 ## Open items
 - **Song queue** (prospective songs, draft charts, his copied Chart-a-song results): Claude Doc "PianoLab song queue",

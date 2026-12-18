@@ -682,6 +682,61 @@
             "A",
             "B"
           ]
+        },
+        {
+          "id": "l1-game-fall",
+          "title": "Note Rush: Falling",
+          "blurb": "Notes fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "C",
+              "answer": [
+                "C"
+              ]
+            },
+            {
+              "text": "D",
+              "answer": [
+                "D"
+              ]
+            },
+            {
+              "text": "E",
+              "answer": [
+                "E"
+              ]
+            },
+            {
+              "text": "F",
+              "answer": [
+                "F"
+              ]
+            },
+            {
+              "text": "G",
+              "answer": [
+                "G"
+              ]
+            },
+            {
+              "text": "A",
+              "answer": [
+                "A"
+              ]
+            },
+            {
+              "text": "B",
+              "answer": [
+                "B"
+              ]
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
         }
       ],
       "practice": "Play anything you like. Notice the pattern of 2 and 3 black keys. Try to find every C, then every F, without looking at the labels."
@@ -1268,6 +1323,43 @@
             "G",
             "Am"
           ]
+        },
+        {
+          "id": "l2-game-fall",
+          "title": "Chord Rush: Falling",
+          "blurb": "Triads fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
         }
       ]
     },

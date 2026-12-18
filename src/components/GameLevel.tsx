@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Level, Prompt } from '../types';
 import { KEY_COUNT, letterOf, pc, pcOf, pretty } from '../utils/music';
 import { chordLongName, chordName, detectChord, matchesChord, parseChord, voicing } from '../utils/chords';
@@ -35,11 +35,11 @@ export const PER_SPEED = 4;
 export const LIVES = 3;
 /** Points for a right answer: more at higher speeds, up to half again for a quick answer (`left` = part of the time left). */
 export const promptPoints = (speed: number, left: number) => Math.round((100 + 50 * speed) * (1 + 0.5 * Math.max(0, Math.min(1, left))));
-const LEAD_S = 0.35;
+export const LEAD_S = 0.35;
 const COUNT_IN = 4;
 
 /** Drums only (no bass, so nothing clashes with the notes asked for): Pop's beat. */
-const DRUMS: GrooveStyle = { ...(GROOVES.find((g) => g.id === 'pop') ?? GROOVES[0]), id: 'game', bass: [] };
+export const DRUMS: GrooveStyle = { ...(GROOVES.find((g) => g.id === 'pop') ?? GROOVES[0]), id: 'game', bass: [] };
 
 type Phase = 'idle' | 'count' | 'run' | 'over';
 interface Turn {
@@ -85,7 +85,8 @@ function keysFor(p: Prompt, start: number, lastKeys: number[]): number[] {
 }
 
 export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: number; onFinish: (g: GameOver) => void }) {
-  const isGame = level.type === 'game';
+  // The falling-blocks games (game: 'fall') have their own hook (FallGame.tsx).
+  const isGame = level.type === 'game' && level.game !== 'fall';
   const name = level.game === 'name';
   const chords = level.prompts.some((p) => p.chord);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -275,32 +276,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 
   let stage;
   if (phase === 'over' && over) {
-    stage = (
-      <StageBox phone={ctx.phone} className="pop gap-2" testid="game-over">
-        <Col phone={ctx.phone}>
-          <div className="h text-[14px] tracking-wide text-brass">{level.title} · Game over</div>
-          <div className="h text-[72px] leading-none text-panel" data-testid="game-score">
-            {points(over.score)}
-          </div>
-          <div className="h text-[15px] text-line2">points</div>
-        </Col>
-        <Col phone={ctx.phone}>
-          <div className={`h text-[20px] ${over.best ? 'text-[#cfe3b4]' : 'text-brass'}`} data-testid="game-high">
-            {over.best ? '★ New high score!' : `High score: ${points(Math.max(opts.highScore, over.score))}`}
-          </div>
-          <div className="text-[15px] text-line2">
-            You reached speed {over.speed} with {over.right} right.
-            {target ? (over.score >= target ? ` Target ${points(target)} reached ✓` : ` Target: ${points(target)}. Keep going!`) : ''}
-          </div>
-          <div className="text-[13px] text-line2/80">Your best score goes in your code on the Grade Report.</div>
-        </Col>
-        <Col phone={ctx.phone}>
-          <button className="btn btn-brass mt-1 text-[18px]" onClick={begin} data-testid="game-again">
-            Play again
-          </button>
-        </Col>
-      </StageBox>
-    );
+    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} />;
   } else if (phase === 'count' || phase === 'run') {
     const t = turn;
     stage = (
@@ -395,3 +371,34 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
   const lit = running && turn && name && turn.keys.length ? new Set(turn.keys) : undefined;
   return { stage, lit, running, begin, stop: () => { stop(); setPhase('idle'); setT(null); } };
 }
+
+/** The game over screen (both kinds of game): the score, the high score, and the target if an assignment set one. */
+export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string }> = ({ phone, level, over, highScore, onAgain, what = 'right' }) => {
+  const target = level.target;
+  return (
+    <StageBox phone={phone} className="pop gap-2" testid="game-over">
+      <Col phone={phone}>
+        <div className="h text-[14px] tracking-wide text-brass">{level.title} · Game over</div>
+        <div className="h text-[72px] leading-none text-panel" data-testid="game-score">
+          {points(over.score)}
+        </div>
+        <div className="h text-[15px] text-line2">points</div>
+      </Col>
+      <Col phone={phone}>
+        <div className={`h text-[20px] ${over.best ? 'text-[#cfe3b4]' : 'text-brass'}`} data-testid="game-high">
+          {over.best ? '★ New high score!' : `High score: ${points(Math.max(highScore, over.score))}`}
+        </div>
+        <div className="text-[15px] text-line2">
+          You reached speed {over.speed} with {over.right} {what}.
+          {target ? (over.score >= target ? ` Target ${points(target)} reached ✓` : ` Target: ${points(target)}. Keep going!`) : ''}
+        </div>
+        <div className="text-[13px] text-line2/80">Your best score goes in your code on the Grade Report.</div>
+      </Col>
+      <Col phone={phone}>
+        <button className="btn btn-brass mt-1 text-[18px]" onClick={onAgain} data-testid="game-again">
+          Play again
+        </button>
+      </Col>
+    </StageBox>
+  );
+};

@@ -574,12 +574,17 @@ L1['levels'] = [v for v in L1['levels'] if v['type'] != 'game'] + [
                [{'text': f'Play {n}', 'answer': [n]} for n in WHITE]),
     game_level('l1-game-name', 'Note Rush: Name it', 'A piano key lights up on every 1. Name it before the next 1!', 'name', 'off',
                [{'text': 'Which note?', 'show': n, 'answer': [n]} for n in WHITE], choices=WHITE),
+    # Falling blocks (his follow-up: a Guitar Hero style version for reps): a health meter instead of lives.
+    game_level('l1-game-fall', 'Note Rush: Falling', 'Notes fall onto the line with the beat. Play each one as it lands!', 'fall', 'c',
+               [{'text': n, 'answer': [n]} for n in WHITE]),
 ]
 L2['levels'] += [
     game_level('l2-game-play', 'Chord Rush: Play it', 'A triad name pops up on every 1. Play it before the next 1!', 'play', 'c',
                build(CMAJ, text='{}')),
     game_level('l2-game-name', 'Chord Rush: Name it', 'A triad lights up on every 1. Name it before the next 1!', 'name', 'off',
                [{'text': 'Which triad?', 'chord': c, 'answer': [c]} for c in CMAJ], choices=CMAJ),
+    game_level('l2-game-fall', 'Chord Rush: Falling', 'Triads fall onto the line with the beat. Play each one as it lands!', 'fall', 'c',
+               build(CMAJ, text='{}')),
 ]
 
 d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8]

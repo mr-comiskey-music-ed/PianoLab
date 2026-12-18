@@ -7,6 +7,7 @@ import { shuffleNoRepeats } from '../utils/shuffle';
 import { TimingSummary } from '../utils/timing';
 import { loadBest, loadHighScores, saveBest, saveHighScore } from '../utils/autosave';
 import { useGameLevel } from './GameLevel';
+import { useFallGame } from './FallGame';
 import { KeyMark } from './Piano';
 import { LABEL_ORDER, Labels, ModeCtx, ModeParts } from './modeTypes';
 import { useChordWatcher, useNoteListener } from './chordInput';
@@ -593,9 +594,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   const isSong = selLevel.type === 'song';
   // Note Rush / Chord Rush (GameLevel.tsx): scored in points; the high score stays in this browser, the best goes in the code.
   const [highs, setHighs] = useState<Record<string, number>>(() => loadHighScores());
-  const game = useGameLevel(ctx, selLevel, {
+  const gameOpts = {
     highScore: highs[selLevel.id] ?? 0,
-    onFinish: ({ score }) => {
+    onFinish: ({ score }: { score: number }) => {
       saveHighScore(selLevel.id, score);
       setHighs(loadHighScores());
       const res = { levelId: selLevel.id, raw: 100, labels: effective(selLevel), at: Date.now(), score };
@@ -605,7 +606,12 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         return [...prev.filter((x) => x.levelId !== selLevel.id), res];
       });
     },
-  });
+  };
+  // Two kinds: prompts on every 1 (GameLevel.tsx), or falling blocks (FallGame.tsx). Both hooks always run (hooks
+  // can't be skipped); each one only listens when its kind of game is picked.
+  const promptGame = useGameLevel(ctx, selLevel, gameOpts);
+  const fallGame = useFallGame(ctx, selLevel, gameOpts);
+  const game = selLevel.game === 'fall' ? fallGame : promptGame;
   const isGame = selLevel.type === 'game';
   // Leaving Challenges stops a timed level (its clicks or groove would play on, and the run would still be graded).
   useEffect(() => {

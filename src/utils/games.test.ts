@@ -5,13 +5,14 @@ import { ALL_LESSONS, ALL_LEVELS, leaderboards, parseBatch } from './batch';
 import { bestByLevel, points, resultPassed } from './grading';
 import { cleanSnapshot, mergeWork } from './autosave';
 import { LIVES, PER_SPEED, promptPoints, speedAt } from '../components/GameLevel';
+import { HEALTH_START, SEGMENT_BEATS, buildSegment, fallPoints, fallSpeed, multiplier, nextHealth } from '../components/FallGame';
 
 const known = ALL_LEVELS.map((l) => l.id);
 const game = (id: string) => ALL_LEVELS.find((l) => l.id === id)!;
 
 describe('Note Rush / Chord Rush', () => {
   it('has a Play it and a Name it game in Lessons 1 and 2, with no pass mark', () => {
-    for (const id of ['l1-game-play', 'l1-game-name', 'l2-game-play', 'l2-game-name']) {
+    for (const id of ['l1-game-play', 'l1-game-name', 'l1-game-fall', 'l2-game-play', 'l2-game-name', 'l2-game-fall']) {
       expect(game(id).type).toBe('game');
       expect(game(id).pass).toBe(0);
     }
@@ -65,5 +66,28 @@ describe('Note Rush / Chord Rush', () => {
       [2, 'ana ruiz', 4000],
       [3, 'Cy Li', 3200],
     ]);
+  });
+  it('falling games: busier, then faster; notes every beat at most, triads every 2 beats', () => {
+    expect([0, 1, 2, 3, 4].map((s) => fallSpeed(s, false))).toEqual([{ bpm: 72, every: 4 }, { bpm: 72, every: 2 }, { bpm: 72, every: 1 }, { bpm: 80, every: 1 }, { bpm: 88, every: 1 }]);
+    expect([0, 1, 2, 3].map((s) => fallSpeed(s, true))).toEqual([{ bpm: 72, every: 4 }, { bpm: 72, every: 2 }, { bpm: 80, every: 2 }, { bpm: 88, every: 2 }]);
+  });
+  it('falling games: notes and triads land on the keys in view, never the same twice in a row', () => {
+    for (const id of ['l1-game-fall', 'l2-game-fall']) {
+      for (let k = 0; k < 30; k++) {
+        const tl = buildSegment(game(id).prompts, id.startsWith('l1') ? 1 : 2, 80, 48);
+        expect(tl.hits.length).toBe(SEGMENT_BEATS / (id.startsWith('l1') ? 1 : 2));
+        for (const h of tl.hits) for (const n of h.notes) expect(n >= 48 && n < 73).toBe(true);
+        for (let i = 1; i < tl.bars.length; i++) expect(tl.bars[i].symbol).not.toBe(tl.bars[i - 1].symbol);
+      }
+    }
+  });
+  it('falling games: health, streak multiplier and points', () => {
+    expect(nextHealth(HEALTH_START, { status: 'perfect', notesRight: true })).toBe(HEALTH_START + 5);
+    expect(nextHealth(10, { status: 'miss', notesRight: false })).toBe(0);
+    expect(nextHealth(10, { status: 'perfect', notesRight: false })).toBe(0); // wrong notes = a miss
+    expect(nextHealth(99, { status: 'perfect', notesRight: true })).toBe(100);
+    expect([0, 7, 8, 16, 24, 99].map(multiplier)).toEqual([1, 1, 2, 3, 4, 4]);
+    expect(fallPoints('perfect', 0, 0)).toBe(100);
+    expect(fallPoints('good', 4, 8)).toBe(320);
   });
 });
