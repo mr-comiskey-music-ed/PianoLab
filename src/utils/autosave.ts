@@ -1,4 +1,5 @@
 import { LevelResult } from '../types';
+import { better } from './grading';
 
 /**
  * Autosave: keeps a student's work in THEIR OWN browser (localStorage) so closing the tab or reloading doesn't
@@ -40,7 +41,7 @@ export function cleanSnapshot(raw: unknown): WorkSnapshot | null {
     for (const r of raw.results) {
       if (!isObj(r) || typeof r.levelId !== 'string' || !r.levelId) continue;
       const labels = r.labels === 'off' || r.labels === 'c' || r.labels === 'all' ? r.labels : 'all';
-      results.push({ levelId: r.levelId, raw: num(r.raw, 0, 100, 0), labels, at: num(r.at, 0, Number.MAX_SAFE_INTEGER, 0) });
+      results.push({ levelId: r.levelId, raw: num(r.raw, 0, 100, 0), labels, at: num(r.at, 0, Number.MAX_SAFE_INTEGER, 0), ...(typeof r.score === 'number' ? { score: num(r.score, 0, 9999999, 0) } : {}) });
     }
   }
   const learn: Record<string, LearnProgress> = {};
@@ -136,6 +137,29 @@ export function saveBest(levelId: string, raw: number): boolean {
   return true;
 }
 
+/** Game high scores (Note Rush / Chord Rush), in this browser only: `pianolab:v1:games` = { level id: points }. No names. */
+const GAMES_KEY = 'pianolab:v1:games';
+export function loadHighScores(): Record<string, number> {
+  try {
+    const p = JSON.parse(window.localStorage.getItem(GAMES_KEY) || '{}');
+    return isObj(p) ? (Object.fromEntries(Object.entries(p).filter(([, v]) => typeof v === 'number' && v >= 0)) as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+/** Saves a game's score if it beats the high score here. True = a new high score. */
+export function saveHighScore(levelId: string, score: number): boolean {
+  const all = loadHighScores();
+  if ((all[levelId] ?? -1) >= score) return false;
+  all[levelId] = Math.round(score);
+  try {
+    window.localStorage.setItem(GAMES_KEY, JSON.stringify(all));
+  } catch {
+    /* storage blocked */
+  }
+  return true;
+}
+
 /** A student's code brought onto this computer (Teacher tools > Bring in a code): each level keeps the better score of
  *  the two, and lessons finished in the code count as finished here. Nothing is replaced or lost. */
 export function mergeWork(
@@ -146,7 +170,7 @@ export function mergeWork(
   const byLevel = new Map(results.map((r) => [r.levelId, r]));
   for (const r of add.results) {
     const old = byLevel.get(r.levelId);
-    if (!old || r.raw > old.raw) byLevel.set(r.levelId, r);
+    if (!old || better(r, old)) byLevel.set(r.levelId, r);
   }
   const nextLearn = { ...learn };
   for (const id of add.learned) if (/^[a-z0-9-]{1,40}$/.test(id)) nextLearn[id] = { ...(nextLearn[id] ?? { step: 0 }), done: true };

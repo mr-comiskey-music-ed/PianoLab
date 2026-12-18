@@ -563,6 +563,25 @@ SONGS = [
                      'Chorus: (C Dm Am F)x4 Outro: C Dm Am F'),
 ]
 
+# ---------------- Games (Lessons 1 and 2, his request) ----------------
+# Note Rush / Chord Rush: a groove plays, a new prompt comes on every 1, and it speeds up until you're out of lives.
+# Scored in points (no percent, no pass mark unless an assignment link sets a target score). `game` = play / name.
+WHITE = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+def game_level(id, title, blurb, game, labels, prompts, **kw):
+    return level(id, title, blurb, 'game', labels, prompts, game=game, section='Games', **{'pass': 0, **kw})
+L1['levels'] = [v for v in L1['levels'] if v['type'] != 'game'] + [
+    game_level('l1-game-play', 'Note Rush: Play it', 'A note name pops up on every 1. Play it before the next 1!', 'play', 'c',
+               [{'text': f'Play {n}', 'answer': [n]} for n in WHITE]),
+    game_level('l1-game-name', 'Note Rush: Name it', 'A piano key lights up on every 1. Name it before the next 1!', 'name', 'off',
+               [{'text': 'Which note?', 'show': n, 'answer': [n]} for n in WHITE], choices=WHITE),
+]
+L2['levels'] += [
+    game_level('l2-game-play', 'Chord Rush: Play it', 'A triad name pops up on every 1. Play it before the next 1!', 'play', 'c',
+               build(CMAJ, text='{}')),
+    game_level('l2-game-name', 'Chord Rush: Name it', 'A triad lights up on every 1. Name it before the next 1!', 'name', 'off',
+               [{'text': 'Which triad?', 'chord': c, 'answer': [c]} for c in CMAJ], choices=CMAJ),
+]
+
 d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8]
 d['songs'] = SONGS
 # Level ids must be unique (they live in codes).

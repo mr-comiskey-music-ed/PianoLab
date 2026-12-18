@@ -103,6 +103,9 @@ textarea, input { user-select: text; -webkit-user-select: text; }
 
 @keyframes pop { 0% { transform: scale(0.96); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
 .pop { animation: pop 0.14s ease-out; }
+/* Note Rush / Chord Rush: the time left until the next 1 (duration set per prompt). */
+@keyframes game-bar { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+.game-bar { animation-name: game-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
 /* A hint that has to be seen (the low-bass "press Oct −" bubble): drops in, then bounces a few times. */
 @keyframes hint-bounce { 0%,100% { transform: translateY(0) } 30% { transform: translateY(-10px) } 55% { transform: translateY(0) } 75% { transform: translateY(-4px) } }
 .hint-bounce { animation: pop 0.14s ease-out, hint-bounce 0.9s ease-in-out 0.2s 4; }

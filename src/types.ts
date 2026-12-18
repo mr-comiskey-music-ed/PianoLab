@@ -44,7 +44,9 @@ export type AssessmentType =
   /** A question with answer buttons and nothing lit (Lesson 7: sharps and flats, the circle of 5ths). */
   | 'quiz'
   /** Songs lesson: a graded play-along with a YouTube video, bar by bar (`song` = the chart). */
-  | 'song';
+  | 'song'
+  /** Note Rush / Chord Rush (Lessons 1-2): a prompt on every 1 over a groove, faster and faster; scored in points. */
+  | 'game';
 
 /** Progression Play: what scrolls down the waterfall. Falling blocks is easiest; nothing is hardest. */
 export type ScreenHelp = 'blocks' | 'names';
@@ -95,7 +97,8 @@ export interface Level {
   screen?: ScreenHelp;
   /** echo: the most help allowed (and the starting setting). */
   echo?: EchoHelp;
-  /** speed (Speed Round): seconds on the clock, and how many right answers make 100%. */
+  /** speed (Speed Round): seconds on the clock, and how many right answers make 100%. game: the target score an
+   *  assignment link set (reaching it = done). */
   seconds?: number;
   target?: number;
   /** play: an app-made groove (Jam Room style id, e.g. "pop") plays along instead of plain clicks (students can switch). */
@@ -133,6 +136,8 @@ export interface Level {
   unlisted?: boolean;
   /** Songs: how hard, 1-3 stars (the song list and "a song of your choice" assignments). */
   stars?: number;
+  /** game: play = the name shows, play it; name = a key or triad lights up, tap its name. */
+  game?: 'play' | 'name';
   /** smooth: the first chord's keys, e.g. ["C4","E4","G4"]. */
   start?: string[];
   prompts: Prompt[];
@@ -245,6 +250,8 @@ export interface LevelResult {
   speed?: number;
   /** A song's piano part: the hand(s) played (code: a fifth number, 1 right, 2 left, 3 both). */
   hand?: 'right' | 'left' | 'both';
+  /** A game (Note Rush / Chord Rush): the points scored (code: a sixth number). Its raw is always 100 (played). */
+  score?: number;
 }
 
 export interface Submission {

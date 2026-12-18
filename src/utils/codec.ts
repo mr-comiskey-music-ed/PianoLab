@@ -17,6 +17,7 @@ import { logFromCode, logToCode } from './reps';
  * Codes made before the name was added have no `n`; they still decode.
  * Key `p` (added later, still v1) carries a Sandbox performance; older codes simply don't have it.
  * Key `L` (Phase 2, still v1) lists the lessons whose Learn is finished; `l` still means Lesson 1's Learn.
+ * Results can have a sixth number: a game's score (Note Rush / Chord Rush, still v1; older apps ignore it).
  * Key `r` (still v1) carries the Reps practice log: [[day number, drill key, sets, clean, loops, secs, tempo, best], ...].
  */
 export const FORMAT_VERSION = 1;
@@ -83,7 +84,9 @@ export async function encodeSubmission(sub: Submission): Promise<string> {
   for (const r of sub.results)
     // A third number 1 = played with the chord shapes showing; a fourth = the speed (%) of a slowed-down MIDI song.
     // A fifth = the hand(s) on a song's piano part (1 right, 2 left, 3 both).
-    k[r.levelId] = r.hand
+    k[r.levelId] = r.score !== undefined
+      ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed ?? 0, r.hand ? HAND_CODES.indexOf(r.hand) + 1 : 0, Math.round(r.score)]
+      : r.hand
       ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed ?? 0, HAND_CODES.indexOf(r.hand) + 1]
       : r.speed
         ? [Math.round(r.raw), LABEL_CODES[r.labels], r.shapes ? 1 : 0, r.speed]
@@ -128,7 +131,9 @@ async function decodeV1(body: string, sum: string): Promise<Submission | null> {
       const rawScore = Math.max(0, Math.min(100, Number(v[0]) || 0));
       const labels = LABEL_NAMES[Number(v[1])] ?? 'all';
       const speed = Number(v[3]);
-      return [{ levelId, raw: rawScore, labels, at, ...(v[2] === 1 ? { shapes: true } : {}), ...(speed > 0 && speed < 100 ? { speed: Math.round(speed) } : {}), ...(HAND_CODES[Number(v[4]) - 1] ? { hand: HAND_CODES[Number(v[4]) - 1] } : {}) }];
+      // A sixth number: a game's score (Note Rush / Chord Rush).
+      const score = Number(v[5]);
+      return [{ levelId, raw: rawScore, labels, at, ...(v[2] === 1 ? { shapes: true } : {}), ...(speed > 0 && speed < 100 ? { speed: Math.round(speed) } : {}), ...(HAND_CODES[Number(v[4]) - 1] ? { hand: HAND_CODES[Number(v[4]) - 1] } : {}), ...(v.length > 5 && Number.isFinite(score) && score >= 0 ? { score: Math.min(9999999, Math.round(score)) } : {}) }];
     });
     return {
       ...(typeof d.n === 'string' && d.n.trim() ? { name: d.n.trim().slice(0, 60) } : {}),

@@ -19,6 +19,7 @@ import { Drill, GOALS, KEY_SETS, REPS_PROGS, rhythmFromLetter, REPS_GROOVES } fr
  *   b slowest tempo. The student can't change it (only go faster); opening the link goes to the Practice Room's Reps.
  * g = a song task (Practice Room Songs): s song id (left out = the student's choice), m fewest stars (1-3, choice only),
  *   p what to play: c the chords (80% to pass), p the piano part (any finished score), e either.
+ * q = target scores for games (Note Rush / Chord Rush): { level id: points }. Reaching it = done; no target = played once.
  */
 
 /** How a Jam Room switch is set: off, on, or the student chooses. */
@@ -72,6 +73,8 @@ export interface Assignment {
   reps?: RepsSetup;
   /** A song to play in the Practice Room: one song, or the student's choice. */
   song?: SongTask;
+  /** Games: the score to reach, by level id (left out = playing it once is enough). */
+  targets?: Record<string, number>;
 }
 export type SongWhat = 'chords' | 'piano' | 'either';
 export interface SongTask {
@@ -132,6 +135,8 @@ export async function encodeAssignment(a: Assignment): Promise<string> {
     const r = a.reps.drill;
     packed.r = { k: r.kind === 'scale' ? 's' : 'c', p: r.prog, s: r.shape === 'close' ? 'c' : 'r', y: r.rhythm[0], ks: r.keySet, g: r.goal, ...(a.reps.tempo ? { b: Math.round(a.reps.tempo) } : {}), ...(a.reps.groove ? { v: a.reps.groove } : {}) };
   }
+  const targets = Object.entries(a.targets ?? {}).filter(([id, n]) => a.levels.includes(id) && n > 0);
+  if (targets.length) packed.q = Object.fromEntries(targets.map(([id, n]) => [id, Math.round(n)]));
   if (a.song) packed.g = { p: WHAT_CODE[a.song.what], ...(a.song.song ? { s: a.song.song } : {}), ...(!a.song.song && a.song.minStars && a.song.minStars > 1 ? { m: a.song.minStars } : {}) };
   if (a.jam) {
     const j = a.jam;
@@ -189,6 +194,7 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
     const jam = readJam(d.j);
     const reps = readReps(d.r);
     const song = readSong(d.g, known);
+    const targets = typeof d.q === 'object' && d.q !== null ? Object.fromEntries(Object.entries(d.q as Record<string, unknown>).filter(([id, n]) => levels.includes(id) && Number(n) > 0 && Number(n) < 10000000).map(([id, n]) => [id, Math.round(Number(n))])) : {};
     // A Reps routine no longer forces the Practice Room: with levels or Learn also assigned, those open first (his call);
     // a Reps-only link still opens the Practice Room (openTab's last fallback).
     const open = TABS[String(d.o)];
@@ -208,6 +214,7 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
       ...(d.h === 1 ? { shapes: 'on' as const } : d.h === 0 ? { shapes: 'off' as const } : {}),
       ...(reps ? { reps } : {}),
       ...(song ? { song } : {}),
+      ...(Object.keys(targets).length ? { targets } : {}),
     };
   } catch {
     return null;
@@ -231,6 +238,7 @@ export function applyAssignment(lessons: Lesson[], a: Assignment | null): Lesson
           ...v,
           labels: harderLabels(v.labels, a.labels ?? 'all'),
           ...(v.type === 'echo' && echoMin > ECHO.indexOf(v.echo ?? 'watch') ? { echo: ECHO[echoMin] } : {}),
+          ...(v.type === 'game' && a.targets?.[v.id] ? { target: a.targets[v.id] } : {}),
           ...(v.type === 'play' && a.screen === 'names' && v.pattern?.texture !== 'scale' ? { screen: 'names' as const } : {}),
         })),
     }))

@@ -17,7 +17,7 @@ import { songTaskDone } from './utils/songs';
 import { NextStep, Progress, assignmentSteps, isHere, nextStep } from './utils/nextStep';
 import { StepChips } from './components/AssignmentSteps';
 import { AssignMemo, openMemo, saveMemo } from './utils/assignProgress';
-import { passed } from './utils/grading';
+import { passed, resultPassed } from './utils/grading';
 import { dayTotals, goalById, loadLog as loadRepsLog, mergeLog, today as repsToday } from './utils/reps';
 import { GradeReport } from './components/GradeReport';
 import { LessonPicker } from './components/LessonPicker';
@@ -419,8 +419,10 @@ export default function App() {
   const progress = (assume: { reps?: boolean } = {}): Progress => ({
     learnDone: (id) => !!learnMap[id]?.done,
     levelPassed: (id) => {
-      const lv = ALL_LEVELS.find((l) => l.id === id);
-      return !!lv && results.some((r) => r.levelId === id && passed(r.raw, lv));
+      const found = ALL_LEVELS.find((l) => l.id === id);
+      // A game's target score comes from the assignment link.
+      const lv = found?.type === 'game' && assignment?.targets?.[id] ? { ...found, target: assignment.targets[id] } : found;
+      return !!lv && results.some((r) => r.levelId === id && resultPassed(r, lv));
     },
     saved: (m) => savedPerf.has(m),
     repsDone: repsDone || !!assume.reps,

@@ -556,6 +556,132 @@
             }
           ],
           "echo": "watch"
+        },
+        {
+          "id": "l1-game-play",
+          "title": "Note Rush: Play it",
+          "blurb": "A note name pops up on every 1. Play it before the next 1!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Play C",
+              "answer": [
+                "C"
+              ]
+            },
+            {
+              "text": "Play D",
+              "answer": [
+                "D"
+              ]
+            },
+            {
+              "text": "Play E",
+              "answer": [
+                "E"
+              ]
+            },
+            {
+              "text": "Play F",
+              "answer": [
+                "F"
+              ]
+            },
+            {
+              "text": "Play G",
+              "answer": [
+                "G"
+              ]
+            },
+            {
+              "text": "Play A",
+              "answer": [
+                "A"
+              ]
+            },
+            {
+              "text": "Play B",
+              "answer": [
+                "B"
+              ]
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l1-game-name",
+          "title": "Note Rush: Name it",
+          "blurb": "A piano key lights up on every 1. Name it before the next 1!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "off",
+          "prompts": [
+            {
+              "text": "Which note?",
+              "show": "C",
+              "answer": [
+                "C"
+              ]
+            },
+            {
+              "text": "Which note?",
+              "show": "D",
+              "answer": [
+                "D"
+              ]
+            },
+            {
+              "text": "Which note?",
+              "show": "E",
+              "answer": [
+                "E"
+              ]
+            },
+            {
+              "text": "Which note?",
+              "show": "F",
+              "answer": [
+                "F"
+              ]
+            },
+            {
+              "text": "Which note?",
+              "show": "G",
+              "answer": [
+                "G"
+              ]
+            },
+            {
+              "text": "Which note?",
+              "show": "A",
+              "answer": [
+                "A"
+              ]
+            },
+            {
+              "text": "Which note?",
+              "show": "B",
+              "answer": [
+                "B"
+              ]
+            }
+          ],
+          "game": "name",
+          "section": "Games",
+          "choices": [
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "A",
+            "B"
+          ]
         }
       ],
       "practice": "Play anything you like. Notice the pattern of 2 and 3 black keys. Try to find every C, then every F, without looking at the labels."
@@ -1042,6 +1168,106 @@
             "bars": 8
           },
           "screen": "blocks"
+        },
+        {
+          "id": "l2-game-play",
+          "title": "Chord Rush: Play it",
+          "blurb": "A triad name pops up on every 1. Play it before the next 1!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l2-game-name",
+          "title": "Chord Rush: Name it",
+          "blurb": "A triad lights up on every 1. Name it before the next 1!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "off",
+          "prompts": [
+            {
+              "text": "Which triad?",
+              "chord": "C",
+              "answer": [
+                "C"
+              ]
+            },
+            {
+              "text": "Which triad?",
+              "chord": "Dm",
+              "answer": [
+                "Dm"
+              ]
+            },
+            {
+              "text": "Which triad?",
+              "chord": "Em",
+              "answer": [
+                "Em"
+              ]
+            },
+            {
+              "text": "Which triad?",
+              "chord": "F",
+              "answer": [
+                "F"
+              ]
+            },
+            {
+              "text": "Which triad?",
+              "chord": "G",
+              "answer": [
+                "G"
+              ]
+            },
+            {
+              "text": "Which triad?",
+              "chord": "Am",
+              "answer": [
+                "Am"
+              ]
+            }
+          ],
+          "game": "name",
+          "section": "Games",
+          "choices": [
+            "C",
+            "Dm",
+            "Em",
+            "F",
+            "G",
+            "Am"
+          ]
         }
       ]
     },

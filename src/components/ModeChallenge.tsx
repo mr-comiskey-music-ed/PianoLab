@@ -2,10 +2,11 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { EchoHelp, Level, Prompt } from '../types';
 import { KEY_COUNT, isBlack, letterOf, parseNote, pc, pcOf, pretty } from '../utils/music';
 import { Chord, chordLongName, chordName, chordPcs, detectChord, keyById, matchesChord, pcName, moveDistance, moveSizes, parseChord, smoothestVoicing, voicing } from '../utils/chords';
-import { accuracy, credit, floored, passed } from '../utils/grading';
+import { accuracy, better, credit, floored, passed, points, resultPassed } from '../utils/grading';
 import { shuffleNoRepeats } from '../utils/shuffle';
 import { TimingSummary } from '../utils/timing';
-import { loadBest, saveBest } from '../utils/autosave';
+import { loadBest, loadHighScores, saveBest, saveHighScore } from '../utils/autosave';
+import { useGameLevel } from './GameLevel';
 import { KeyMark } from './Piano';
 import { LABEL_ORDER, Labels, ModeCtx, ModeParts } from './modeTypes';
 import { useChordWatcher, useNoteListener } from './chordInput';
@@ -590,10 +591,27 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   // Songs: a graded play-along with a YouTube video (SongLevel.tsx).
   const songRun = useSongLevel(ctx, selLevel, { onFinish: (raw, done) => recordResult(selLevel, raw, { song: done }), levels, onSwitch: (id) => setSelected(id) });
   const isSong = selLevel.type === 'song';
+  // Note Rush / Chord Rush (GameLevel.tsx): scored in points; the high score stays in this browser, the best goes in the code.
+  const [highs, setHighs] = useState<Record<string, number>>(() => loadHighScores());
+  const game = useGameLevel(ctx, selLevel, {
+    highScore: highs[selLevel.id] ?? 0,
+    onFinish: ({ score }) => {
+      saveHighScore(selLevel.id, score);
+      setHighs(loadHighScores());
+      const res = { levelId: selLevel.id, raw: 100, labels: effective(selLevel), at: Date.now(), score };
+      ctx.setResults((prev) => {
+        const old = prev.find((x) => x.levelId === selLevel.id);
+        if (old && !better(res, old)) return prev;
+        return [...prev.filter((x) => x.levelId !== selLevel.id), res];
+      });
+    },
+  });
+  const isGame = selLevel.type === 'game';
   // Leaving Challenges stops a timed level (its clicks or groove would play on, and the run would still be graded).
   useEffect(() => {
     if (!active && songRun.running) songRun.stop();
     if (!active && play.running) play.stop();
+    if (!active && game.running) game.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
@@ -629,6 +647,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   if (run?.level.type === 'echo') lit = echoLit ?? undefined;
   if (isPlay && !finished) lit = play.lit;
   if (isSong && !finished && songRun.lit) lit = songRun.lit;
+  if (isGame) lit = game.lit;
   const left = (
     <div className="flex flex-col gap-2">
       <div>
@@ -662,9 +681,16 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
                 <span className="h mr-1 text-[12px] text-muted">{levels.filter((v, j) => j <= k && !v.unlisted).length} ·</span>
                 {l.title}
               </span>
+              {l.type === 'game' ? (
+                // Games: the high score (this browser's, or the best in this work), and the target if an assignment set one.
+                <span className={`h shrink-0 ${r || highs[l.id] ? 'text-[13px]' : 'text-[11px]'} ${r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}`} data-testid="game-row-score">
+                  {r || highs[l.id] ? `${r && l.target && resultPassed(r, l) ? '✓ ' : ''}★ ${points(Math.max(r?.score ?? 0, highs[l.id] ?? 0))}` : l.target ? `${points(l.target)} to pass` : 'game'}
+                </span>
+              ) : (
               <span className={`h shrink-0 ${r ? 'text-[13px]' : 'text-[11px]'} ${r && passed(r.raw, l) ? 'text-good' : 'text-muted'}`}>
                 {r ? `${passed(r.raw, l) ? '✓ ' : ''}${floored(r.raw)}%` : l.pass ? `${l.pass}% to pass` : 'no pass mark'}
               </span>
+              )}
             </button>
             </Fragment>
           );
@@ -936,6 +962,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         </Col>
       </StageBox>
     );
+  } else if (isGame) {
+    stage = game.stage;
   } else if (isSong) {
     stage = songRun.stage;
   } else if (isPlay) {
@@ -1026,9 +1054,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
       value: effective(selLevel),
       allowed: LABEL_ORDER.filter((l) => LABEL_ORDER.indexOf(l) >= LABEL_ORDER.indexOf(selLevel.labels)),
       set: (l) => setLabelPick((p) => ({ ...p, [selLevel.id]: l })),
-      locked: !!run || play.running || songRun.running,
+      locked: !!run || play.running || songRun.running || game.running,
     },
-    start: { label: 'Start', onClick: () => start(selected), disabled: !!run },
-    restart: { label: 'Restart', onClick: () => start(selected), disabled: !run },
+    start: isGame ? { label: 'Start', onClick: game.begin, disabled: game.running } : { label: 'Start', onClick: () => start(selected), disabled: !!run },
+    restart: isGame ? { label: 'Restart', onClick: game.begin, disabled: !game.running } : { label: 'Restart', onClick: () => start(selected), disabled: !run },
   };
 }

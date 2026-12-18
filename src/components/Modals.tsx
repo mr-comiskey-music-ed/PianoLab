@@ -11,9 +11,9 @@ import { Labels } from './modeTypes';
 import { encodeSubmission, decodeSubmission, DEFAULT_ASSIGNMENT } from '../utils/codec';
 import { Submission } from '../types';
 import { GOALS, KEY_SETS, REPS_GROOVES, REPS_PROGS, RHYTHMS, RepsRhythm, KeySet, RepsLog, TIER_BOX, dayTotals, drillFromKey, drillName, fmtSecs, lastSchoolDays, loadLog, schoolDayTotals, schoolStreak, tierOf, today } from '../utils/reps';
-import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS, ALL_SONGS, levelInfo } from '../utils/batch';
+import { parseBatch, BatchResult, BatchEntry, ALL_LESSONS, ALL_SONGS, levelInfo, leaderboards } from '../utils/batch';
 import { songList, taskLevels } from '../utils/songs';
-import { floored, passed, bestByLevel } from '../utils/grading';
+import { floored, passed, bestByLevel, points, resultPassed } from '../utils/grading';
 import { saveLatency } from '../utils/autosave';
 import { setSmooth, smoothOn } from '../audio/smooth';
 import { STEADY_MS, tapSpread } from '../utils/timing';
@@ -88,6 +88,14 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
             </div>
             {les.levels.map((l) => {
               const r = best[l.id];
+              if (l.type === 'game')
+                // Games: the best score (for the class leaderboard), and ✓ once an assignment's target is reached.
+                return (
+                  <div key={l.id} className="flex justify-between pl-3">
+                    <span>{l.title}</span>
+                    <span className={r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}>{r ? `★ ${points(r.score ?? 0)}${l.target ? (resultPassed(r, l) ? ' ✓' : ` (target ${points(l.target)})`) : ''}` : '–'}</span>
+                  </div>
+                );
               return (
                 <div key={l.id} className="flex justify-between pl-3">
                   <span>{l.title}</span>
@@ -301,6 +309,7 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
             {res.duplicatesRemoved > 0 && <span className="card px-3 py-1">Duplicates removed: {res.duplicatesRemoved}</span>}
           </div>
           {res.unreadable.length > 0 && <p className="mt-2 text-[14px] text-bad">Couldn’t read: {res.unreadable.join(', ')}</p>}
+          <Leaderboards entries={res.entries} />
           {listen.now &&
             (() => {
               const cur = res.entries.find((x) => x.id === listen.now!.id);
@@ -341,6 +350,50 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
         </div>
       )}
     </Shell>
+  );
+};
+
+/** The class leaderboards for the games (Note Rush / Chord Rush), from the codes pasted in. Folded until opened; "Big"
+ *  makes it readable on the projector. Names are what students typed into their codes (his call: full names). */
+const Leaderboards: React.FC<{ entries: BatchEntry[] }> = ({ entries }) => {
+  const boards = React.useMemo(() => leaderboards(entries), [entries]);
+  const [open, setOpen] = useState(false);
+  const [big, setBig] = useState(false);
+  if (!boards.length) return null;
+  return (
+    <div className="mt-3 rounded-lg border border-line bg-page p-2" data-testid="leaderboards">
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn btn-brass px-3 py-1 text-[14px]" onClick={() => setOpen(!open)} data-testid="leaderboards-open">
+          {open ? 'Hide leaderboards' : `🏆 Game leaderboards (${boards.length})`}
+        </button>
+        {open && (
+          <button className="btn px-3 py-1 text-[13px]" onClick={() => setBig(!big)} data-testid="leaderboards-big">
+            {big ? 'Normal size' : 'Big (for the projector)'}
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className={`mt-2 grid gap-2 ${big ? 'md:grid-cols-2' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
+          {boards.map((b) => (
+            <div key={b.levelId} className="card p-2" data-testid={`leaderboard-${b.levelId}`}>
+              <div className={`h text-wal3 ${big ? 'text-[24px]' : 'text-[15px]'}`}>{b.title}</div>
+              <div className={`text-muted ${big ? 'text-[15px]' : 'text-[11px]'}`}>Lesson {b.lesson}</div>
+              <ol className={`mt-1 ${big ? 'text-[22px]' : 'text-[13px]'}`}>
+                {b.rows.map((r, i) => (
+                  <li key={i} className={`flex justify-between gap-2 ${r.rank === 1 ? 'h text-brass2' : 'text-wal1'}`}>
+                    <span className="truncate">
+                      <span className="h mr-1 inline-block w-6 text-muted">{r.rank}</span>
+                      {r.name}
+                    </span>
+                    <span className="h shrink-0">{points(r.score)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -512,10 +565,10 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
       {/* One chip per lesson: the average of the levels done in it (raw before the floor in brackets), and a dot for Learn. */}
       <span className="flex flex-1 flex-wrap gap-1">
         {ALL_LESSONS.map((les) => {
-          const done = e.levels.filter((v) => les.levels.some((l) => l.id === v.levelId));
+          const done = e.levels.filter((v) => !v.game && les.levels.some((l) => l.id === v.levelId));
           const learnedIt = e.submission.learned?.includes(les.id) || (les.id === 'lesson-1' && e.submission.learnDone);
           const avg = done.length ? Math.round(done.reduce((a, v) => a + v.grade, 0) / done.length) : null;
-          const allPassed = done.length === les.levels.length && done.every((v) => v.passed);
+          const allPassed = done.length === les.levels.filter((l) => l.type !== 'game').length && done.every((v) => v.passed);
           return (
             <span key={les.id} title={`Lesson ${les.number}: ${les.title}. ${done.length}/${les.levels.length} levels${learnedIt ? ', Learn finished' : ''}`} className={`h rounded px-1.5 text-[12px] ${avg === null ? 'bg-page text-muted' : allPassed ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`}>
               L{les.number}: {avg === null ? '–' : `${avg}%`}
@@ -531,6 +584,17 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           return (
             <span title={done.map((v) => `${v.title}: ${v.grade}%`).join('\n')} className={`h rounded px-1.5 text-[12px] ${top.passed ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`} data-testid="batch-songs">
               Songs: {done.length === 1 ? `${top.grade}%` : `${done.length}, best ${top.grade}%`}
+            </span>
+          );
+        })()}
+        {(() => {
+          // Games (Note Rush / Chord Rush): the best score, every game in the tooltip.
+          const games = e.levels.filter((v) => v.game);
+          if (!games.length) return null;
+          const top = games.reduce((a, v) => ((v.score ?? 0) > (a.score ?? 0) ? v : a));
+          return (
+            <span title={games.map((v) => `${v.title}: ${points(v.score ?? 0)}`).join('\n')} className="h rounded bg-tint2 px-1.5 text-[12px] text-wal1" data-testid="batch-games">
+              Games ★ {points(top.score ?? 0)}
             </span>
           );
         })()}
@@ -551,7 +615,9 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           <div key={l.levelId} className="flex justify-between">
             <span>{l.title}</span>
             <span>
+              {l.game ? `★ ${points(l.score ?? 0)} points · labels: ${l.labels}` : <>
               {l.grade}% shown · raw {l.raw}% · {l.passed ? 'passed' : 'not passed'} · labels: {l.labels}{l.shapes ? ' · chord shapes on' : ''}{l.speed ? ` · at ${l.speed}% speed` : ''}{l.hand ? ` · ${l.hand === 'both' ? 'both hands' : `${l.hand} hand`}` : ''}
+              </>}
             </span>
           </div>
         ))}
@@ -643,6 +709,8 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  /** Games: an optional target score per game level (typed digits). */
+  const [targets, setTargets] = useState<Record<string, string>>({});
   const [learn, setLearn] = useState<Set<string>>(new Set());
   const [labels, setLabels] = useState<Labels>('all');
   const [echo, setEcho] = useState<EchoHelp>('watch');
@@ -714,6 +782,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
       labels,
       ...(tempo ? { tempo: num(tempo) } : {}),
       ...(sound ? { sound } : {}),
+      ...(Object.values(targets).some((t) => Number(t) > 0) ? { targets: Object.fromEntries(Object.entries(targets).filter(([, t]) => Number(t) > 0).map(([id, t]) => [id, Number(t)])) } : {}),
       ...(learnIds.length ? { learn: learnIds } : {}),
       ...(hasEcho && echo !== 'watch' ? { echo } : {}),
       ...(hasTimed && screen === 'names' ? { screen } : {}),
@@ -725,7 +794,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
       ...(repsOn ? { reps: { drill: { kind: rKind, prog: rProg, shape: rShape, rhythm: rRhythm, keySet: rKeys, goal: rGoal }, ...(rBpm ? { tempo: num(rBpm) } : {}), ...(rGroove ? { groove: rGroove } : {}) } } : {}),
     }).then((t) => setLink(assignmentLink(t)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, note, picked, learn, labels, echo, screen, shapes, tempo, sound, open, jamOn, jSource, jGroove, jKey, jProg, jCustom, jBpm, jTrack, videoId, jSheet, jKeyLock, jMelody, repsOn, rKind, rProg, rShape, rRhythm, rKeys, rGoal, rBpm, rGroove, songOn, sSong, sMin, sWhat, ready]);
+  }, [title, note, picked, targets, learn, labels, echo, screen, shapes, tempo, sound, open, jamOn, jSource, jGroove, jKey, jProg, jCustom, jBpm, jTrack, videoId, jSheet, jKeyLock, jMelody, repsOn, rKind, rProg, rShape, rRhythm, rKeys, rGoal, rBpm, rGroove, songOn, sSong, sMin, sWhat, ready]);
 
   const toggle = (ids: string[], on: boolean) =>
     setPicked((p) => {
@@ -795,10 +864,26 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
                   </label>
                 </div>
                 {les.levels.map((v) => (
-                  <label key={v.id} className="ml-5 flex items-center gap-2 text-[13px]">
-                    <input type="checkbox" checked={picked.has(v.id)} onChange={(e) => toggle([v.id], e.target.checked)} data-testid={`assign-level-${v.id}`} className="accent-brass2" />
-                    {v.title}
-                  </label>
+                  <div key={v.id} className="ml-5 flex flex-wrap items-center gap-x-3">
+                    <label className="flex items-center gap-2 text-[13px]">
+                      <input type="checkbox" checked={picked.has(v.id)} onChange={(e) => toggle([v.id], e.target.checked)} data-testid={`assign-level-${v.id}`} className="accent-brass2" />
+                      {v.title}
+                    </label>
+                    {v.type === 'game' && picked.has(v.id) && (
+                      // A game can have a target score (reaching it = done); left empty, playing it once is enough.
+                      <label className="flex items-center gap-1 text-[12px] text-muted">
+                        Target score
+                        <input
+                          value={targets[v.id] ?? ''}
+                          onChange={(e) => setTargets((t) => ({ ...t, [v.id]: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
+                          placeholder="none"
+                          inputMode="numeric"
+                          className="w-20 rounded border border-line2 bg-white px-1 py-0.5 text-[12px]"
+                          data-testid={`assign-target-${v.id}`}
+                        />
+                      </label>
+                    )}
+                  </div>
                 ))}
               </div>
             );

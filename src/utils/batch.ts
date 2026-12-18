@@ -25,6 +25,9 @@ export interface LevelLine {
   speed?: number;
   /** A song's piano part: the hand(s) played. */
   hand?: string;
+  /** A game (Note Rush / Chord Rush): the best score. Games are left out of the % averages. */
+  score?: number;
+  game?: boolean;
 }
 
 export interface BatchEntry {
@@ -65,10 +68,13 @@ export function summarize(sub: Submission): { levels: LevelLine[]; headline: num
       ...(r.shapes ? { shapes: true } : {}),
       ...(r.speed ? { speed: r.speed } : {}),
       ...(r.hand ? { hand: r.hand } : {}),
+      ...(info?.type === 'game' ? { game: true, score: r.score ?? 0 } : {}),
     };
   });
-  const headline = levels.length ? Math.round(levels.reduce((a, l) => a + l.grade, 0) / levels.length) : null;
-  const counts = levels.some((l) => l.raw >= FAILED_ATTEMPT_RAW);
+  // Games are scored in points, not percent: they stay out of the headline average (they have their own leaderboard).
+  const graded = levels.filter((l) => !l.game);
+  const headline = graded.length ? Math.round(graded.reduce((a, l) => a + l.grade, 0) / graded.length) : null;
+  const counts = graded.some((l) => l.raw >= FAILED_ATTEMPT_RAW);
   return { levels, headline, counts };
 }
 
@@ -115,4 +121,37 @@ export async function parseBatch(text: string): Promise<BatchResult> {
     top: all.length ? Math.max(...all) : null,
     average: counted.length ? Math.round(counted.reduce((a, b) => a + b, 0) / counted.length) : null,
   };
+}
+
+export interface Leaderboard {
+  levelId: string;
+  title: string;
+  lesson: number;
+  rows: { rank: number; name: string; score: number }[];
+}
+
+/**
+ * Class leaderboards for the games (his request), one per game, highest score first. A student who pasted more than
+ * one code is listed once, with their best (matched by the name in the code). Equal scores share a rank.
+ */
+export function leaderboards(entries: BatchEntry[]): Leaderboard[] {
+  const out: Leaderboard[] = [];
+  for (const les of ALL_LESSONS)
+    for (const lv of les.levels) {
+      if (lv.type !== 'game') continue;
+      const best = new Map<string, { name: string; score: number }>();
+      for (const e of entries) {
+        const line = e.levels.find((l) => l.levelId === lv.id);
+        if (!line || line.score === undefined) continue;
+        const name = e.label.trim() || `Student ${e.id}`;
+        const key = e.label.trim() ? name.toLowerCase() : `#${e.id}`;
+        const old = best.get(key);
+        if (!old || line.score > old.score) best.set(key, { name, score: line.score });
+      }
+      if (!best.size) continue;
+      const sorted = [...best.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      const rows = sorted.map((r) => ({ ...r, rank: sorted.findIndex((x) => x.score === r.score) + 1 }));
+      out.push({ levelId: lv.id, title: lv.title, lesson: les.number, rows });
+    }
+  return out;
 }

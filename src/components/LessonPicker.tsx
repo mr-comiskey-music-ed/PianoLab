@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lesson, LevelResult } from '../types';
-import { passed } from '../utils/grading';
+import { resultPassed } from '../utils/grading';
 
 /**
  * Pick a lesson (all lessons are open; Mr. Comiskey sets the pace in class). A tick means every Challenge level in that
@@ -17,9 +17,11 @@ export const LessonPicker: React.FC<{ lessons: Lesson[]; current: string; learne
     <div className="h text-[11px] uppercase text-muted">Lesson</div>
     <div className={`mt-1 grid gap-x-1 gap-y-2 ${lessons.length > 8 ? 'grid-cols-6' : 'grid-flow-col auto-cols-fr'}`} role="radiogroup" aria-label="Lesson">
       {lessons.map((l) => {
+        // Games without a target score are extra (for fun and reps): they don't hold back the lesson's tick.
         const all = l.levels.every((v) => {
+          if (v.type === 'game' && !v.target) return true;
           const r = results.find((x) => x.levelId === v.id);
-          return r && passed(r.raw, v);
+          return r && resultPassed(r, v);
         });
         const sel = l.id === current;
         const soon = !!l.soon && !sel;
