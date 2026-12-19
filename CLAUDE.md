@@ -118,7 +118,7 @@ Drills are the means; students making music is the goal.
   `game: 'fall'` (`FallGame.tsx`, Note Rush / Chord Rush: Falling): Waterfall blocks over the same groove, 16-beat stretches
   getting busier then faster, health meter, streak multiplier, Perfect streak (5 Perfects = x2); test hook `window.__fall`.
   Game over offers the lesson's next game and plays a short tune for the score's emoji tier (`audio/scoreTune.ts`: 😬😅🙂😁🥳😎🫨🤯,
-  🫨 12k / 🤯 15k, falling games x4; emoji also in the level list, code panel, batch and leaderboards). `Groove.stop()` keeps its gate shut until the next groove/track/drum hit.
+  🫨 12k / 🤯 15k, same tiers for every game: falling-game points are scaled to match; emoji also in the level list, code panel, batch and leaderboards). `Groove.stop()` keeps its gate shut until the next groove/track/drum hit.
   Learn step `guide` (`GuidedFall.tsx`): guided falling chords that stop before each chord with a tip (Lesson 6).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.

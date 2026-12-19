@@ -93,24 +93,22 @@ describe('Note Rush / Chord Rush', () => {
     expect(nextHealth(10, { status: 'perfect', notesRight: false })).toBe(0); // wrong notes = a miss
     expect(nextHealth(99, { status: 'perfect', notesRight: true })).toBe(100);
     expect([0, 7, 8, 16, 24, 99].map(multiplier)).toEqual([1, 1, 2, 3, 4, 4]);
-    expect(fallPoints('perfect', 0, 0)).toBe(100);
-    expect(fallPoints('good', 4, 8)).toBe(320);
+    expect(fallPoints('perfect', 0, 0)).toBe(30);
+    expect(fallPoints('good', 4, 8)).toBe(96);
     // A Perfect streak (5 Perfects in a row) doubles a Perfect's points.
-    expect(fallPoints('perfect', 0, 4, 4)).toBe(100);
-    expect(fallPoints('perfect', 0, 4, 5)).toBe(200);
+    expect(fallPoints('perfect', 0, 4, 4)).toBe(30);
+    expect(fallPoints('perfect', 0, 4, 5)).toBe(60);
   });
 });
 
 describe('score emoji and tunes', () => {
-  it('his tiers: 12k = 🫨, 15k = 🤯, falling games 4x', async () => {
+  it('his tiers: 12k = 🫨, 15k = 🤯', async () => {
     const { scoreEmoji, tierIndex, TIERS, tuneFor } = await import('../audio/scoreTune');
     expect(TIERS.map((t) => t.emoji).join('')).toBe('😬😅🙂😁🥳😎🫨🤯');
     expect(scoreEmoji(0)).toBe('😬');
-    expect(scoreEmoji(11999, 'play')).toBe('😎');
-    expect(scoreEmoji(12000, 'name')).toBe('🫨');
-    expect(scoreEmoji(15000, 'play')).toBe('🤯');
-    expect(scoreEmoji(15000, 'fall')).toBe('🙂');
-    expect(scoreEmoji(60000, 'fall')).toBe('🤯');
+    expect(scoreEmoji(11999)).toBe('😎');
+    expect(scoreEmoji(12000)).toBe('🫨');
+    expect(scoreEmoji(15000)).toBe('🤯');
     for (let i = 0; i < TIERS.length; i++) {
       expect(tierIndex(TIERS[i].min)).toBe(i);
       const t = tuneFor(i);

@@ -472,7 +472,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 /** The game over screen (both kinds of game): the score, the high score, and the target if an assignment set one. */
 export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame; engine: ModeCtx['engine'] }> = ({ phone, level, over, highScore, onAgain, what = 'right', next, engine }) => {
   const target = level.target;
-  const tier = tierIndex(over.score, level.game);
+  const tier = tierIndex(over.score);
   // The score's tune plays once the groove has gone quiet; leaving the screen (or Play again) stops it.
   const stopTune = useRef<() => void>(() => {});
   const play = () => {

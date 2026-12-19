@@ -94,7 +94,7 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
                 return (
                   <div key={l.id} className="flex justify-between pl-3">
                     <span>{l.title}</span>
-                    <span className={r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}>{r ? `${scoreEmoji(r.score ?? 0, l.game)} ${points(r.score ?? 0)}${l.target ? (resultPassed(r, l) ? ' ✓' : ` (target ${points(l.target)})`) : ''}` : '–'}</span>
+                    <span className={r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}>{r ? `${scoreEmoji(r.score ?? 0)} ${points(r.score ?? 0)}${l.target ? (resultPassed(r, l) ? ' ✓' : ` (target ${points(l.target)})`) : ''}` : '–'}</span>
                   </div>
                 );
               return (
@@ -386,7 +386,7 @@ const Leaderboards: React.FC<{ entries: BatchEntry[] }> = ({ entries }) => {
                       <span className="h mr-1 inline-block w-6 text-muted">{r.rank}</span>
                       {r.name}
                     </span>
-                    <span className="h shrink-0">{scoreEmoji(r.score, b.game)} {points(r.score)}</span>
+                    <span className="h shrink-0">{scoreEmoji(r.score)} {points(r.score)}</span>
                   </li>
                 ))}
               </ol>
@@ -594,8 +594,8 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           if (!games.length) return null;
           const top = games.reduce((a, v) => ((v.score ?? 0) > (a.score ?? 0) ? v : a));
           return (
-            <span title={games.map((v) => `${v.title}: ${scoreEmoji(v.score ?? 0, v.kind)} ${points(v.score ?? 0)}`).join('\n')} className="h rounded bg-tint2 px-1.5 text-[12px] text-wal1" data-testid="batch-games">
-              Games {scoreEmoji(top.score ?? 0, top.kind)} {points(top.score ?? 0)}
+            <span title={games.map((v) => `${v.title}: ${scoreEmoji(v.score ?? 0)} ${points(v.score ?? 0)}`).join('\n')} className="h rounded bg-tint2 px-1.5 text-[12px] text-wal1" data-testid="batch-games">
+              Games {scoreEmoji(top.score ?? 0)} {points(top.score ?? 0)}
             </span>
           );
         })()}
@@ -616,7 +616,7 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           <div key={l.levelId} className="flex justify-between">
             <span>{l.title}</span>
             <span>
-              {l.game ? `${scoreEmoji(l.score ?? 0, l.kind)} ${points(l.score ?? 0)} points · labels: ${l.labels}` : <>
+              {l.game ? `${scoreEmoji(l.score ?? 0)} ${points(l.score ?? 0)} points · labels: ${l.labels}` : <>
               {l.grade}% shown · raw {l.raw}% · {l.passed ? 'passed' : 'not passed'} · labels: {l.labels}{l.shapes ? ' · chord shapes on' : ''}{l.speed ? ` · at ${l.speed}% speed` : ''}{l.hand ? ` · ${l.hand === 'both' ? 'both hands' : `${l.hand} hand`}` : ''}
               </>}
             </span>

@@ -1,10 +1,9 @@
 /**
  * Game score labels (emoji tiers) and the short piano tune the app plays at game over to match the score.
  * Tiers come from his own playing: about 15,000 in Note Rush / Chord Rush when really trying = the top. The falling
- * games score much higher (streak multipliers), so their thresholds are 4x.
+ * games' points are scaled to match (FallGame.tsx), so every game uses the same tiers.
  */
 import * as Tone from 'tone';
-import type { Level } from '../types';
 
 export interface Tier {
   emoji: string;
@@ -25,20 +24,16 @@ export const TIERS: Tier[] = [
   { emoji: '🫨', min: 12000, tune: 'Joplin: Maple Leaf Rag' },
   { emoji: '🤯', min: 15000, tune: 'Chopin: Ballade No. 1 in G minor' },
 ];
-/** The falling games' scores run about 4x higher than the prompt games'. */
-export const FALL_SCALE = 4;
-
 /** Tier index (0-7) for a score in this game. */
-export function tierIndex(score: number, game?: Level['game']): number {
-  const scale = game === 'fall' ? FALL_SCALE : 1;
+export function tierIndex(score: number): number {
   let i = 0;
   TIERS.forEach((t, k) => {
-    if (score >= t.min * scale) i = k;
+    if (score >= t.min) i = k;
   });
   return i;
 }
 /** The emoji for a score in this game. */
-export const scoreEmoji = (score: number, game?: Level['game']) => TIERS[tierIndex(score, game)].emoji;
+export const scoreEmoji = (score: number) => TIERS[tierIndex(score)].emoji;
 
 /** One note of a tune: start and length in beats, MIDI note, loudness 0-1. */
 export type TuneNote = [t: number, d: number, m: number, v: number];

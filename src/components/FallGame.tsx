@@ -36,7 +36,8 @@ export function fallSpeed(s: number, chords: boolean): { bpm: number; every: num
 export const HEALTH_START = 60;
 export const HEALTH_MAX = 100;
 const GAIN: Record<HitStatus, number> = { perfect: 5, good: 4, off: 2, miss: -15 };
-const BASE: Record<HitStatus, number> = { perfect: 100, good: 80, off: 50, miss: 0 };
+// Scaled (his call) so a falling game's score lands in the same range as Note Rush / Chord Rush (same emoji tiers).
+const BASE: Record<HitStatus, number> = { perfect: 30, good: 24, off: 15, miss: 0 };
 /** The streak multiplier: x1, then x2 after 8 in a row, x3 after 16, x4 after 24. */
 export const multiplier = (streak: number) => Math.min(4, 1 + Math.floor(streak / 8));
 /** `perfects`: Perfects in a row, this hit included; from the 5th on, the points double. */

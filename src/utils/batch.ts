@@ -28,8 +28,6 @@ export interface LevelLine {
   /** A game (Note Rush / Chord Rush): the best score. Games are left out of the % averages. */
   score?: number;
   game?: boolean;
-  /** Which kind of game (the falling games' emoji tiers are scaled up). */
-  kind?: Level['game'];
 }
 
 export interface BatchEntry {
@@ -70,7 +68,7 @@ export function summarize(sub: Submission): { levels: LevelLine[]; headline: num
       ...(r.shapes ? { shapes: true } : {}),
       ...(r.speed ? { speed: r.speed } : {}),
       ...(r.hand ? { hand: r.hand } : {}),
-      ...(info?.type === 'game' ? { game: true, kind: info.game, score: r.score ?? 0 } : {}),
+      ...(info?.type === 'game' ? { game: true, score: r.score ?? 0 } : {}),
     };
   });
   // Games are scored in points, not percent: they stay out of the headline average (they have their own leaderboard).
@@ -129,7 +127,6 @@ export interface Leaderboard {
   levelId: string;
   title: string;
   lesson: number;
-  game?: Level['game'];
   rows: { rank: number; name: string; score: number }[];
 }
 
@@ -154,7 +151,7 @@ export function leaderboards(entries: BatchEntry[]): Leaderboard[] {
       if (!best.size) continue;
       const sorted = [...best.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
       const rows = sorted.map((r) => ({ ...r, rank: sorted.findIndex((x) => x.score === r.score) + 1 }));
-      out.push({ levelId: lv.id, title: lv.title, lesson: les.number, game: lv.game, rows });
+      out.push({ levelId: lv.id, title: lv.title, lesson: les.number, rows });
     }
   return out;
 }

@@ -695,7 +695,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
               {l.type === 'game' ? (
                 // Games: the high score (this browser's, or the best in this work), and the target if an assignment set one.
                 <span className={`h shrink-0 ${r || highs[l.id] ? 'text-[13px]' : 'text-[11px]'} ${r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}`} data-testid="game-row-score">
-                  {r || highs[l.id] ? `${r && l.target && resultPassed(r, l) ? '✓ ' : ''}${scoreEmoji(Math.max(r?.score ?? 0, highs[l.id] ?? 0), l.game)} ${points(Math.max(r?.score ?? 0, highs[l.id] ?? 0))}` : l.target ? `${points(l.target)} to pass` : 'game'}
+                  {r || highs[l.id] ? `${r && l.target && resultPassed(r, l) ? '✓ ' : ''}${scoreEmoji(Math.max(r?.score ?? 0, highs[l.id] ?? 0))} ${points(Math.max(r?.score ?? 0, highs[l.id] ?? 0))}` : l.target ? `${points(l.target)} to pass` : 'game'}
                 </span>
               ) : (
               <span className={`h shrink-0 ${r ? 'text-[13px]' : 'text-[11px]'} ${r && passed(r.raw, l) ? 'text-good' : 'text-muted'}`}>

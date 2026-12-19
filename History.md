@@ -1080,3 +1080,6 @@ About page; no composition rubric):
   the coda's descending storm). He swapped Scarbo out for Maple Leaf Rag and moved Chopin to the top.
   Written from memory: the first six are the real notes; Maple Leaf Rag and Chopin are close, not note-perfect.
 - Skipped (his call): Beat the Teacher, daily challenge, ear mode.
+- Falling games rescaled (his call): he thought 50,000 felt like the top under the old points, so every falling-game
+  hit is now worth 0.3 of before (Perfect 30, Good 24, Early/Late 15 base) and all games share the same emoji tiers
+  (🤯 = 15,000). Falling-game high scores from before this change (his own testing only) look about 3x too big.
