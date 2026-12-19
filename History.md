@@ -1108,3 +1108,12 @@ About page; no composition rubric):
 - The 😬 hand-smash was too loud and peaked (his test): now 3 notes a hand, about half as hard. The Chopin tune was
   softened too (it peaked when rendered). He asked to hear all 8 tunes without playing: sent as MP3s rendered from
   MIDI (FluidSynth, General MIDI piano) in chat.
+
+## Games round 6: tunes trimmed, Maple Leaf Rag from his MIDI, Speed Round wrong-chord pause
+- Tunes (his notes after hearing the MP3s): 🙂 Twinkle without the left hand; 😁 Bach only bar 1; 🥳 Für Elise half as
+  long (to the C at the start of bar 4); 🫨 Maple Leaf Rag's opening strain, real notes from the MIDI file he sent
+  (S. Joplin - Maple Leaf Rag 1899); 🤯 "another fast/exciting excerpt from that piece": the run in the same strain
+  where the A♭ arpeggios climb in octaves, then the chords, a little faster, with an added A♭ chord to finish. This
+  replaces the Chopin (it was from memory). Notes stored as [16th, length, note] in `scoreTune.ts`.
+- Speed Round (his call): a wrong chord no longer only costs time. Play stops for 2 seconds with the right chord lit
+  and named on the piano (Skip greyed out), then the next chord comes; no points for that one.

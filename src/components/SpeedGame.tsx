@@ -1,7 +1,7 @@
 /**
  * The Speed Round as a scored game (his call): as many chords as you can in 60 seconds. `top` right answers = 15,000
- * points (🤯), so every right one is worth 15,000 / top. A wrong chord costs nothing but time (let go and try again);
- * Skip moves on. Same game over screen, high score and leaderboards as the other games.
+ * points (🤯), so every right one is worth 15,000 / top. A wrong chord (his call) stops play for 2 seconds and shows the
+ * right one on the piano (named), then the next chord comes: no points for that one. Skip moves on. Same game over screen, high score and leaderboards as the other games.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Level, Prompt } from '../types';
@@ -11,7 +11,10 @@ import { points } from '../utils/grading';
 import { ModeCtx } from './modeTypes';
 import { Col, StageBox } from './StageRow';
 import { useChordWatcher } from './chordInput';
-import { GameOver, GameOverStage, HighLine, NextGame } from './GameLevel';
+import { GameOver, GameOverStage, HighLine, NextGame, answerKeys } from './GameLevel';
+
+/** How long a wrong chord stops play (the right one shows on the piano meanwhile). */
+export const WRONG_PAUSE_MS = 2000;
 
 /** Points for one right answer: `top` of them = 15,000. */
 export const speedPoints = (top = 40) => Math.round(15000 / top);
@@ -34,8 +37,13 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
   const [left, setLeft] = useState(seconds);
   const [msg, setMsg] = useState<{ text: string; good: boolean; id: number } | null>(null);
   const [over, setOver] = useState<(GameOver & { best: boolean }) | null>(null);
-  const g = useRef({ phase: 'idle' as Phase, prompt: null as Prompt | null, score: 0, right: 0, endsAt: 0, startAt: 0 });
+  /** A wrong chord: the right keys, lit and named, for the 2-second pause. */
+  const [reveal, setReveal] = useState<number[] | null>(null);
+  const g = useRef({ phase: 'idle' as Phase, prompt: null as Prompt | null, score: 0, right: 0, endsAt: 0, startAt: 0, paused: false });
   const timer = useRef(0);
+  const pauseTimer = useRef(0);
+  const viewRef = useRef(ctx.viewStart);
+  viewRef.current = ctx.viewStart;
   const msgId = useRef(0);
   const finishRef = useRef(opts.onFinish);
   finishRef.current = opts.onFinish;
@@ -44,8 +52,11 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
 
   const stop = () => {
     window.clearInterval(timer.current);
+    window.clearTimeout(pauseTimer.current);
     timer.current = 0;
     g.current.phase = 'idle';
+    g.current.paused = false;
+    setReveal(null);
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -78,7 +89,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
     ctx.stopMetronome();
     void ctx.engine.unlock();
     const now = performance.now();
-    Object.assign(g.current, { phase: 'run' as Phase, prompt: null, score: 0, right: 0, startAt: now, endsAt: now + seconds * 1000 });
+    Object.assign(g.current, { phase: 'run' as Phase, prompt: null, score: 0, right: 0, startAt: now, endsAt: now + seconds * 1000, paused: false });
     setScore(0);
     setRight(0);
     setLeft(seconds);
@@ -94,13 +105,13 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
     }, 200);
   };
 
-  // A chord: judged once all its keys (3, or 4 for a 7th) are held steady. Wrong = try again (it only costs time).
+  // A chord: judged once all its keys (3, or 4 for a 7th) are held steady. Wrong = a 2-second stop with the answer shown.
   useChordWatcher(
     ctx.getHeld,
     ctx.subscribeNotes,
     (held) => {
       const st = g.current;
-      if (!isSpeed || st.phase !== 'run' || !st.prompt) return;
+      if (!isSpeed || st.phase !== 'run' || !st.prompt || st.paused) return;
       const c = parseChord(st.prompt.chord ?? '');
       if (!c) return;
       if (matchesChord(held, c)) {
@@ -113,7 +124,15 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
         return;
       }
       const got = detectChord(held);
-      say(`${got ? `That’s ${got.symbol} (${got.longName}), not` : 'Those keys aren’t'} ${chordName(c)} (${chordLongName(c)}). Let go and try again.`, false);
+      say(`${got ? `That’s ${got.symbol} (${got.longName}), not` : 'Those keys aren’t'} ${chordName(c)} (${chordLongName(c)}). Here it is:`, false);
+      st.paused = true;
+      setReveal(answerKeys(st.prompt, viewRef.current));
+      pauseTimer.current = window.setTimeout(() => {
+        st.paused = false;
+        setReveal(null);
+        setMsg(null);
+        if (st.phase === 'run') nextPrompt();
+      }, WRONG_PAUSE_MS);
     },
     () => {
       const c = parseChord(g.current.prompt?.chord ?? '');
@@ -122,7 +141,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
   );
 
   const skip = () => {
-    if (g.current.phase !== 'run') return;
+    if (g.current.phase !== 'run' || g.current.paused) return;
     setMsg(null);
     nextPrompt();
   };
@@ -161,7 +180,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
         </Col>
         <Col phone={ctx.phone}>
           <div className="flex gap-2">
-            <button className="btn btn-brass px-4 py-1 text-[16px]" onClick={skip} data-testid="speed-skip">
+            <button className="btn btn-brass px-4 py-1 text-[16px] disabled:opacity-50" onClick={skip} disabled={!!reveal} data-testid="speed-skip">
               Skip ›
             </button>
             <button
@@ -187,7 +206,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
           <div className="text-[15px] text-line2">
-            {per} points for each chord. A wrong chord only costs time: let go and try again. {level.top ?? 40} right in {seconds} seconds = 🤯.
+            {per} points for each chord. A wrong chord stops you for 2 seconds while the right one shows. {level.top ?? 40} right in {seconds} seconds = 🤯.
           </div>
           <div className="h text-[18px] text-brass" data-testid="game-best">
             {opts.highScore > 0 ? `Your high score: ${points(opts.highScore)}` : 'No high score yet'}
@@ -204,5 +223,6 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
   }
 
   const running = phase === 'run';
-  return { stage, lit: undefined as Set<number> | undefined, forceLabel: undefined as Set<number> | undefined, running, begin, stop: () => { stop(); setPhase('idle'); } };
+  const shown = running && reveal ? new Set(reveal) : undefined;
+  return { stage, lit: shown, forceLabel: shown, running, begin, stop: () => { stop(); setPhase('idle'); } };
 }

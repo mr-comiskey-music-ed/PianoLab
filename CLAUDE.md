@@ -120,7 +120,8 @@ Drills are the means; students making music is the goal.
   getting busier then faster, health meter, streak multiplier, Perfect streak (5 Perfects = x2); test hook `window.__fall`.
   More games (his round): Lesson 4 Black Key Rush (play/name/fall); Lessons 5 and 11 Chord Rush / 7th Rush, Play it +
   Falling at Easy/Medium/Hard (chords of the keys F G D / +B♭ E A / +E♭ A♭ D♭ B, `rush_set` in lessons.py; no Name it);
-  `game: 'speed'` (`SpeedGame.tsx`): the Speed Round scored, `top` right in 60 s = 15,000 (L5 40, L11 30 per tier).
+  `game: 'speed'` (`SpeedGame.tsx`): the Speed Round scored, `top` right in 60 s = 15,000 (L5 40, L11 30 per tier);
+  a wrong chord = a 2 s stop with the right one lit and named, then the next chord.
   The old % Speed Round `l5-speed` is kept `unlisted` (old codes); older links get `l5-speed-game` (`RETIRED`, assignment.ts).
   Game over offers the lesson's next game and plays a short tune for the score's emoji tier (`audio/scoreTune.ts`: 😬😅🙂😁🥳😎🫨🤯,
   🫨 12k / 🤯 15k, same tiers for every game: falling-game points are scaled to match; emoji also in the level list, code panel, batch and leaderboards). `Groove.stop()` keeps its gate shut until the next groove/track/drum hit.
