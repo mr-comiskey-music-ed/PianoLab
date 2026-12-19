@@ -127,6 +127,7 @@ Drills are the means; students making music is the goal.
   Game over offers the lesson's next game and plays a short tune for the score's emoji tier (`audio/scoreTune.ts`: 😬😅🙂😁🥳😎🫨🤯,
   🫨 12k / 🤯 15k, same tiers for every game: falling-game points are scaled to match; emoji also in the level list, code panel, batch and leaderboards). `Groove.stop()` keeps its gate shut until the next groove/track/drum hit, and never
   reopens it before the last run's lined-up hits (`lastSched`); a backup timer opens it if Chrome skipped the timed opening (silent speeds, his report). Space bar stops any game.
+  Lesson 6 ends with Smooth Mover · Easy (`l6-smooth`, C only) / Medium / Hard (more black keys).
   Learn step `guide` (`GuidedFall.tsx`): guided falling chords that stop before each chord with a tip (Lesson 6).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.

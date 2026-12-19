@@ -4529,66 +4529,6 @@
           ]
         },
         {
-          "id": "l6-smooth",
-          "title": "Smooth Mover",
-          "blurb": "Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.",
-          "type": "smooth",
-          "octave": "any",
-          "pass": 80,
-          "labels": "c",
-          "prompts": [
-            {
-              "text": "Smooth move to F major.",
-              "chord": "F"
-            },
-            {
-              "text": "Smooth move to C major.",
-              "chord": "C"
-            },
-            {
-              "text": "Smooth move to G major.",
-              "chord": "G"
-            },
-            {
-              "text": "Smooth move to C major.",
-              "chord": "C"
-            },
-            {
-              "text": "Smooth move to A minor.",
-              "chord": "Am"
-            },
-            {
-              "text": "Smooth move to F major.",
-              "chord": "F"
-            },
-            {
-              "text": "Smooth move to G major.",
-              "chord": "G"
-            },
-            {
-              "text": "Smooth move to C major.",
-              "chord": "C"
-            },
-            {
-              "text": "Smooth move to D minor.",
-              "chord": "Dm"
-            },
-            {
-              "text": "Smooth move to G major.",
-              "chord": "G"
-            },
-            {
-              "text": "Smooth move to C major.",
-              "chord": "C"
-            }
-          ],
-          "start": [
-            "C4",
-            "E4",
-            "G4"
-          ]
-        },
-        {
           "id": "l6-play-smooth",
           "title": "Smooth: C major",
           "blurb": "Play I – IV – V – I in C with the smoothest moves, in time. The blocks show the voicing.",
@@ -4757,6 +4697,190 @@
             "bars": 16
           },
           "screen": "blocks"
+        },
+        {
+          "id": "l6-smooth",
+          "title": "Smooth Mover · Easy",
+          "blurb": "C major chords only. Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.",
+          "type": "smooth",
+          "octave": "any",
+          "pass": 80,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Smooth move to F major.",
+              "chord": "F"
+            },
+            {
+              "text": "Smooth move to C major.",
+              "chord": "C"
+            },
+            {
+              "text": "Smooth move to G major.",
+              "chord": "G"
+            },
+            {
+              "text": "Smooth move to C major.",
+              "chord": "C"
+            },
+            {
+              "text": "Smooth move to A minor.",
+              "chord": "Am"
+            },
+            {
+              "text": "Smooth move to F major.",
+              "chord": "F"
+            },
+            {
+              "text": "Smooth move to G major.",
+              "chord": "G"
+            },
+            {
+              "text": "Smooth move to C major.",
+              "chord": "C"
+            },
+            {
+              "text": "Smooth move to D minor.",
+              "chord": "Dm"
+            },
+            {
+              "text": "Smooth move to G major.",
+              "chord": "G"
+            },
+            {
+              "text": "Smooth move to C major.",
+              "chord": "C"
+            }
+          ],
+          "start": [
+            "C4",
+            "E4",
+            "G4"
+          ]
+        },
+        {
+          "id": "l6-smooth-med",
+          "title": "Smooth Mover · Medium",
+          "blurb": "Some black keys: chords from F, G and D major. Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.",
+          "type": "smooth",
+          "octave": "any",
+          "pass": 80,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Smooth move to F major.",
+              "chord": "F"
+            },
+            {
+              "text": "Smooth move to B♭ major.",
+              "chord": "Bb"
+            },
+            {
+              "text": "Smooth move to G minor.",
+              "chord": "Gm"
+            },
+            {
+              "text": "Smooth move to C major.",
+              "chord": "C"
+            },
+            {
+              "text": "Smooth move to F major.",
+              "chord": "F"
+            },
+            {
+              "text": "Smooth move to D minor.",
+              "chord": "Dm"
+            },
+            {
+              "text": "Smooth move to G major.",
+              "chord": "G"
+            },
+            {
+              "text": "Smooth move to D major.",
+              "chord": "D"
+            },
+            {
+              "text": "Smooth move to B minor.",
+              "chord": "Bm"
+            },
+            {
+              "text": "Smooth move to A major.",
+              "chord": "A"
+            },
+            {
+              "text": "Smooth move to D major.",
+              "chord": "D"
+            }
+          ],
+          "start": [
+            "C4",
+            "E4",
+            "G4"
+          ]
+        },
+        {
+          "id": "l6-smooth-hard",
+          "title": "Smooth Mover · Hard",
+          "blurb": "Lots of black keys: chords from A♭, E♭ and E major. Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.",
+          "type": "smooth",
+          "octave": "any",
+          "pass": 80,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Smooth move to A♭ major.",
+              "chord": "Ab"
+            },
+            {
+              "text": "Smooth move to D♭ major.",
+              "chord": "Db"
+            },
+            {
+              "text": "Smooth move to E♭ major.",
+              "chord": "Eb"
+            },
+            {
+              "text": "Smooth move to A♭ major.",
+              "chord": "Ab"
+            },
+            {
+              "text": "Smooth move to F minor.",
+              "chord": "Fm"
+            },
+            {
+              "text": "Smooth move to B♭ minor.",
+              "chord": "Bbm"
+            },
+            {
+              "text": "Smooth move to E♭ major.",
+              "chord": "Eb"
+            },
+            {
+              "text": "Smooth move to E major.",
+              "chord": "E"
+            },
+            {
+              "text": "Smooth move to A major.",
+              "chord": "A"
+            },
+            {
+              "text": "Smooth move to C♯ minor.",
+              "chord": "C#m"
+            },
+            {
+              "text": "Smooth move to B major.",
+              "chord": "B"
+            },
+            {
+              "text": "Smooth move to E major.",
+              "chord": "E"
+            }
+          ],
+          "start": [
+            "C4",
+            "E4",
+            "G4"
+          ]
         }
       ]
     },

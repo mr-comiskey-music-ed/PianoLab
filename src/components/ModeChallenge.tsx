@@ -856,7 +856,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         </div>
         {run.level.type === 'smooth' && run.prev && (
           <div className="text-[15px] text-line2">
-            From the lit chord ({detectChord(run.prev) ? chordName(detectChord(run.prev)!.chord) : ''}). Half steps moved so far: {run.moved ?? 0}
+            From the lit chord ({(() => { const was = run.idx > 0 ? parseChord(run.prompts[run.idx - 1].chord ?? '') : null; const c = was ?? detectChord(run.prev)?.chord; return c ? chordName(c) : ''; })()}). {/* Named as the last prompt wrote it (A♭, not G♯) */} Half steps moved so far: {run.moved ?? 0}
           </div>
         )}
         {run.level.type === 'smooth' && run.prev && run.misses >= 3 && (

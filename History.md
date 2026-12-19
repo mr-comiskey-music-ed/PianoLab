@@ -1165,3 +1165,9 @@ About page; no composition rubric):
   backup timer opens it a moment after it should have opened, if it hasn't. In a test run of 10 speeds, 3 needed the
   backup; before, those speeds were silent. The stray-drum protection is unchanged (the backup only acts after the
   planned opening time).
+
+## Lesson 6: Smooth Mover tiers
+- Smooth Mover was hard for kids (his call). It moved to the end of Lesson 6's challenges and is now "Smooth Mover · Easy"
+  (same id `l6-smooth`, C major chords only). New `l6-smooth-med` (chords from F, G and D major: some black keys) and
+  `l6-smooth-hard` (A♭, E♭ and E major: lots of black keys), like the Chord Rush tiers.
+- "From the lit chord (…)" names the last chord as the prompt wrote it (A♭, not G♯).

@@ -254,6 +254,21 @@ L6['levels'] += [
     smooth_level('l6-play-smooth-a', 'Smooth: A major', 'I – IV – V – I in A (A, D, E). Three black keys: C♯, F♯ and G♯.', 'A', ['I', 'IV', 'V', 'I']),
     smooth_level('l6-play-smooth-d6', 'Smooth: all of D', 'Every chord from I to vi in D, with the smoothest moves. The hardest one.', 'D', ALL6),
 ]
+# Smooth Mover (his call: hard for kids): moved to the end of Lesson 6's list, now Easy (C major chords, the same id
+# so old codes keep it), with Medium and Hard bringing in more and more black keys (like the Chord Rush tiers).
+def long_name(c):
+    return sym(c[:-1] if c.endswith('m') else c) + (' minor' if c.endswith('m') else ' major')
+SMOOTH_BLURB = 'Move to each new chord with as few half steps as you can. The last chord stays lit. Stuck? Hints come with each try.'
+def smooth_mover(id, tier, chords, blurb):
+    return level(id, f'Smooth Mover · {tier}', blurb, 'smooth', 'c', [{'text': f'Smooth move to {long_name(c)}.', 'chord': c} for c in chords], start=['C4', 'E4', 'G4'])
+_sm = [l for l in L6['levels'] if l['id'] == 'l6-smooth'][0]
+L6['levels'] = [l for l in L6['levels'] if l['id'] != 'l6-smooth'] + [
+    {**_sm, 'title': 'Smooth Mover · Easy', 'blurb': 'C major chords only. ' + SMOOTH_BLURB},
+    # The keys of F, G and D (B♭, F♯ and C♯ come in).
+    smooth_mover('l6-smooth-med', 'Medium', ['F', 'Bb', 'Gm', 'C', 'F', 'Dm', 'G', 'D', 'Bm', 'A', 'D'], 'Some black keys: chords from F, G and D major. ' + SMOOTH_BLURB),
+    # The flat keys and E / A: lots of black keys.
+    smooth_mover('l6-smooth-hard', 'Hard', ['Ab', 'Db', 'Eb', 'Ab', 'Fm', 'Bbm', 'Eb', 'E', 'A', 'C#m', 'B', 'E'], 'Lots of black keys: chords from A♭, E♭ and E major. ' + SMOOTH_BLURB),
+]
 
 # ---------------- Lesson 7: scales and the circle of 5ths (Phase 4) ----------------
 def fingers(notes, f):
