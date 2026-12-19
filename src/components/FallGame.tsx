@@ -241,7 +241,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
   const running = phase === 'count' || phase === 'run';
   let stage;
   if (phase === 'over' && over) {
-    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} what={chords ? 'triads played' : 'notes played'} next={opts.next} />;
+    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} what={chords ? 'triads played' : 'notes played'} next={opts.next} engine={ctx.engine} />;
   } else if (running && timeline) {
     const mult = multiplier(hud.streak);
     stage = (

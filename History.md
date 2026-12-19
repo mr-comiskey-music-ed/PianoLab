@@ -1067,3 +1067,16 @@ About page; no composition rubric):
 - Groove holdover (his report): `Groove.stop()` shut the gate but opened it again by itself after the look-ahead, so
   the ringing tail of drums already lined up came through. Now the gate stays shut until the next groove, track or drum
   hit opens it. The prompt games also end a moment before the next beat 1 when the last life goes (no extra kick).
+
+## Games round 3: score emoji and game-over tunes (his ideas)
+- Each game score gets an emoji, worst to best 😬😅🙂😁🥳😎🫨🤯. From his own play (about 15,000 when really trying):
+  😅 1,000 · 🙂 2,500 · 😁 4,500 · 🥳 7,000 · 😎 9,500 · 🫨 12,000 · 🤯 15,000. The falling games score about 4x higher
+  (streak multipliers), so their thresholds are 4x. Worked out from the score, never stored (no code change).
+  Shown at game over, in the level list, the Grade Report code panel, batch rows and the leaderboards.
+- Game over plays a short piano tune that matches (on the student's own sound, after the groove has stopped; "hear it
+  again" link; Play again or leaving stops it): 😬 Twinkle's first notes, a wrong note, then hands smashed down;
+  😅 Twinkle, wobbly; 🙂 Twinkle played well; 😁 Bach Prelude in C bars 1-2; 🥳 Für Elise right hand, first phrase;
+  😎 Mozart K. 545 bars 1-2; 🫨 Maple Leaf Rag (close version of the opening); 🤯 Chopin Ballade No. 1 (near version of
+  the coda's descending storm). He swapped Scarbo out for Maple Leaf Rag and moved Chopin to the top.
+  Written from memory: the first six are the real notes; Maple Leaf Rag and Chopin are close, not note-perfect.
+- Skipped (his call): Beat the Teacher, daily challenge, ear mode.

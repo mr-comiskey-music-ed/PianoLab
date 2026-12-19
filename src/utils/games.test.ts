@@ -100,3 +100,29 @@ describe('Note Rush / Chord Rush', () => {
     expect(fallPoints('perfect', 0, 4, 5)).toBe(200);
   });
 });
+
+describe('score emoji and tunes', () => {
+  it('his tiers: 12k = 🫨, 15k = 🤯, falling games 4x', async () => {
+    const { scoreEmoji, tierIndex, TIERS, tuneFor } = await import('../audio/scoreTune');
+    expect(TIERS.map((t) => t.emoji).join('')).toBe('😬😅🙂😁🥳😎🫨🤯');
+    expect(scoreEmoji(0)).toBe('😬');
+    expect(scoreEmoji(11999, 'play')).toBe('😎');
+    expect(scoreEmoji(12000, 'name')).toBe('🫨');
+    expect(scoreEmoji(15000, 'play')).toBe('🤯');
+    expect(scoreEmoji(15000, 'fall')).toBe('🙂');
+    expect(scoreEmoji(60000, 'fall')).toBe('🤯');
+    for (let i = 0; i < TIERS.length; i++) {
+      expect(tierIndex(TIERS[i].min)).toBe(i);
+      const t = tuneFor(i);
+      expect(t.notes.length).toBeGreaterThan(5);
+      for (const [s, d, m, v] of t.notes) {
+        expect(s).toBeGreaterThanOrEqual(0);
+        expect(d).toBeGreaterThan(0);
+        expect(m).toBeGreaterThanOrEqual(21);
+        expect(m).toBeLessThanOrEqual(108);
+        expect(v).toBeGreaterThan(0);
+        expect(v).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});

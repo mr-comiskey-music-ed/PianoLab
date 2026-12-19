@@ -5,6 +5,7 @@ import { chordLongName, chordName, detectChord, matchesChord, parseChord, voicin
 import { GROOVES, Groove, GrooveStyle } from '../audio/groove';
 import { beatMs } from '../utils/patternEngine';
 import { points } from '../utils/grading';
+import { TIERS, playTune, tierIndex, tuneFor } from '../audio/scoreTune';
 import { ModeCtx } from './modeTypes';
 import { Col, StageBox } from './StageRow';
 import { useChordWatcher, useNoteListener } from './chordInput';
@@ -356,7 +357,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 
   let stage;
   if (phase === 'over' && over) {
-    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} next={opts.next} />;
+    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} next={opts.next} engine={ctx.engine} />;
   } else if (phase === 'count' || phase === 'run') {
     const t = turn;
     stage = (
@@ -469,16 +470,35 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 }
 
 /** The game over screen (both kinds of game): the score, the high score, and the target if an assignment set one. */
-export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame }> = ({ phone, level, over, highScore, onAgain, what = 'right', next }) => {
+export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame; engine: ModeCtx['engine'] }> = ({ phone, level, over, highScore, onAgain, what = 'right', next, engine }) => {
   const target = level.target;
+  const tier = tierIndex(over.score, level.game);
+  // The score's tune plays once the groove has gone quiet; leaving the screen (or Play again) stops it.
+  const stopTune = useRef<() => void>(() => {});
+  const play = () => {
+    stopTune.current();
+    stopTune.current = playTune(engine, tuneFor(tier));
+  };
+  useEffect(() => {
+    const id = window.setTimeout(play, 700);
+    return () => {
+      window.clearTimeout(id);
+      stopTune.current();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <StageBox phone={phone} className="pop gap-2" testid="game-over">
       <Col phone={phone}>
         <div className="h text-[14px] tracking-wide text-brass">{level.title} · Game over</div>
-        <div className="h text-[72px] leading-none text-panel" data-testid="game-score">
+        <div className="h flex items-center gap-3 text-[72px] leading-none text-panel" data-testid="game-score">
+          <span className="pop" data-testid="game-emoji">{TIERS[tier].emoji}</span>
           {points(over.score)}
         </div>
         <div className="h text-[15px] text-line2">points</div>
+        <button className="mt-1 text-[13px] text-line2 underline decoration-dotted hover:text-panel" onClick={play} data-testid="game-tune">
+          ♪ {TIERS[tier].tune} · hear it again
+        </button>
       </Col>
       <Col phone={phone}>
         <div className={`h text-[20px] ${over.best ? 'text-[#cfe3b4]' : 'text-brass'}`} data-testid="game-high">
