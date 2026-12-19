@@ -8,7 +8,7 @@ import { shuffleNoRepeats } from '../utils/shuffle';
 import { TimingSummary } from '../utils/timing';
 import { loadBest, loadHighScores, saveBest, saveHighScore } from '../utils/autosave';
 import { useGameLevel } from './GameLevel';
-import { useFallGame } from './FallGame';
+import { CHORD_GUTTER, useFallGame } from './FallGame';
 import { useSpeedGame } from './SpeedGame';
 import { KeyMark } from './Piano';
 import { LABEL_ORDER, Labels, ModeCtx, ModeParts } from './modeTypes';
@@ -1058,6 +1058,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     lit,
     // A missed Play it prompt: its answer lit with its name on the piano for a moment.
     forceLabel: isGame ? game.forceLabel : undefined,
+    gutter: isGame && selLevel.game === 'fall' && (selLevel.prompts ?? []).some((p) => p.chord) ? CHORD_GUTTER : undefined,
     marks,
     // Smooth Mover, 2nd try on: "Keep" on the lit chord's notes that the next chord shares.
     keyText:

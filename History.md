@@ -1144,3 +1144,15 @@ About page; no composition rubric):
 - 🤯 is now Chopin's Étude Op. 10 No. 1 ("Waterfall"), the last 3 bars, from the MIDI file he sent (the C major sweep
   up, back down, and the low C octave; lengths as in the file).
 - He asked for the full chord lists of Easy/Medium/Hard (sent in chat) to find the ones that felt too hard.
+
+## Games round 9
+- 😬 tune: the pause between the wrong note and the piano smash is half a second longer.
+- Falling chord games: a narrow name column (`CHORD_GUTTER`, 56 px) at the left of the Stage and the piano, not a piano
+  key. Chord names ride down it on their dashed lines instead of covering the low C (`Waterfall` `gutter`, `ModeParts.gutter`
+  adds the same gap left of the piano so blocks still line up). No C major roman numerals on the game chords (most aren't in C).
+- Chord falling speed-ups are gradual (`fallSpeed`, `CHORD_STEP` 0.92): the time between chords shrinks ~8% each stretch.
+  Whole notes 72→119 BPM, then half notes from 65 BPM, climbing again. Before, it went straight from whole to half
+  notes (twice as fast at once) and 7th Rush Falling was far too hard (he scored 272).
+- Chord Rush and 7th Rush tiers (and 7th Speed Rounds): G♯m and C♯m are Hard only; Fm, A♭ and D♭ join Medium
+  (`TIER_MOVES`). Blurbs no longer list keys: "Chords on mostly white piano keys" / "with more black keys" / "with lots of
+  black keys" (checked: about 19% / 31% / 45% of the notes are black keys).

@@ -69,7 +69,7 @@ export function tuneFor(tier: number): Tune {
     case 0: {
       // Twinkle's first 3 notes, a wrong note, a pause, then hands smashed down 4 times.
       const notes: TuneNote[] = [[0, 0.9, C4, 0.7], [1, 0.9, C4, 0.7], [2, 0.9, G4, 0.7], [3, 1.2, Gs4, 0.75]];
-      let t = 4.6;
+      let t = 5.43; // a stunned pause after the wrong note (half a second longer: his call)
       for (let k = 0; k < 4; k++) {
         const low = 40 + Math.floor(r(0, 12));
         const high = 62 + Math.floor(r(0, 12));

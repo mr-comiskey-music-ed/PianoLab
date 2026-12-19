@@ -25,10 +25,12 @@ export const Waterfall: React.FC<{
   viewStart: number;
   screen: ScreenHelp;
   results: (HitResult | undefined)[];
-}> = ({ timeline, tempo, startAt, now, viewStart, screen, results }) => {
+  /** A column (px) at the left for the chord names, not over any key (the piano below leaves the same gap). */
+  gutter?: number;
+}> = ({ timeline, tempo, startAt, now, viewStart, screen, results, gutter = 0 }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ timeline, tempo, startAt, now, viewStart, screen, results });
-  live.current = { timeline, tempo, startAt, now, viewStart, screen, results };
+  const live = useRef({ timeline, tempo, startAt, now, viewStart, screen, results, gutter });
+  live.current = { timeline, tempo, startAt, now, viewStart, screen, results, gutter };
 
   useEffect(() => {
     const c = canvas.current;
@@ -54,13 +56,20 @@ export const Waterfall: React.FC<{
       g.clearRect(0, 0, W, H);
       const L = live.current;
       const lineY = H - 6;
+      // The keys' part of the width (right of the name column, if any): key x = G + k.x * KW.
+      const G = L.gutter;
+      const KW = W - G;
+      if (G) {
+        g.fillStyle = 'rgba(0,0,0,0.22)';
+        g.fillRect(0, 0, G, lineY);
+      }
       if (++frames % 60 === 0) accent = themeColor('brass');
       // Key guides: faint lines between keys, stronger at every C.
       for (let m = L.viewStart; m < L.viewStart + keyCount(); m++) {
         const k = keyBox(m, L.viewStart);
         if (!k || letterOf(m).length > 1) continue;
         g.fillStyle = letterOf(m) === 'C' ? withAlpha(accent, 0.16) : 'rgba(255,255,255,0.04)';
-        g.fillRect(Math.round(k.x * W), 0, 1, lineY);
+        g.fillRect(Math.round(G + k.x * KW), 0, 1, lineY);
       }
       // The hit line, in the colour-way's accent.
       g.fillStyle = accent;
@@ -104,12 +113,16 @@ export const Waterfall: React.FC<{
           g.lineTo(W, Math.round(y) + 0.5);
           g.stroke();
           g.restore();
-          const label = `${b.symbol}  ${b.numeral}`;
+          const label = b.numeral ? `${b.symbol}  ${b.numeral}` : b.symbol;
+          // In the name column when there is one (shrunk to fit it), else at the left edge.
+          if (G) g.font = `600 ${Math.min(15, Math.max(10, Math.floor((15 * (G - 6)) / Math.max(1, g.measureText(label).width))))}px "Barlow Semi Condensed", sans-serif`;
+          const lx = G ? 3 : 10;
           g.strokeStyle = 'rgba(20,16,12,0.85)';
           g.lineWidth = 4;
-          g.strokeText(label, 10, y - 6);
+          g.strokeText(label, lx, y - 6);
           g.fillStyle = '#f7f1e6';
-          g.fillText(label, 10, y - 6);
+          g.fillText(label, lx, y - 6);
+          g.font = '600 15px "Barlow Semi Condensed", sans-serif';
         }
       }
       // Chord names only: each chord is a band across the whole Stage (not over any one piano key), named in the middle,
@@ -165,7 +178,7 @@ export const Waterfall: React.FC<{
             if (!k) return;
             g.fillStyle = withAlpha(color, alpha);
             g.beginPath();
-            g.roundRect(k.x * W + 2, top, Math.max(4, k.w * W - 4), Math.max(4, Math.min(bottom, lineY) - top), 5);
+            g.roundRect(G + k.x * KW + 2, top, Math.max(4, k.w * KW - 4), Math.max(4, Math.min(bottom, lineY) - top), 5);
             g.fill();
             if (r && r.status !== 'miss' && r.notesRight) {
               g.strokeStyle = r.status === 'perfect' ? '#f7f1e6' : r.status === 'good' ? 'rgba(247,241,230,0.6)' : 'rgba(247,241,230,0.3)';
@@ -176,17 +189,17 @@ export const Waterfall: React.FC<{
             // which notes to play even when you'd voice the chord differently.
             const bh = Math.min(bottom, lineY) - top;
             if (bh >= 18) {
-              const size = Math.max(11, Math.min(15, k.w * W * 0.42));
+              const size = Math.max(11, Math.min(15, k.w * KW * 0.42));
               g.font = `600 ${size}px "Barlow Semi Condensed", sans-serif`;
               g.textAlign = 'center';
               g.fillStyle = 'rgba(30,23,16,0.85)';
-              g.fillText(h.names?.[j] ?? h.name ?? pcName(n, L.timeline.key.flats), k.x * W + (k.w * W) / 2, Math.min(bottom, lineY) - 6);
+              g.fillText(h.names?.[j] ?? h.name ?? pcName(n, L.timeline.key.flats), G + k.x * KW + (k.w * KW) / 2, Math.min(bottom, lineY) - 6);
               // A word on the block (Root / 3rd / 5th), just above the note's name.
               const tag = h.tags?.[j];
               if (tag && bh >= 40) {
                 g.font = `700 ${size}px "Barlow Semi Condensed", sans-serif`;
                 g.fillStyle = '#1e1710';
-                g.fillText(tag, k.x * W + (k.w * W) / 2, Math.min(bottom, lineY) - 10 - size);
+                g.fillText(tag, G + k.x * KW + (k.w * KW) / 2, Math.min(bottom, lineY) - 10 - size);
               }
               g.textAlign = 'left';
             }

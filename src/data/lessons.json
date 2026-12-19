@@ -3571,7 +3571,7 @@
         {
           "id": "l5-game-easy-play",
           "title": "Chord Rush: Play it · Easy",
-          "blurb": "Chords from the keys of F, G, D. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "blurb": "Chords on mostly white piano keys. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -3632,7 +3632,7 @@
         {
           "id": "l5-game-easy-fall",
           "title": "Chord Rush: Falling · Easy",
-          "blurb": "Chords from the keys of F, G, D fall onto the line with the beat. Play each one as it lands!",
+          "blurb": "Chords on mostly white piano keys fall onto the line with the beat. Play each one as it lands!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -3693,7 +3693,7 @@
         {
           "id": "l5-game-med-play",
           "title": "Chord Rush: Play it · Medium",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "blurb": "Chords with more black keys. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -3760,16 +3760,20 @@
               "chord": "E"
             },
             {
-              "text": "G♯m",
-              "chord": "G#m"
-            },
-            {
               "text": "B",
               "chord": "B"
             },
             {
-              "text": "C♯m",
-              "chord": "C#m"
+              "text": "Fm",
+              "chord": "Fm"
+            },
+            {
+              "text": "A♭",
+              "chord": "Ab"
+            },
+            {
+              "text": "D♭",
+              "chord": "Db"
             }
           ],
           "game": "play",
@@ -3778,7 +3782,7 @@
         {
           "id": "l5-game-med-fall",
           "title": "Chord Rush: Falling · Medium",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A fall onto the line with the beat. Play each one as it lands!",
+          "blurb": "Chords with more black keys fall onto the line with the beat. Play each one as it lands!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -3845,16 +3849,20 @@
               "chord": "E"
             },
             {
-              "text": "G♯m",
-              "chord": "G#m"
-            },
-            {
               "text": "B",
               "chord": "B"
             },
             {
-              "text": "C♯m",
-              "chord": "C#m"
+              "text": "Fm",
+              "chord": "Fm"
+            },
+            {
+              "text": "A♭",
+              "chord": "Ab"
+            },
+            {
+              "text": "D♭",
+              "chord": "Db"
             }
           ],
           "game": "fall",
@@ -3863,7 +3871,7 @@
         {
           "id": "l5-game-hard-play",
           "title": "Chord Rush: Play it · Hard",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "blurb": "Chords with lots of black keys. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -3980,7 +3988,7 @@
         {
           "id": "l5-game-hard-fall",
           "title": "Chord Rush: Falling · Hard",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B fall onto the line with the beat. Play each one as it lands!",
+          "blurb": "Chords with lots of black keys fall onto the line with the beat. Play each one as it lands!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9181,7 +9189,7 @@
         {
           "id": "l8-game-easy-play",
           "title": "7th Rush: Play it · Easy",
-          "blurb": "Chords from the keys of F, G, D. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "blurb": "7th chords on mostly white piano keys. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9250,7 +9258,7 @@
         {
           "id": "l8-game-easy-fall",
           "title": "7th Rush: Falling · Easy",
-          "blurb": "Chords from the keys of F, G, D fall onto the line with the beat. Play each one as it lands!",
+          "blurb": "7th chords on mostly white piano keys fall onto the line with the beat. Play each one as it lands!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9319,7 +9327,7 @@
         {
           "id": "l8-game-med-play",
           "title": "7th Rush: Play it · Medium",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "blurb": "7th chords with more black keys. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9398,10 +9406,6 @@
               "chord": "Emaj7"
             },
             {
-              "text": "G♯m7",
-              "chord": "G#m7"
-            },
-            {
               "text": "Amaj7",
               "chord": "Amaj7"
             },
@@ -9410,12 +9414,20 @@
               "chord": "B7"
             },
             {
-              "text": "C♯m7",
-              "chord": "C#m7"
-            },
-            {
               "text": "E7",
               "chord": "E7"
+            },
+            {
+              "text": "Fm7",
+              "chord": "Fm7"
+            },
+            {
+              "text": "A♭maj7",
+              "chord": "Abmaj7"
+            },
+            {
+              "text": "D♭maj7",
+              "chord": "Dbmaj7"
             }
           ],
           "game": "play",
@@ -9424,7 +9436,7 @@
         {
           "id": "l8-game-med-fall",
           "title": "7th Rush: Falling · Medium",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A fall onto the line with the beat. Play each one as it lands!",
+          "blurb": "7th chords with more black keys fall onto the line with the beat. Play each one as it lands!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9503,10 +9515,6 @@
               "chord": "Emaj7"
             },
             {
-              "text": "G♯m7",
-              "chord": "G#m7"
-            },
-            {
               "text": "Amaj7",
               "chord": "Amaj7"
             },
@@ -9515,12 +9523,20 @@
               "chord": "B7"
             },
             {
-              "text": "C♯m7",
-              "chord": "C#m7"
-            },
-            {
               "text": "E7",
               "chord": "E7"
+            },
+            {
+              "text": "Fm7",
+              "chord": "Fm7"
+            },
+            {
+              "text": "A♭maj7",
+              "chord": "Abmaj7"
+            },
+            {
+              "text": "D♭maj7",
+              "chord": "Dbmaj7"
             }
           ],
           "game": "fall",
@@ -9529,7 +9545,7 @@
         {
           "id": "l8-game-hard-play",
           "title": "7th Rush: Play it · Hard",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "blurb": "7th chords with lots of black keys. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9682,7 +9698,7 @@
         {
           "id": "l8-game-hard-fall",
           "title": "7th Rush: Falling · Hard",
-          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B fall onto the line with the beat. Play each one as it lands!",
+          "blurb": "7th chords with lots of black keys fall onto the line with the beat. Play each one as it lands!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9835,7 +9851,7 @@
         {
           "id": "l8-speed-easy",
           "title": "Speed Round · Easy",
-          "blurb": "Play as many 7th chords from the keys of F, G, D as you can in 60 seconds. Skip one if you get stuck.",
+          "blurb": "7th chords on mostly white piano keys: play as many as you can in 60 seconds. Skip one if you get stuck.",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9906,7 +9922,7 @@
         {
           "id": "l8-speed-med",
           "title": "Speed Round · Medium",
-          "blurb": "Play as many 7th chords from the keys of F, G, D, B♭, E, A as you can in 60 seconds. Skip one if you get stuck.",
+          "blurb": "7th chords with more black keys: play as many as you can in 60 seconds. Skip one if you get stuck.",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -9985,10 +10001,6 @@
               "chord": "Emaj7"
             },
             {
-              "text": "G♯m7",
-              "chord": "G#m7"
-            },
-            {
               "text": "Amaj7",
               "chord": "Amaj7"
             },
@@ -9997,12 +10009,20 @@
               "chord": "B7"
             },
             {
-              "text": "C♯m7",
-              "chord": "C#m7"
-            },
-            {
               "text": "E7",
               "chord": "E7"
+            },
+            {
+              "text": "Fm7",
+              "chord": "Fm7"
+            },
+            {
+              "text": "A♭maj7",
+              "chord": "Abmaj7"
+            },
+            {
+              "text": "D♭maj7",
+              "chord": "Dbmaj7"
             }
           ],
           "game": "speed",
@@ -10013,7 +10033,7 @@
         {
           "id": "l8-speed-hard",
           "title": "Speed Round · Hard",
-          "blurb": "Play as many 7th chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B as you can in 60 seconds. Skip one if you get stuck.",
+          "blurb": "7th chords with lots of black keys: play as many as you can in 60 seconds. Skip one if you get stuck.",
           "type": "game",
           "octave": "any",
           "pass": 0,

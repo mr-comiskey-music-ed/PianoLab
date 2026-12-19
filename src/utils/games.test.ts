@@ -75,7 +75,14 @@ describe('Note Rush / Chord Rush', () => {
   });
   it('falling games: busier, then faster; notes every beat at most, triads every 2 beats', () => {
     expect([0, 1, 2, 3, 4].map((s) => fallSpeed(s, false))).toEqual([{ bpm: 72, every: 4 }, { bpm: 72, every: 2 }, { bpm: 72, every: 1 }, { bpm: 80, every: 1 }, { bpm: 88, every: 1 }]);
-    expect([0, 1, 2, 3].map((s) => fallSpeed(s, true))).toEqual([{ bpm: 72, every: 4 }, { bpm: 72, every: 2 }, { bpm: 80, every: 2 }, { bpm: 88, every: 2 }]);
+    // Chords: whole notes getting faster, then half notes from a slower tempo; never a big jump in the time between chords.
+    expect([0, 1, 6, 7, 8].map((s) => fallSpeed(s, true))).toEqual([{ bpm: 72, every: 4 }, { bpm: 78, every: 4 }, { bpm: 119, every: 4 }, { bpm: 65, every: 2 }, { bpm: 70, every: 2 }]);
+    for (let s = 1; s < 30; s++) {
+      const gap = (x: { bpm: number; every: number }) => (x.every * 60) / x.bpm;
+      const r = gap(fallSpeed(s, true)) / gap(fallSpeed(s - 1, true));
+      expect(r).toBeGreaterThan(0.88);
+      expect(r).toBeLessThan(0.96);
+    }
   });
   it('falling games: notes and triads land on the keys in view, never the same twice in a row', () => {
     for (const id of ['l1-game-fall', 'l2-game-fall']) {

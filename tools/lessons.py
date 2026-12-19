@@ -600,7 +600,7 @@ L4['levels'] += [
 ]
 
 # Lessons 5 and 11: Chord Rush in Easy / Medium / Hard (his call): the chords that belong to the keys covered.
-# Easy = the keys of F, G and D; Medium adds B♭, E and A; Hard adds E♭, A♭, D♭ and B. No Name it here (his call).
+# Easy = the keys of F, G and D; Medium adds B♭, E and A; Hard adds E♭, A♭, D♭ and B (see TIER_MOVES for his swaps). No Name it here (his call).
 MAJOR_KEYS = {  # I ii iii IV V vi (vii° left out: these lessons are major and minor chords and 7ths)
     'F': ['F', 'Gm', 'Am', 'Bb', 'C', 'Dm'], 'G': ['G', 'Am', 'Bm', 'C', 'D', 'Em'], 'D': ['D', 'Em', 'F#m', 'G', 'A', 'Bm'],
     'Bb': ['Bb', 'Cm', 'Dm', 'Eb', 'F', 'Gm'], 'E': ['E', 'F#m', 'G#m', 'A', 'B', 'C#m'], 'A': ['A', 'Bm', 'C#m', 'D', 'E', 'F#m'],
@@ -618,15 +618,26 @@ def tier_chords(keys, sevenths=False):
             if name not in out:
                 out.append(name)
     return out
+# His round: G♯m and C♯m are Hard only; Fm, A♭ and D♭ come in at Medium (both Chord Rush and 7th Rush).
+TIER_MOVES = {'med': (['G#m', 'C#m'], ['Fm', 'Ab', 'Db'])}
+SEVENTH_OF = {'Fm': 'Fm7', 'Ab': 'Abmaj7', 'Db': 'Dbmaj7', 'G#m': 'G#m7', 'C#m': 'C#m7'}  # ii / IV / IV / iii / iii
+def tier_set(tid, keys, sevenths=False):
+    ch = tier_chords(keys, sevenths)
+    drop, add = TIER_MOVES.get(tid, ([], []))
+    f = (lambda c: SEVENTH_OF[c]) if sevenths else (lambda c: c)
+    return [c for c in ch if c not in [f(x) for x in drop]] + [f(x) for x in add if f(x) not in ch]
+# The blurbs say how many black piano keys to expect, not a list of keys (his call).
+TIER_WORDS = {'easy': 'Chords on mostly white piano keys', 'med': 'Chords with more black keys', 'hard': 'Chords with lots of black keys'}
+TIER_WORDS7 = {k: v.replace('Chords', '7th chords') for k, v in TIER_WORDS.items()}
 def rush_set(pre, what, sevenths):
     out = []
     for tid, tname, keys in TIERS:
-        ch = tier_chords(keys, sevenths)
-        ks = ', '.join(fx(k) for k in keys)
+        ch = tier_set(tid, keys, sevenths)
+        w = (TIER_WORDS7 if sevenths else TIER_WORDS)[tid]
         out += [
-            game_level(f'{pre}-game-{tid}-play', f'{what}: Play it · {tname}', f'Chords from the keys of {ks}. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!', 'play', 'c',
+            game_level(f'{pre}-game-{tid}-play', f'{what}: Play it · {tname}', f'{w}. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!', 'play', 'c',
                        build(ch, text='{}')),
-            game_level(f'{pre}-game-{tid}-fall', f'{what}: Falling · {tname}', f'Chords from the keys of {ks} fall onto the line with the beat. Play each one as it lands!', 'fall', 'c',
+            game_level(f'{pre}-game-{tid}-fall', f'{what}: Falling · {tname}', f'{w} fall onto the line with the beat. Play each one as it lands!', 'fall', 'c',
                        build(ch, text='{}')),
         ]
     return out
@@ -640,7 +651,7 @@ L5['levels'] += rush_set('l5', 'Chord Rush', False) + [
     speed_game('l5-speed-game', 'Speed Round', 'Play as many major and minor chords as you can in 60 seconds. Skip one if you get stuck.', SPEED, 40),
 ]
 L8['levels'] += rush_set('l8', '7th Rush', True) + [
-    speed_game(f'l8-speed-{tid}', f'Speed Round · {tname}', f'Play as many 7th chords from the keys of {", ".join(fx(k) for k in keys)} as you can in 60 seconds. Skip one if you get stuck.', tier_chords(keys, True), 30)
+    speed_game(f'l8-speed-{tid}', f'Speed Round · {tname}', f'{TIER_WORDS7[tid]}: play as many as you can in 60 seconds. Skip one if you get stuck.', tier_set(tid, keys, True), 30)
     for tid, tname, keys in TIERS
 ]
 

@@ -27,9 +27,21 @@ import { GameOver, gameDrums, preloadGameKits, GameOverStage, HighLine, LEAD_S, 
 /** Beats in each stretch at one speed. */
 export const SEGMENT_BEATS = 16;
 const COUNT_IN = 4;
-/** Each speed: tempo, and beats between notes. Notes go 4 -> 2 -> 1 beats, triads 4 -> 2; then +8 BPM each speed. */
+/** Each speed: tempo, and beats between notes. Notes go 4 -> 2 -> 1 beats, then +8 BPM each speed.
+ *  Chords (his round: 7th Rush went from whole notes straight to half notes, twice as fast at once, and was far too
+ *  hard): the time between chords shrinks a little every stretch (x CHORD_STEP). Whole notes with the tempo going up,
+ *  then half notes from a slower tempo (no jump in the time between chords), going up again. */
+export const CHORD_STEP = 0.92;
+/** The falling chord games' name column (px) at the left of the falling blocks and the piano: the chord names ride down
+ *  it on their dashed lines instead of covering the low C (his idea). */
+export const CHORD_GUTTER = 56;
 export function fallSpeed(s: number, chords: boolean): { bpm: number; every: number } {
-  const busy = chords ? [4, 2] : [4, 2, 1];
+  if (chords) {
+    const gap = (240 / 72) * CHORD_STEP ** s; // seconds between chords: 4 beats at 72 BPM, then shorter
+    const every = 240 / gap <= 120 ? 4 : 2;
+    return { bpm: Math.round((every * 60) / gap), every };
+  }
+  const busy = [4, 2, 1];
   if (s < busy.length) return { bpm: 72, every: busy[s] };
   return { bpm: 72 + 8 * (s - busy.length + 1), every: busy[busy.length - 1] };
 }
@@ -69,7 +81,8 @@ export function buildSegment(prompts: Prompt[], every: number, tempo: number, vi
       const notes = voicing(c, 0, root);
       const d = degrees.find((x) => x.chord.root === c.root);
       hits.push({ beat, dur: every, notes, pcs: chordPcs(c), kind: 'chord', bar: i, chordPcs: chordPcs(c), names: spellChord(c) });
-      bars.push({ bar: i, beat, symbol: chordName(c), numeral: d?.numeral ?? '', color: d?.color ?? pitchColor(c.root) });
+      // No numerals (his call): these chords aren't all in C, so C major numerals were wrong or confusing.
+      bars.push({ bar: i, beat, symbol: chordName(c), numeral: '', color: d?.color ?? pitchColor(c.root) });
       prev = p.chord;
     } else {
       const want = pcOf(p.answer?.[0] ?? 'C') ?? 0;
@@ -255,7 +268,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
       <div className="relative h-full w-full" data-testid="fall-run">
         <div className="absolute inset-y-0 left-[2px] right-[2px]">
           {/* Drawn on the grading clock (latency taken off presses), like the timed levels. */}
-          <Waterfall timeline={timeline} tempo={timeline.tempo} startAt={startAt === null ? null : startAt + ctx.latency} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" results={results} />
+          <Waterfall timeline={timeline} tempo={timeline.tempo} startAt={startAt === null ? null : startAt + ctx.latency} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" results={results} gutter={chords ? CHORD_GUTTER : 0} />
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-2 flex items-start justify-between gap-3 px-3">
           <div className="flex flex-col gap-1 rounded-lg bg-fall/85 px-3 py-1.5">

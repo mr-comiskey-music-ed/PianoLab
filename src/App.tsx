@@ -882,6 +882,7 @@ export default function App() {
           )}
           <div className={`flex shrink-0 ${phone ? 'h-[36vh]' : teacher ? (teacherBoard ? 'min-h-[140px] max-h-[320px] flex-1' : 'h-[clamp(180px,34vh,320px)]') : 'h-[clamp(150px,24vh,210px)]'}`}>
             <div className="wood-v w-3 rounded-bl-lg" />
+            {!!parts.gutter && <div className="shrink-0 bg-wal3" style={{ width: parts.gutter }} />}
             <div className="min-w-0 flex-1 bg-wal3 pt-1">
               <Piano
                 start={viewStart}

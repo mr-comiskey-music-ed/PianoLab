@@ -88,6 +88,8 @@ export interface ModeParts {
   strip?: boolean;
   /** Keys that get a label even when labels are off (the note the app is demoing). */
   forceLabel?: Set<number>;
+  /** px of empty space at the piano's left, lining the keys up with a Waterfall name column (falling chord games). */
+  gutter?: number;
   marks?: Map<number, KeyMark>;
   /** Words on particular keys (Learn: Root / 3rd / 5th). */
   keyText?: Map<number, string>;
