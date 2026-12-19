@@ -112,8 +112,9 @@ Drills are the means; students making music is the goal.
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes
   helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band), game (`GameLevel.tsx`: Note Rush /
-  Chord Rush in Lessons 1-2, `game` play/name; a prompt on beat 1 every 2 bars over a drums-only groove, a Level (faster)
-  every 4 prompts, 3 lives (+1 every 5 levels), one answer per prompt (a wrong one = a miss; Play it shows the answer), 5 right in a row x2;
+  Chord Rush in Lessons 1-2, `game` play/name; a prompt on beat 1 every 2 bars over a drums-only groove (`gameDrums`: rock,
+  house, disco, funk, pop in turn, a new one each level/stretch, each game starting on its own), a Level (faster) every 4 prompts
+  (the last one answered = next level at the next bar line, `turnEnd`), fixed-size Stage boxes (nothing moves), 3 lives (+1 every 5 levels), one answer per prompt (a wrong one = a miss; Play it shows the answer), 5 right in a row x2;
   points not percent, raw always 100, pass 0 unless an assignment sets a target; out of % averages; batch leaderboards).
   `game: 'fall'` (`FallGame.tsx`, Note Rush / Chord Rush: Falling): Waterfall blocks over the same groove, 16-beat stretches
   getting busier then faster, health meter, streak multiplier, Perfect streak (5 Perfects = x2); test hook `window.__fall`.

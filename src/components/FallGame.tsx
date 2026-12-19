@@ -12,7 +12,7 @@ import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
 import { grooveLevel } from './PlayLevel';
 import { Waterfall } from './Waterfall';
-import { DRUMS, GameOver, GameOverStage, HighLine, LEAD_S, LevelCard, NextGame, STREAK } from './GameLevel';
+import { GameOver, gameDrums, preloadGameKits, GameOverStage, HighLine, LEAD_S, LevelCard, NextGame, STREAK } from './GameLevel';
 
 /**
  * Note Rush: Falling / Chord Rush: Falling (his request: a Guitar Hero style version of the games, for reps). Notes or
@@ -164,8 +164,9 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
   const startSegment = (s: number) => {
     const sp = fallSpeed(s, chords);
     const gr = Groove.get();
-    gr.setLevel(grooveLevel('pop'));
-    const beat1 = gr.startGroove(DRUMS, sp.bpm, [0], LEAD_S, -COUNT_IN);
+    const drums = gameDrums(level.id, s);
+    gr.setLevel(grooveLevel(drums.id));
+    const beat1 = gr.startGroove(drums, sp.bpm, [0], LEAD_S, -COUNT_IN);
     const tl = buildSegment(level.prompts, sp.every, sp.bpm, viewRef.current, g.current.last);
     g.current.last = tl.last;
     const bm = beatMs(sp.bpm);
@@ -221,7 +222,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     stop();
     ctx.stopMetronome();
     void ctx.engine.unlock();
-    Groove.preloadKit(DRUMS.kit);
+    preloadGameKits();
     Object.assign(g.current, { score: 0, health: HEALTH_START, streak: 0, perfects: 0, right: 0, last: undefined });
     setHud({ score: 0, health: HEALTH_START, streak: 0, perfects: 0 });
     setPop(null);

@@ -1083,3 +1083,13 @@ About page; no composition rubric):
 - Falling games rescaled (his call): he thought 50,000 felt like the top under the old points, so every falling-game
   hit is now worth 0.3 of before (Perfect 30, Good 24, Early/Late 15 base) and all games share the same emoji tiers
   (🤯 = 15,000). Falling-game high scores from before this change (his own testing only) look about 3x too big.
+
+## Games round 4 (his Chromebook test)
+- Nothing on the Note Rush / Chord Rush Stage moves any more: the prompt, ✓/✗, time bar and Level card share one
+  fixed-size box; the streak badge always takes its space (hidden until the streak); the message line is one fixed line.
+  Checked in the browser: every element stayed at the same height all game.
+- Answering a level's last prompt no longer waits out its 2 bars: the next level's card shows at once ("Level 2 ·
+  ✓ +149 · Faster!") and the new count-in starts at the next bar line (`turnEnd`). Other prompts keep their 2 bars
+  so beat 1 stays predictable.
+- Drums (his call): straight grooves that hold up at any tempo, no reggaeton/hip hop/swing. Rock, House, Disco, Funk,
+  Pop in turn, a new one each level (falling games: each stretch); each of the 6 games starts on a different one.

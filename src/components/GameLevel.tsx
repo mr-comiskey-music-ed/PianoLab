@@ -41,7 +41,16 @@ const COUNT_IN = 4;
 const GOT_MS = 800;
 
 /** Drums only (no bass, so nothing clashes with the notes asked for): Pop's beat. */
-export const DRUMS: GrooveStyle = { ...(GROOVES.find((g) => g.id === 'pop') ?? GROOVES[0]), id: 'game', bass: [] };
+/** The games' drum grooves (his pick: straight ones that work at any tempo; no reggaeton, hip hop or swing), drums only.
+ *  Each level (or falling-game stretch) moves on to the next one; each game starts on a different one. */
+export const GAME_GROOVES = ['rock', 'house', 'disco', 'funk', 'pop'];
+const GAME_ORDER = ['l1-game-play', 'l1-game-name', 'l1-game-fall', 'l2-game-play', 'l2-game-name', 'l2-game-fall'];
+export function gameDrums(levelId: string, n: number): GrooveStyle {
+  const id = GAME_GROOVES[(Math.max(0, GAME_ORDER.indexOf(levelId)) + n) % GAME_GROOVES.length];
+  return { ...(GROOVES.find((g) => g.id === id) ?? GROOVES[0]), bass: [] };
+}
+/** Load every kit the games use (only once a game starts). */
+export const preloadGameKits = () => new Set(GAME_GROOVES.map((id) => GROOVES.find((g) => g.id === id)?.kit)).forEach((k) => Groove.preloadKit(k));
 
 type Phase = 'idle' | 'count' | 'run' | 'over';
 interface Turn {
@@ -56,6 +65,16 @@ interface Turn {
   state: 'open' | 'right' | 'wrong';
   /** Points this prompt earned. */
   got?: number;
+  /** The level's last prompt: once answered, the next level starts at the next bar line (no waiting out the 2 bars). */
+  last?: boolean;
+  /** When it was answered (performance.now() ms). */
+  at?: number;
+}
+
+/** When a turn is over: the end of its 2 bars, or for a level's answered last prompt, the next bar line after the answer. */
+export function turnEnd(t: Pick<Turn, 'from' | 'to' | 'last' | 'at'>, barMs: number): number {
+  if (!t.last || t.at === undefined) return t.to;
+  return Math.min(t.to, t.from + Math.max(1, Math.ceil((t.at - t.from) / barMs)) * barMs);
 }
 export interface GameOver {
   score: number;
@@ -179,8 +198,9 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
   const startLevel = (n: number) => {
     const st = g.current;
     const gr = Groove.get();
-    gr.setLevel(grooveLevel('pop'));
-    const beat1 = gr.startGroove(DRUMS, levelBpm(n), [0], LEAD_S, -COUNT_IN);
+    const drums = gameDrums(level.id, n);
+    gr.setLevel(grooveLevel(drums.id));
+    const beat1 = gr.startGroove(drums, levelBpm(n), [0], LEAD_S, -COUNT_IN);
     // A bonus life every 5 levels (never more than 3).
     const extra = n > 0 && n % BONUS_EVERY === 0 && st.lives < LIVES;
     if (extra) {
@@ -200,7 +220,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     const from = g.current.beat1 + k * windowMs(n);
     const last = g.current.turn;
     const prompt = pick(level.prompts, last?.prompt);
-    setT({ prompt, keys: name ? keysFor(prompt, viewRef.current, last?.keys ?? []) : [], from, to: from + windowMs(n), delay: Math.min(0, from - performance.now()), state: 'open' });
+    setT({ prompt, keys: name ? keysFor(prompt, viewRef.current, last?.keys ?? []) : [], from, to: from + windowMs(n), delay: Math.min(0, from - performance.now()), state: 'open', last: k === PER_LEVEL - 1 });
     setShowGot(false);
   };
 
@@ -225,12 +245,14 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     setStreak(0);
     setMsg(text);
     const now = performance.now();
-    const hold = Math.min(900, beatMs(levelBpm(st.lv)) * 1.5);
-    st.msgUntil = Math.max(t.to, now) + hold;
+    const bm = beatMs(levelBpm(st.lv));
+    const hold = Math.min(900, bm * 1.5);
+    const until = Math.max(turnEnd({ ...t, at: now }, 4 * bm), now);
+    st.msgUntil = until + hold;
     if (!name) {
       // Play it: the answer lights up (with its name) as the next prompt comes up.
       setReveal(answerKeys(t.prompt, viewRef.current));
-      st.revealUntil = Math.max(t.to, now) + hold;
+      st.revealUntil = until + hold;
     }
     if (st.lives <= 0) end();
   };
@@ -266,7 +288,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     if (!t) return;
     // Losing the last life: end a moment before the next beat 1, so its kick doesn't sound after the game ends.
     const early = t.state === 'open' && st.lives === 1 ? ctx.engine.outputDelayMs() + 50 : 0;
-    if (now < t.to - early) return;
+    if (now < turnEnd(t, 4 * bm) - early) return;
     if (t.state === 'open') {
       setT({ ...t, state: 'wrong' });
       miss(t, `Time! That was ${answerName(t.prompt)}.`);
@@ -281,7 +303,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     stop();
     ctx.stopMetronome();
     void ctx.engine.unlock();
-    Groove.preloadKit(DRUMS.kit);
+    preloadGameKits();
     Object.assign(g.current, { lives: LIVES, score: 0, right: 0, streak: 0, turn: null, beat: -1, revealUntil: 0, msgUntil: 0 });
     setLives(LIVES);
     setScore(0);
@@ -306,13 +328,13 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
       st.streak += 1;
       setScore(st.score);
       setStreak(st.streak);
-      setT({ ...t, state: 'right', got });
+      setT({ ...t, state: 'right', got, at: now });
       setShowGot(true);
       window.clearTimeout(gotTimer.current);
       gotTimer.current = window.setTimeout(() => setShowGot(false), GOT_MS);
       return;
     }
-    setT({ ...t, state: 'wrong' });
+    setT({ ...t, state: 'wrong', at: now });
     miss(t, wrongText);
   };
 
@@ -371,23 +393,27 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
             <span className="h text-[22px] text-panel" data-testid="game-points">
               {points(score)}
             </span>
-            {hot && (
-              <span className="pop h rounded-md bg-[#cfe3b4] px-2 text-[14px] text-good" data-testid="game-streak">
-                {streak} in a row · ×2
-              </span>
-            )}
+            {/* Always in place (hidden until the streak), so nothing on the Stage shifts when it shows. */}
+            <span className={`h min-w-[118px] rounded-md px-2 text-[14px] ${hot ? 'pop bg-[#cfe3b4] text-good' : 'invisible'}`} data-testid={hot ? 'game-streak' : undefined}>
+              {streak} in a row · ×2
+            </span>
           </div>
           <HighLine score={score} high={opts.highScore} />
           {dots}
         </Col>
         <Col phone={ctx.phone} className="min-w-[40%]">
+          {/* A fixed-size box: the prompt, the ✓/✗, the time bar and the Level card all fit it, so nothing moves. */}
+          <div className="flex h-[100px] flex-col items-center justify-center gap-2">
           {phase === 'count' || !t ? (
             <LevelCard level={lv + 1} sub={bonus ? '+♥ Bonus life!' : lv === 0 ? 'Get ready…' : 'Faster!'} />
+          ) : t.last && t.state !== 'open' ? (
+            // The level's last prompt answered: straight on to the next level's card.
+            <LevelCard level={lv + 2} sub={t.state === 'right' ? `✓ +${t.got} · Faster!` : 'Faster!'} />
           ) : (
             <>
               <div
                 key={`${t.from}-${t.state === 'right' && showGot}`}
-                className={`pop h leading-tight ${t.state === 'right' && showGot ? 'text-[56px] text-[#cfe3b4]' : t.state === 'right' ? 'text-[22px] text-[#cfe3b4]' : t.state === 'wrong' ? 'text-[30px] text-[#f0c4bf]' : name ? 'text-[30px] text-panel' : 'text-[56px] text-panel'}`}
+                className={`pop h flex h-[70px] items-center leading-none ${t.state === 'right' && showGot ? 'text-[56px] text-[#cfe3b4]' : t.state === 'right' ? 'text-[22px] text-[#cfe3b4]' : t.state === 'wrong' ? 'text-[30px] text-[#f0c4bf]' : name ? 'text-[30px] text-panel' : 'text-[56px] text-panel'}`}
                 data-testid="game-prompt"
               >
                 {t.state === 'right'
@@ -409,7 +435,8 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
               </div>
             </>
           )}
-          <div className={`min-h-[28px] rounded-lg px-3 py-0.5 text-[15px] ${msg ? 'bg-[#f0c4bf] text-[#7a2420]' : 'text-transparent'}`} data-testid="game-msg">
+          </div>
+          <div className={`h-[28px] max-w-full truncate rounded-lg px-3 py-0.5 text-[15px] ${msg ? 'bg-[#f0c4bf] text-[#7a2420]' : 'text-transparent'}`} data-testid="game-msg">
             {msg || '.'}
           </div>
         </Col>

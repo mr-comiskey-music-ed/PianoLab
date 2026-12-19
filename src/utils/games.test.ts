@@ -124,3 +124,30 @@ describe('score emoji and tunes', () => {
     }
   });
 });
+
+describe('level end', () => {
+  it("the level's last prompt answered: next level at the next bar line", async () => {
+    const { turnEnd } = await import('../components/GameLevel');
+    const t = { from: 1000, to: 5000, last: true };
+    expect(turnEnd({ ...t }, 2000)).toBe(5000); // not answered: the full 2 bars
+    expect(turnEnd({ ...t, at: 1500 }, 2000)).toBe(3000); // answered in bar 1: on at bar 2
+    expect(turnEnd({ ...t, at: 3500 }, 2000)).toBe(5000);
+    expect(turnEnd({ ...t, last: false, at: 1500 }, 2000)).toBe(5000); // other prompts keep their 2 bars
+  });
+});
+
+describe('game grooves', () => {
+  it('straight grooves only, a new one each level, each game starting on its own', async () => {
+    const { gameDrums, GAME_GROOVES } = await import('../components/GameLevel');
+    expect(GAME_GROOVES).toEqual(['rock', 'house', 'disco', 'funk', 'pop']);
+    expect(gameDrums('l1-game-play', 0).id).toBe('rock');
+    expect(gameDrums('l1-game-play', 1).id).toBe('house');
+    expect(gameDrums('l1-game-name', 0).id).toBe('house');
+    expect(gameDrums('l2-game-fall', 0).id).toBe('rock');
+    for (let n = 0; n < 10; n++) {
+      const d = gameDrums('l2-game-play', n);
+      expect(d.bass).toEqual([]);
+      expect(d.swing ?? 0).toBe(0);
+    }
+  });
+});
