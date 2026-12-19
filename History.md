@@ -1049,3 +1049,21 @@ About page; no composition rubric):
 - Health starts at 60/100: Perfect +5, Good +4, Early/Late +2, miss or wrong notes -15; empty = game over. Points:
   Perfect 100 / Good 80 / Early-Late 50, x(1 + 0.25 x speed), times a streak multiplier (x2 after 8 in a row, up to x4).
   Same high scores, codes, leaderboards and target scores as the other games.
+
+## Games round 2 (his Chromebook test)
+- Wording: "beat 1", not "on 1" (blurbs: "pops up on beat 1 ... before the next one comes on beat 1, 2 bars later").
+- Note Rush / Chord Rush: every prompt gets 2 bars (his call), and the time bar empties smoothly over them and runs out
+  exactly when answers stop counting (answers after it used to count until the next 40 ms poll). Levels change the
+  tempo only: 70, 85, 100, 115, then +12 BPM. "Level N" badge always showing, and a "Level N" card in the bar of
+  clicks between levels ("Get ready…", "Faster!", "+♥ Bonus life!"). 8 beat dots (2 bars) instead of 4.
+- The big "✓ +points" shows for 0.8 s, then "✓ Next one on beat 1…".
+- Play it: one answer per prompt (his call: a miss is a miss). A wrong note or triad loses the prompt (a life); after a
+  miss (wrong or out of time) the right answer lights up on the piano with its name as the next prompt comes up.
+- Extra game feel (his ask for ideas): 5 right in a row = double points until a miss; a bonus life every 5 levels (up to
+  3); a live "High score N" line that turns into "★ New high score!" once beaten; game over offers "Next game: …" (the
+  lesson's next game).
+- Falling games: "Level N" badge and card ("Busier!" / "Faster!"); Perfect streak (his request): 5 Perfects in a row
+  shows "Perfect streak!" and doubles a Perfect's points (on top of the x2-x4 hit streak) until a hit isn't Perfect.
+- Groove holdover (his report): `Groove.stop()` shut the gate but opened it again by itself after the look-ahead, so
+  the ringing tail of drums already lined up came through. Now the gate stays shut until the next groove, track or drum
+  hit opens it. The prompt games also end a moment before the next beat 1 when the last life goes (no extra kick).

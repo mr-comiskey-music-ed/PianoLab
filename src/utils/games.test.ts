@@ -4,7 +4,7 @@ import { applyAssignment, decodeAssignment, encodeAssignment } from './assignmen
 import { ALL_LESSONS, ALL_LEVELS, leaderboards, parseBatch } from './batch';
 import { bestByLevel, points, resultPassed } from './grading';
 import { cleanSnapshot, mergeWork } from './autosave';
-import { LIVES, PER_SPEED, promptPoints, speedAt } from '../components/GameLevel';
+import { LIVES, PER_LEVEL, PROMPT_BARS, answerKeys, levelBpm, promptPoints } from '../components/GameLevel';
 import { HEALTH_START, SEGMENT_BEATS, buildSegment, fallPoints, fallSpeed, multiplier, nextHealth } from '../components/FallGame';
 
 const known = ALL_LEVELS.map((l) => l.id);
@@ -19,15 +19,21 @@ describe('Note Rush / Chord Rush', () => {
     expect(game('l1-game-name').labels).toBe('off');
     expect(game('l2-game-name').labels).toBe('off');
   });
-  it('speeds up and scores more at higher speeds and for quicker answers', () => {
+  it('gives 2 bars per prompt, faster every level, and scores more for higher levels, quick answers and streaks', () => {
     expect(LIVES).toBe(3);
-    expect(PER_SPEED).toBeGreaterThan(1);
-    const ms = (s: number) => (speedAt(s).bars * 4 * 60000) / speedAt(s).bpm;
-    for (let s = 1; s < 20; s++) expect(ms(s)).toBeLessThan(ms(s - 1));
+    expect(PER_LEVEL).toBeGreaterThan(1);
+    expect(PROMPT_BARS).toBe(2);
+    for (let lv = 1; lv < 20; lv++) expect(levelBpm(lv)).toBeGreaterThan(levelBpm(lv - 1));
+    expect(levelBpm(0)).toBe(70);
     expect(promptPoints(0, 0)).toBe(100);
     expect(promptPoints(0, 1)).toBe(150);
+    expect(promptPoints(0, 1, 5)).toBe(300);
     expect(promptPoints(4, 0.5)).toBeGreaterThan(promptPoints(0, 1));
     expect(points(12450)).toBe('12,450');
+  });
+  it('shows the right answer on the piano keys in view after a miss', () => {
+    expect(answerKeys({ text: 'Play G', answer: ['G'] }, 48)).toEqual([67]);
+    expect(answerKeys({ text: 'Am', chord: 'Am' }, 48)).toEqual([57, 60, 64]);
   });
   it('keeps the score in the code (older codes still decode)', async () => {
     const code = await encodeSubmission({ name: 'Ana', assignment: 'open', timestamp: 1_760_000_000_000, learnDone: false, results: [{ levelId: 'l1-game-play', raw: 100, labels: 'c', at: 0, score: 4350 }, { levelId: 'l1-find-fc', raw: 90, labels: 'all', at: 0 }] });
@@ -89,5 +95,8 @@ describe('Note Rush / Chord Rush', () => {
     expect([0, 7, 8, 16, 24, 99].map(multiplier)).toEqual([1, 1, 2, 3, 4, 4]);
     expect(fallPoints('perfect', 0, 0)).toBe(100);
     expect(fallPoints('good', 4, 8)).toBe(320);
+    // A Perfect streak (5 Perfects in a row) doubles a Perfect's points.
+    expect(fallPoints('perfect', 0, 4, 4)).toBe(100);
+    expect(fallPoints('perfect', 0, 4, 5)).toBe(200);
   });
 });

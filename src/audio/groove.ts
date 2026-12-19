@@ -168,6 +168,8 @@ export class Groove {
   private playerUrl = '';
   private timer = 0;
   private running = false;
+  /** Stop shut the gate; the next groove, track or drum hit opens it. */
+  private closed = false;
   /** Audio-clock time of the first downbeat, and seconds per beat. */
   private t0 = 0;
   private spb = 0.75;
@@ -241,6 +243,7 @@ export class Groove {
 
   /** One drum hit from a MIDI file (General MIDI drum notes) at an audio-clock time: a MIDI track's band. */
   drumHit(note: number, time: number, vel = 0.8) {
+    if (this.closed) this.openGate(time);
     try {
       this.loadKit(this.kitId);
       if (note === 35 || note === 36) this.hit('kick', time, vel);
@@ -385,6 +388,7 @@ export class Groove {
 
   /** Open the gate again just before the next run's first sound (anything left over from the last run stays silent). */
   private openGate(at: number) {
+    this.closed = false;
     const g = this.gate.gain;
     g.cancelScheduledValues(0);
     g.setValueAtTime(0, Tone.getContext().currentTime);
@@ -394,10 +398,12 @@ export class Groove {
   stop() {
     this.running = false;
     window.clearTimeout(this.timer);
+    // The gate stays shut until the next thing plays (it opens itself then). It used to open again by itself after the
+    // look-ahead, and the ringing tail of drums already lined up came through: a beat played on after Stop (his report).
     const g = this.gate.gain;
     g.cancelScheduledValues(0);
     g.setValueAtTime(0, Tone.getContext().currentTime);
-    g.setValueAtTime(1, Tone.getContext().currentTime + LOOKAHEAD + 0.1);
+    this.closed = true;
     try {
       this.player?.stop();
     } catch {

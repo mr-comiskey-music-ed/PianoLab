@@ -594,7 +594,11 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   const isSong = selLevel.type === 'song';
   // Note Rush / Chord Rush (GameLevel.tsx): scored in points; the high score stays in this browser, the best goes in the code.
   const [highs, setHighs] = useState<Record<string, number>>(() => loadHighScores());
+  // "Next game" on the game over screen: the lesson's next game (round to the first after the last).
+  const games = levels.filter((l) => l.type === 'game' && !l.unlisted);
+  const nextGame = games.length > 1 ? games[(games.findIndex((l) => l.id === selLevel.id) + 1) % games.length] : undefined;
   const gameOpts = {
+    next: nextGame ? { title: nextGame.title, go: () => setSelected(nextGame.id) } : undefined,
     highScore: highs[selLevel.id] ?? 0,
     onFinish: ({ score }: { score: number }) => {
       saveHighScore(selLevel.id, score);
@@ -1049,6 +1053,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     wide: isSong,
     navLabel: `Level ${Math.max(0, levels.filter((l) => !l.unlisted).findIndex((l) => l.id === selLevel.id || `${l.id}-piano` === selLevel.id)) + 1}`,
     lit,
+    // A missed Play it prompt: its answer lit with its name on the piano for a moment.
+    forceLabel: isGame ? game.forceLabel : undefined,
     marks,
     // Smooth Mover, 2nd try on: "Keep" on the lit chord's notes that the next chord shares.
     keyText:

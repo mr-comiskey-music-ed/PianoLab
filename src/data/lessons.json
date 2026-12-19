@@ -560,7 +560,7 @@
         {
           "id": "l1-game-play",
           "title": "Note Rush: Play it",
-          "blurb": "A note name pops up on every 1. Play it before the next 1!",
+          "blurb": "A note name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -615,7 +615,7 @@
         {
           "id": "l1-game-name",
           "title": "Note Rush: Name it",
-          "blurb": "A piano key lights up on every 1. Name it before the next 1!",
+          "blurb": "A piano key lights up on beat 1. Name it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -1227,7 +1227,7 @@
         {
           "id": "l2-game-play",
           "title": "Chord Rush: Play it",
-          "blurb": "A triad name pops up on every 1. Play it before the next 1!",
+          "blurb": "A triad name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,
@@ -1264,7 +1264,7 @@
         {
           "id": "l2-game-name",
           "title": "Chord Rush: Name it",
-          "blurb": "A triad lights up on every 1. Name it before the next 1!",
+          "blurb": "A triad lights up on beat 1. Name it before the next one comes on beat 1, 2 bars later!",
           "type": "game",
           "octave": "any",
           "pass": 0,

@@ -12,15 +12,16 @@ import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
 import { grooveLevel } from './PlayLevel';
 import { Waterfall } from './Waterfall';
-import { DRUMS, GameOver, GameOverStage, LEAD_S } from './GameLevel';
+import { DRUMS, GameOver, GameOverStage, HighLine, LEAD_S, LevelCard, NextGame, STREAK } from './GameLevel';
 
 /**
  * Note Rush: Falling / Chord Rush: Falling (his request: a Guitar Hero style version of the games, for reps). Notes or
  * triads fall onto the line over the drums-only groove, with their names on the blocks. Every 4 bars it gets busier
  * (a note every bar, then every 2 beats, then every beat; triads stop at every 2 beats), then faster, with a bar of
- * clicks ("Faster!") in between. A health meter: hits fill it, misses (and wrong notes) drain it; empty = game over.
- * Points per hit by timing (Perfect / Good / Early-Late), more at higher speeds, times a streak multiplier (x2 after 8 in
- * a row, up to x4). Scored like the other games: the best score goes in the code and the class leaderboard.
+ * clicks and a "Level N" card in between. A health meter: hits fill it, misses (and wrong notes) drain it; empty = game
+ * over. Points per hit by timing (Perfect / Good / Early-Late), more at higher levels, times a streak multiplier (x2
+ * after 8 in a row, up to x4), and doubled again on a Perfect streak (5 Perfects in a row, his request) until a hit
+ * isn't Perfect. Scored like the other games: the best score goes in the code and the class leaderboard.
  */
 
 /** Beats in each stretch at one speed. */
@@ -38,7 +39,9 @@ const GAIN: Record<HitStatus, number> = { perfect: 5, good: 4, off: 2, miss: -15
 const BASE: Record<HitStatus, number> = { perfect: 100, good: 80, off: 50, miss: 0 };
 /** The streak multiplier: x1, then x2 after 8 in a row, x3 after 16, x4 after 24. */
 export const multiplier = (streak: number) => Math.min(4, 1 + Math.floor(streak / 8));
-export const fallPoints = (status: HitStatus, speed: number, streak: number) => Math.round(BASE[status] * (1 + 0.25 * speed)) * multiplier(streak);
+/** `perfects`: Perfects in a row, this hit included; from the 5th on, the points double. */
+export const fallPoints = (status: HitStatus, speed: number, streak: number, perfects = 0) =>
+  Math.round(BASE[status] * (1 + 0.25 * speed)) * multiplier(streak) * (status === 'perfect' && perfects >= STREAK ? 2 : 1);
 /** Health after a hit (wrong notes count as a miss). */
 export const nextHealth = (h: number, r: Pick<HitResult, 'status' | 'notesRight'>) => Math.max(0, Math.min(HEALTH_MAX, h + GAIN[r.notesRight ? r.status : 'miss']));
 
@@ -78,7 +81,7 @@ export function buildSegment(prompts: Prompt[], every: number, tempo: number, vi
 
 type Phase = 'idle' | 'count' | 'run' | 'over';
 
-export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: number; onFinish: (g: GameOver) => void }) {
+export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: number; onFinish: (g: GameOver) => void; next?: NextGame }) {
   const isFall = level.type === 'game' && level.game === 'fall';
   const chords = level.prompts.some((p) => p.chord);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -86,12 +89,12 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
   const [timeline, setTimeline] = useState<Timeline | null>(null);
   const [startAt, setStartAt] = useState<number | null>(null);
   const [results, setResults] = useState<(HitResult | undefined)[]>([]);
-  const [hud, setHud] = useState({ score: 0, health: HEALTH_START, streak: 0 });
+  const [hud, setHud] = useState({ score: 0, health: HEALTH_START, streak: 0, perfects: 0 });
   const [pop, setPop] = useState<{ text: string; good: boolean; id: number } | null>(null);
   const [litNow, setLitNow] = useState<Set<number> | undefined>(undefined);
   const [over, setOver] = useState<(GameOver & { best: boolean }) | null>(null);
   // The game's state lives in refs (the animation loop reads them); React state changes only when something shows.
-  const g = useRef({ phase: 'idle' as Phase, speed: 0, startAt: 0, score: 0, health: HEALTH_START, streak: 0, right: 0, last: '' as string | undefined, timeline: null as Timeline | null });
+  const g = useRef({ phase: 'idle' as Phase, speed: 0, startAt: 0, score: 0, health: HEALTH_START, streak: 0, perfects: 0, right: 0, last: '' as string | undefined, timeline: null as Timeline | null });
   const judge = useRef<TimingJudge | null>(null);
   /** The last stretch's judge, kept until its last notes are judged (a late press for the last note still counts). */
   const prevJudge = useRef<TimingJudge | null>(null);
@@ -129,7 +132,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     stop();
     st.phase = 'over';
     setPhase('over');
-    const result = { score: st.score, speed: st.speed + 1, right: st.right };
+    const result = { score: st.score, level: st.speed + 1, right: st.right };
     setOver({ ...result, best: st.score > highRef.current });
     finishRef.current(result);
   };
@@ -141,11 +144,15 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     const ok = r.notesRight;
     st.health = nextHealth(st.health, r);
     if (ok) {
-      st.score += fallPoints(r.status, st.speed, st.streak);
+      st.perfects = r.status === 'perfect' ? st.perfects + 1 : 0;
+      st.score += fallPoints(r.status, st.speed, st.streak, st.perfects);
       st.streak += 1;
       st.right += 1;
-    } else st.streak = 0;
-    setHud({ score: st.score, health: st.health, streak: st.streak });
+    } else {
+      st.streak = 0;
+      st.perfects = 0;
+    }
+    setHud({ score: st.score, health: st.health, streak: st.streak, perfects: st.perfects });
     const when = r.status === 'perfect' ? 'Perfect!' : r.status === 'good' ? 'Good' : (r.dt ?? 0) < 0 ? 'Early' : 'Late';
     setPop({ text: ok ? when : r.dt === undefined ? 'Miss' : 'Wrong notes', good: ok, id: ++popId.current });
     if (own === judge.current) setResults([...own.results]);
@@ -214,8 +221,8 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     ctx.stopMetronome();
     void ctx.engine.unlock();
     Groove.preloadKit(DRUMS.kit);
-    Object.assign(g.current, { score: 0, health: HEALTH_START, streak: 0, right: 0, last: undefined });
-    setHud({ score: 0, health: HEALTH_START, streak: 0 });
+    Object.assign(g.current, { score: 0, health: HEALTH_START, streak: 0, perfects: 0, right: 0, last: undefined });
+    setHud({ score: 0, health: HEALTH_START, streak: 0, perfects: 0 });
     setPop(null);
     setOver(null);
     startSegment(0);
@@ -234,7 +241,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
   const running = phase === 'count' || phase === 'run';
   let stage;
   if (phase === 'over' && over) {
-    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} what={chords ? 'triads played' : 'notes played'} />;
+    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} what={chords ? 'triads played' : 'notes played'} next={opts.next} />;
   } else if (running && timeline) {
     const mult = multiplier(hud.streak);
     stage = (
@@ -246,7 +253,9 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
         <div className="pointer-events-none absolute inset-x-0 top-2 flex items-start justify-between gap-3 px-3">
           <div className="flex flex-col gap-1 rounded-lg bg-fall/85 px-3 py-1.5">
             <div className="flex items-center gap-3">
-              <span className="h text-[13px] tracking-wide text-brass">Speed {speed + 1}</span>
+              <span className="h rounded-md bg-brass px-2 text-[15px] text-brasstext" data-testid="game-level">
+                Level {speed + 1}
+              </span>
               <span className="h text-[22px] leading-none text-panel" data-testid="game-points">
                 {points(hud.score)}
               </span>
@@ -261,6 +270,13 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
               <div className={`h-full transition-[width] duration-200 ${hud.health <= 25 ? 'bg-[#e0796b]' : 'bg-brass'}`} style={{ width: `${(hud.health / HEALTH_MAX) * 100}%` }} />
             </div>
             <span className="text-[12px] text-line2">{hud.streak > 1 ? `${hud.streak} in a row` : '\u00a0'}</span>
+            <HighLine score={hud.score} high={opts.highScore} />
+            {hud.perfects >= STREAK && (
+              // His request: 5 Perfects in a row = a Perfect streak, double points while it lasts.
+              <span key={hud.perfects === STREAK ? 'on' : 'still'} className="pop h self-start rounded-md bg-[#cfe3b4] px-2 text-[14px] text-good" data-testid="fall-perfect-streak">
+                Perfect streak! {hud.perfects} · ×2
+              </span>
+            )}
           </div>
           {pop && (
             <span key={pop.id} className={`pop h mt-1 rounded-lg px-3 py-1 text-[20px] ${pop.good ? 'bg-[#cfe3b4] text-good' : 'bg-[#f0c4bf] text-[#7a2420]'}`} data-testid="fall-pop">
@@ -279,8 +295,8 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
           </button>
         </div>
         {phase === 'count' && (
-          <div className="pointer-events-none absolute inset-x-0 top-[22%] text-center" data-testid="game-get-ready">
-            <span className="h rounded-lg bg-fall/70 px-4 py-1 text-[30px] text-panel">{speed === 0 ? 'Get ready…' : 'Faster!'}</span>
+          <div className="pointer-events-none absolute inset-x-0 top-[22%] flex justify-center" data-testid="game-get-ready">
+            <LevelCard level={speed + 1} sub={speed === 0 ? 'Get ready…' : fallSpeed(speed, chords).every < fallSpeed(speed - 1, chords).every ? 'Busier!' : 'Faster!'} />
           </div>
         )}
       </div>
@@ -293,7 +309,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
           <div className="h text-[30px] leading-tight text-panel">{level.blurb}</div>
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
-          <div className="text-[15px] text-line2">Hits fill your health bar, misses drain it · it gets busier, then faster · 8 in a row = double points</div>
+          <div className="text-[15px] text-line2">Hits fill your health bar, misses drain it · every level gets busier, then faster · 8 in a row = double points · 5 Perfects in a row = a Perfect streak, double again</div>
           <div className="h text-[18px] text-brass" data-testid="game-best">
             {opts.highScore > 0 ? `Your high score: ${points(opts.highScore)}` : 'No high score yet'}
             {level.target ? ` · Target: ${points(level.target)}` : ''}
@@ -308,5 +324,5 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     );
   }
 
-  return { stage, lit: running ? litNow : undefined, running, begin, stop: () => { stop(); setPhase('idle'); } };
+  return { stage, lit: running ? litNow : undefined, forceLabel: undefined as Set<number> | undefined, running, begin, stop: () => { stop(); setPhase('idle'); } };
 }

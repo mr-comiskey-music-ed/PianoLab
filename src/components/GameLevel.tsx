@@ -12,31 +12,32 @@ import { grooveLevel } from './PlayLevel';
 
 /**
  * Note Rush / Chord Rush (Lessons 1 and 2, his request): a game in the style of Bop It. A groove plays and a new prompt
- * comes up on every 1: "Play G" (play it on the piano) or a lit piano key / triad (tap its name). Answer before the next
- * 1. It starts slow (two bars per prompt) and speeds up every few prompts until you're out of lives. Scored in points,
- * not percent: the faster the speed and the quicker the answer, the more points. High scores are kept in this browser
- * (`pianolab:v1:games`) and the best score goes in the code for the class leaderboard.
+ * comes up on beat 1, every 2 bars: "Play G" (play it on the piano) or a lit piano key / triad (tap its name). Answer
+ * before the bar runs out (the next prompt's beat 1). Every 4 prompts is a new level, faster, with a "Level N" pop-up in
+ * the bar of clicks between. 3 lives (a bonus life every 5 levels); a wrong answer or running out of time loses one.
+ * Scored in points, not percent: higher levels and quicker answers score more, and 5 right in a row doubles the points
+ * until a miss. High scores are kept in this browser (`pianolab:v1:games`); the best score goes in the code for the class
+ * leaderboard.
  */
 
-/** Each speed: tempo and bars per prompt. After the list, every speed is 12 BPM faster (until you lose). */
-const SPEEDS: { bpm: number; bars: number }[] = [
-  { bpm: 70, bars: 2 },
-  { bpm: 84, bars: 2 },
-  { bpm: 72, bars: 1 },
-  { bpm: 84, bars: 1 },
-  { bpm: 96, bars: 1 },
-  { bpm: 108, bars: 1 },
-  { bpm: 120, bars: 1 },
-  { bpm: 132, bars: 1 },
-];
-export const speedAt = (s: number) => SPEEDS[s] ?? { bpm: SPEEDS[SPEEDS.length - 1].bpm + 12 * (s - SPEEDS.length + 1), bars: 1 };
-/** Prompts at each speed before it goes faster. */
-export const PER_SPEED = 4;
+/** Bars to answer each prompt (his call: 2 bars every time; the levels speed up the tempo). */
+export const PROMPT_BARS = 2;
+/** Each level's tempo: 70, 85, 100, 115, then 12 BPM faster each level (until you lose). */
+export const levelBpm = (lv: number) => (lv < 4 ? 70 + 15 * lv : 115 + 12 * (lv - 3));
+/** Prompts in each level. */
+export const PER_LEVEL = 4;
 export const LIVES = 3;
-/** Points for a right answer: more at higher speeds, up to half again for a quick answer (`left` = part of the time left). */
-export const promptPoints = (speed: number, left: number) => Math.round((100 + 50 * speed) * (1 + 0.5 * Math.max(0, Math.min(1, left))));
+/** A bonus life (up to LIVES) at the start of every this-many levels. */
+export const BONUS_EVERY = 5;
+/** Right answers in a row for double points (and, in the falling games, Perfects in a row). */
+export const STREAK = 5;
+/** Points for a right answer: more at higher levels, up to half again for a quick answer (`left` = part of the time
+ *  left), doubled on a streak. */
+export const promptPoints = (lv: number, left: number, streak = 0) => Math.round((100 + 50 * lv) * (1 + 0.5 * Math.max(0, Math.min(1, left)))) * (streak >= STREAK ? 2 : 1);
 export const LEAD_S = 0.35;
 const COUNT_IN = 4;
+/** How long the ✓ +points shows after a right answer. */
+const GOT_MS = 800;
 
 /** Drums only (no bass, so nothing clashes with the notes asked for): Pop's beat. */
 export const DRUMS: GrooveStyle = { ...(GROOVES.find((g) => g.id === 'pop') ?? GROOVES[0]), id: 'game', bass: [] };
@@ -49,14 +50,22 @@ interface Turn {
   /** When this prompt's window starts and ends (performance.now() ms, as heard). */
   from: number;
   to: number;
+  /** The time bar's start offset (ms, 0 or less), fixed when the prompt appears so it never jumps. */
+  delay: number;
   state: 'open' | 'right' | 'wrong';
   /** Points this prompt earned. */
   got?: number;
 }
 export interface GameOver {
   score: number;
-  speed: number;
+  /** The level reached (1 = the first). */
+  level: number;
   right: number;
+}
+/** The next game in the lesson (the game over screen's button). */
+export interface NextGame {
+  title: string;
+  go: () => void;
 }
 
 /** A different prompt from the last one (never the same twice in a row). */
@@ -84,22 +93,57 @@ function keysFor(p: Prompt, start: number, lastKeys: number[]): number[] {
   return keys.length ? [rand(keys)] : [];
 }
 
-export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: number; onFinish: (g: GameOver) => void }) {
+/** The right answer shown on the piano after a miss (Play it games): the note in the middle octave, or the triad in
+ *  root position near the bottom of the keys in view. */
+export function answerKeys(p: Prompt, start: number): number[] {
+  const c = p.chord ? parseChord(p.chord) : null;
+  if (c) return voicing(c, 0, start + ((c.root - pc(start) + 12) % 12));
+  const want = pcOf(p.answer?.[0] ?? p.show ?? '');
+  return want === null ? [] : [start + 12 + ((want - pc(start + 12) + 12) % 12)];
+}
+const answerName = (p: Prompt) => {
+  const c = p.chord ? parseChord(p.chord) : null;
+  return c ? `${chordName(c)} (${chordLongName(c)})` : pretty(p.answer?.[0] ?? p.show ?? '');
+};
+
+/** The "Level N" card in the bar of clicks before each level (both kinds of game). */
+export const LevelCard: React.FC<{ level: number; sub: string }> = ({ level, sub }) => (
+  <div key={level} className="pop flex flex-col items-center rounded-xl bg-fall/80 px-6 py-2" data-testid="game-level-card">
+    <span className="h text-[44px] leading-none text-panel">Level {level}</span>
+    <span className="h text-[18px] text-brass">{sub}</span>
+  </div>
+);
+
+/** The live high-score line under the score: the score to beat, then "New high score!" once it's beaten. */
+export const HighLine: React.FC<{ score: number; high: number }> = ({ score, high }) =>
+  high > 0 ? (
+    <span className={`h text-[13px] ${score > high ? 'text-[#cfe3b4]' : 'text-line2'}`} data-testid="game-high-live">
+      {score > high ? '★ New high score!' : `High score ${points(high)}`}
+    </span>
+  ) : null;
+
+export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: number; onFinish: (g: GameOver) => void; next?: NextGame }) {
   // The falling-blocks games (game: 'fall') have their own hook (FallGame.tsx).
   const isGame = level.type === 'game' && level.game !== 'fall';
   const name = level.game === 'name';
   const chords = level.prompts.some((p) => p.chord);
   const [phase, setPhase] = useState<Phase>('idle');
-  const [speed, setSpeed] = useState(0);
+  const [lv, setLv] = useState(0);
   const [lives, setLives] = useState(LIVES);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [bonus, setBonus] = useState(false);
   const [turn, setTurn] = useState<Turn | null>(null);
   const [beat, setBeat] = useState(-1);
   const [msg, setMsg] = useState('');
+  const [showGot, setShowGot] = useState(false);
+  /** A missed Play it prompt: its answer lit (and named) on the piano for a moment. */
+  const [reveal, setReveal] = useState<number[] | null>(null);
   const [over, setOver] = useState<(GameOver & { best: boolean }) | null>(null);
   // The game's own clock lives in refs (read by a 40 ms poll); React state changes only when something shows.
-  const g = useRef({ phase: 'idle' as Phase, speed: 0, k: 0, beat1: 0, lives: LIVES, score: 0, right: 0, turn: null as Turn | null, beat: -1 });
+  const g = useRef({ phase: 'idle' as Phase, lv: 0, k: 0, beat1: 0, lives: LIVES, score: 0, right: 0, streak: 0, turn: null as Turn | null, beat: -1, revealUntil: 0, msgUntil: 0 });
   const timer = useRef(0);
+  const gotTimer = useRef(0);
   const viewRef = useRef(ctx.viewStart);
   viewRef.current = ctx.viewStart;
   const finishRef = useRef(opts.onFinish);
@@ -114,9 +158,11 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 
   const stop = () => {
     window.clearInterval(timer.current);
+    window.clearTimeout(gotTimer.current);
     timer.current = 0;
     if (Groove.isMade()) Groove.get().stop();
     g.current.phase = 'idle';
+    setReveal(null);
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Another level picked: back to the start screen.
@@ -128,68 +174,106 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level.id]);
 
-  /** Start a speed: the groove at its tempo, with a bar of clicks to count in. */
-  const startSpeed = (s: number) => {
-    const sp = speedAt(s);
+  /** Start a level: the groove at its tempo, with a bar of clicks to count in (the "Level N" card shows then). */
+  const startLevel = (n: number) => {
+    const st = g.current;
     const gr = Groove.get();
     gr.setLevel(grooveLevel('pop'));
-    const beat1 = gr.startGroove(DRUMS, sp.bpm, [0], LEAD_S, -COUNT_IN);
-    Object.assign(g.current, { speed: s, k: 0, beat1, phase: 'count' as Phase });
-    setSpeed(s);
+    const beat1 = gr.startGroove(DRUMS, levelBpm(n), [0], LEAD_S, -COUNT_IN);
+    // A bonus life every 5 levels (never more than 3).
+    const extra = n > 0 && n % BONUS_EVERY === 0 && st.lives < LIVES;
+    if (extra) {
+      st.lives += 1;
+      setLives(st.lives);
+    }
+    setBonus(extra);
+    Object.assign(st, { lv: n, k: 0, beat1, phase: 'count' as Phase });
+    setLv(n);
     setPhase('count');
     setT(null);
   };
 
-  const windowMs = (s: number) => speedAt(s).bars * 4 * beatMs(speedAt(s).bpm);
+  const windowMs = (n: number) => PROMPT_BARS * 4 * beatMs(levelBpm(n));
 
-  const newTurn = (s: number, k: number) => {
-    const from = g.current.beat1 + k * windowMs(s);
+  const newTurn = (n: number, k: number) => {
+    const from = g.current.beat1 + k * windowMs(n);
     const last = g.current.turn;
     const prompt = pick(level.prompts, last?.prompt);
-    setT({ prompt, keys: name ? keysFor(prompt, viewRef.current, last?.keys ?? []) : [], from, to: from + windowMs(s), state: 'open' });
-    setMsg('');
+    setT({ prompt, keys: name ? keysFor(prompt, viewRef.current, last?.keys ?? []) : [], from, to: from + windowMs(n), delay: Math.min(0, from - performance.now()), state: 'open' });
+    setShowGot(false);
   };
 
   const end = () => {
     const st = g.current;
+    if (st.phase === 'over') return;
     stop();
     st.phase = 'over';
     setPhase('over');
     setT(null);
-    const result = { score: st.score, speed: st.speed + 1, right: st.right };
+    const result = { score: st.score, level: st.lv + 1, right: st.right };
     setOver({ ...result, best: st.score > highRef.current });
     finishRef.current(result);
+  };
+
+  /** A prompt missed (wrong answer, or time ran out): a life, the streak, and the right answer shown for a moment. */
+  const miss = (t: Turn, text: string) => {
+    const st = g.current;
+    st.lives -= 1;
+    st.streak = 0;
+    setLives(st.lives);
+    setStreak(0);
+    setMsg(text);
+    const now = performance.now();
+    const hold = Math.min(900, beatMs(levelBpm(st.lv)) * 1.5);
+    st.msgUntil = Math.max(t.to, now) + hold;
+    if (!name) {
+      // Play it: the answer lights up (with its name) as the next prompt comes up.
+      setReveal(answerKeys(t.prompt, viewRef.current));
+      st.revealUntil = Math.max(t.to, now) + hold;
+    }
+    if (st.lives <= 0) end();
   };
 
   const tick = () => {
     const st = g.current;
     const now = performance.now();
     if (st.phase !== 'count' && st.phase !== 'run') return;
-    const bm = beatMs(speedAt(st.speed).bpm);
-    const b = Math.floor((now - st.beat1) / bm);
-    const bb = ((b % 4) + 4) % 4;
-    if (bb !== st.beat) {
-      st.beat = bb;
-      setBeat(bb);
+    if (st.revealUntil && now >= st.revealUntil) {
+      st.revealUntil = 0;
+      setReveal(null);
+    }
+    if (st.msgUntil && now >= st.msgUntil) {
+      st.msgUntil = 0;
+      setMsg('');
+    }
+    const bm = beatMs(levelBpm(st.lv));
+    // The beat dots: 8 per prompt (2 bars); the count-in fills the last 4.
+    const from = st.phase === 'count' ? st.beat1 - 4 * bm : (st.turn?.from ?? st.beat1);
+    const b = Math.floor((now - from) / bm) + (st.phase === 'count' ? 4 : 0);
+    if (b !== st.beat) {
+      st.beat = b;
+      setBeat(b);
     }
     if (st.phase === 'count') {
       if (now < st.beat1) return;
       st.phase = 'run';
       setPhase('run');
-      newTurn(st.speed, 0);
+      newTurn(st.lv, 0);
       return;
     }
     const t = st.turn;
-    if (!t || now < t.to) return;
-    // The prompt's time is up.
+    if (!t) return;
+    // Losing the last life: end a moment before the next beat 1, so its kick doesn't sound after the game ends.
+    const early = t.state === 'open' && st.lives === 1 ? ctx.engine.outputDelayMs() + 50 : 0;
+    if (now < t.to - early) return;
     if (t.state === 'open') {
-      st.lives -= 1;
-      setLives(st.lives);
-      if (st.lives <= 0) return end();
+      setT({ ...t, state: 'wrong' });
+      miss(t, `Time! That was ${answerName(t.prompt)}.`);
+      if (st.lives <= 0) return;
     }
     st.k += 1;
-    if (st.k >= PER_SPEED) startSpeed(st.speed + 1);
-    else newTurn(st.speed, st.k);
+    if (st.k >= PER_LEVEL) startLevel(st.lv + 1);
+    else newTurn(st.lv, st.k);
   };
 
   const begin = () => {
@@ -197,66 +281,61 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     ctx.stopMetronome();
     void ctx.engine.unlock();
     Groove.preloadKit(DRUMS.kit);
-    Object.assign(g.current, { lives: LIVES, score: 0, right: 0, turn: null, beat: -1 });
+    Object.assign(g.current, { lives: LIVES, score: 0, right: 0, streak: 0, turn: null, beat: -1, revealUntil: 0, msgUntil: 0 });
     setLives(LIVES);
     setScore(0);
+    setStreak(0);
     setOver(null);
     setMsg('');
-    startSpeed(0);
+    startLevel(0);
     timer.current = window.setInterval(tick, 40);
   };
 
-  /** An answer: right scores (the quicker, the more); a wrong name tap costs the prompt (a life). */
+  /** An answer: right scores (the quicker, the more); wrong loses the prompt (a life). One answer per prompt. */
   const answer = (ok: boolean, wrongText = '') => {
     const st = g.current;
     const t = st.turn;
-    if (st.phase !== 'run' || !t || t.state !== 'open') return;
     const now = performance.now();
+    // Nothing counts once the time bar has run out.
+    if (st.phase !== 'run' || !t || t.state !== 'open' || now >= t.to) return;
     if (ok) {
-      const got = promptPoints(st.speed, (t.to - now) / (t.to - t.from));
+      const got = promptPoints(st.lv, (t.to - now) / (t.to - t.from), st.streak);
       st.score += got;
       st.right += 1;
+      st.streak += 1;
       setScore(st.score);
+      setStreak(st.streak);
       setT({ ...t, state: 'right', got });
-      setMsg('');
+      setShowGot(true);
+      window.clearTimeout(gotTimer.current);
+      gotTimer.current = window.setTimeout(() => setShowGot(false), GOT_MS);
       return;
     }
-    if (name) {
-      // Tapping every button would find the answer: a wrong tap loses this prompt.
-      st.lives -= 1;
-      setLives(st.lives);
-      setT({ ...t, state: 'wrong' });
-      setMsg(wrongText);
-      if (st.lives <= 0) end();
-      return;
-    }
-    // Playing: a wrong note or chord costs nothing but time.
-    setMsg(wrongText);
+    setT({ ...t, state: 'wrong' });
+    miss(t, wrongText);
   };
 
-  // Play it: single notes (Note Rush).
+  // Play it: single notes (Note Rush). A wrong note is a miss (his call: no second try).
   useNoteListener(ctx.subscribe, (midi) => {
     if (!isGame || name || chords) return;
     const t = g.current.turn;
     if (!t) return;
-    answer((t.prompt.answer ?? []).some((a) => pcOf(a) === pc(midi)), `That’s ${pretty(letterOf(midi))}.`);
+    answer((t.prompt.answer ?? []).some((a) => pcOf(a) === pc(midi)), `That’s ${pretty(letterOf(midi))}, not ${answerName(t.prompt)}.`);
   });
-  // Play it: triads (Chord Rush). Judged once 3 keys are held steady; let go before the next one.
+  // Play it: triads (Chord Rush). Judged once 3 keys are held steady; a wrong triad is a miss.
   useChordWatcher(ctx.getHeld, ctx.subscribeNotes, (held) => {
     if (!isGame || name || !chords) return;
     const t = g.current.turn;
     const c = parseChord(t?.prompt.chord ?? '');
     if (!t || !c) return;
     const got = detectChord(held);
-    answer(matchesChord(held, c), got ? `That’s ${got.symbol} (${got.longName}). Let go and try again.` : 'Those keys don’t make a triad. Let go and try again.');
+    answer(matchesChord(held, c), got ? `That’s ${got.symbol} (${got.longName}), not ${answerName(t.prompt)}.` : `Those keys aren’t ${answerName(t.prompt)}.`);
   });
 
   const tap = (choice: string) => {
     const t = g.current.turn;
     if (!t) return;
-    const right = t.prompt.answer ?? [];
-    const c = parseChord(t.prompt.chord ?? '');
-    answer(right.includes(choice), c ? `That was ${chordName(c)} (${chordLongName(c)}).` : `That was ${pretty(right[0] ?? '')}.`);
+    answer((t.prompt.answer ?? []).includes(choice), `That was ${answerName(t.prompt)}.`);
   };
 
   const hearts = (
@@ -265,49 +344,67 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     </div>
   );
   const dots = (
-    <div className="flex gap-2" aria-hidden>
-      {[0, 1, 2, 3].map((i) => (
-        <span key={i} className={`h-3 w-3 rounded-full ${beat === i ? (i === 0 ? 'bg-brass' : 'bg-line2') : 'bg-wal2'}`} />
+    <div className="flex items-center gap-2" aria-hidden>
+      {Array.from({ length: PROMPT_BARS * 4 }, (_, i) => (
+        <span key={i} className={`h-3 w-3 rounded-full ${i === 4 ? 'ml-3' : ''} ${beat === i ? (i % 4 === 0 ? 'bg-brass' : 'bg-line2') : 'bg-wal2'}`} />
       ))}
     </div>
   );
   const target = level.target;
   const promptText = (p: Prompt) => (p.chord ? `Play ${pretty(p.chord)}` : p.text);
+  const hot = streak >= STREAK;
 
   let stage;
   if (phase === 'over' && over) {
-    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} />;
+    stage = <GameOverStage phone={ctx.phone} level={level} over={over} highScore={opts.highScore} onAgain={begin} next={opts.next} />;
   } else if (phase === 'count' || phase === 'run') {
     const t = turn;
     stage = (
       <StageBox phone={ctx.phone} className="gap-2 px-6" testid="game-run">
         <Col phone={ctx.phone}>
           <div className="flex items-center gap-4">
-            <span className="h text-[14px] tracking-wide text-brass">Speed {speed + 1}</span>
+            <span className="h rounded-md bg-brass px-2 text-[16px] text-brasstext" data-testid="game-level">
+              Level {lv + 1}
+            </span>
             {hearts}
             <span className="h text-[22px] text-panel" data-testid="game-points">
               {points(score)}
             </span>
+            {hot && (
+              <span className="pop h rounded-md bg-[#cfe3b4] px-2 text-[14px] text-good" data-testid="game-streak">
+                {streak} in a row · ×2
+              </span>
+            )}
           </div>
+          <HighLine score={score} high={opts.highScore} />
           {dots}
         </Col>
         <Col phone={ctx.phone} className="min-w-[40%]">
           {phase === 'count' || !t ? (
-            <div className="h text-[40px] leading-tight text-panel" data-testid="game-get-ready">
-              {speed === 0 ? 'Get ready…' : 'Faster!'}
-            </div>
+            <LevelCard level={lv + 1} sub={bonus ? '+♥ Bonus life!' : lv === 0 ? 'Get ready…' : 'Faster!'} />
           ) : (
             <>
               <div
-                key={t.from}
-                className={`pop h leading-tight ${name ? 'text-[30px]' : 'text-[56px]'} ${t.state === 'right' ? 'text-[#cfe3b4]' : t.state === 'wrong' ? 'text-[#f0c4bf]' : 'text-panel'}`}
+                key={`${t.from}-${t.state === 'right' && showGot}`}
+                className={`pop h leading-tight ${t.state === 'right' && showGot ? 'text-[56px] text-[#cfe3b4]' : t.state === 'right' ? 'text-[22px] text-[#cfe3b4]' : t.state === 'wrong' ? 'text-[30px] text-[#f0c4bf]' : name ? 'text-[30px] text-panel' : 'text-[56px] text-panel'}`}
                 data-testid="game-prompt"
               >
-                {t.state === 'right' ? `✓ +${t.got}` : name ? (chords ? 'Which triad is lit?' : 'Which note is lit?') : promptText(t.prompt)}
+                {t.state === 'right'
+                  ? showGot
+                    ? `✓ +${t.got}`
+                    : '✓ Next one on beat 1…'
+                  : t.state === 'wrong'
+                    ? '✗ Missed'
+                    : name
+                      ? chords
+                        ? 'Which triad is lit?'
+                        : 'Which note is lit?'
+                      : promptText(t.prompt)}
               </div>
-              {/* Time left until the next 1 (one CSS animation per prompt; nothing redrawn every frame). */}
-              <div className={`h-2 overflow-hidden rounded-full bg-wal2 ${ctx.phone ? 'w-40' : 'w-72'}`}>
-                <div key={t.from} className="game-bar h-full origin-left bg-brass" style={{ animationDuration: `${t.to - t.from}ms`, animationDelay: `${Math.min(0, t.from - performance.now())}ms`, animationPlayState: t.state === 'open' ? 'running' : 'paused' }} />
+              {/* Time left to answer: 2 bars, emptying smoothly (one CSS animation per prompt, nothing redrawn every frame).
+                  It runs out exactly when answers stop counting. */}
+              <div className={`h-2.5 overflow-hidden rounded-full bg-wal2 ${ctx.phone ? 'w-40' : 'w-80'}`}>
+                <div key={t.from} className="game-bar h-full origin-left bg-brass" style={{ animationDuration: `${t.to - t.from}ms`, animationDelay: `${t.delay}ms`, animationPlayState: t.state === 'open' ? 'running' : 'paused' }} />
               </div>
             </>
           )}
@@ -350,8 +447,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
           <div className="text-[15px] text-line2">
-            {LIVES} lives · it starts slow and gets faster and faster · quicker answers score more
-            {name ? ' · a wrong tap loses a life' : ' · a wrong note just costs time'}
+            You have 2 bars for each one. {LIVES} lives: a wrong answer or running out of time loses one. Every level is faster. {STREAK} right in a row = double points. Bonus life every {BONUS_EVERY} levels.
           </div>
           <div className="h text-[18px] text-brass" data-testid="game-best">
             {opts.highScore > 0 ? `Your high score: ${points(opts.highScore)}` : 'No high score yet'}
@@ -368,12 +464,12 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
   }
 
   const running = phase === 'count' || phase === 'run';
-  const lit = running && turn && name && turn.keys.length ? new Set(turn.keys) : undefined;
-  return { stage, lit, running, begin, stop: () => { stop(); setPhase('idle'); setT(null); } };
+  const lit = running ? (reveal ? new Set(reveal) : turn && name && turn.keys.length && turn.state === 'open' ? new Set(turn.keys) : undefined) : undefined;
+  return { stage, lit, forceLabel: running && reveal ? new Set(reveal) : undefined, running, begin, stop: () => { stop(); setPhase('idle'); setT(null); } };
 }
 
 /** The game over screen (both kinds of game): the score, the high score, and the target if an assignment set one. */
-export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string }> = ({ phone, level, over, highScore, onAgain, what = 'right' }) => {
+export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame }> = ({ phone, level, over, highScore, onAgain, what = 'right', next }) => {
   const target = level.target;
   return (
     <StageBox phone={phone} className="pop gap-2" testid="game-over">
@@ -389,15 +485,22 @@ export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: Game
           {over.best ? '★ New high score!' : `High score: ${points(Math.max(highScore, over.score))}`}
         </div>
         <div className="text-[15px] text-line2">
-          You reached speed {over.speed} with {over.right} {what}.
+          You reached level {over.level} with {over.right} {what}.
           {target ? (over.score >= target ? ` Target ${points(target)} reached ✓` : ` Target: ${points(target)}. Keep going!`) : ''}
         </div>
         <div className="text-[13px] text-line2/80">Your best score goes in your code on the Grade Report.</div>
       </Col>
       <Col phone={phone}>
-        <button className="btn btn-brass mt-1 text-[18px]" onClick={onAgain} data-testid="game-again">
-          Play again
-        </button>
+        <div className="mt-1 flex flex-wrap justify-center gap-2">
+          <button className="btn btn-brass text-[18px]" onClick={onAgain} data-testid="game-again">
+            Play again
+          </button>
+          {next && (
+            <button className="btn btn-dark text-[16px]" onClick={next.go} data-testid="game-next">
+              Next game: {next.title} ›
+            </button>
+          )}
+        </div>
       </Col>
     </StageBox>
   );
