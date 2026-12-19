@@ -22,7 +22,7 @@ export const TIERS: Tier[] = [
   { emoji: '🥳', min: 7000, tune: 'Beethoven: Für Elise' },
   { emoji: '😎', min: 9500, tune: 'Mozart: Piano Sonata No. 16 in C' },
   { emoji: '🫨', min: 12000, tune: 'Joplin: Maple Leaf Rag' },
-  { emoji: '🤯', min: 15000, tune: 'Chopin: Ballade No. 1 in G minor' },
+  { emoji: '🤯', min: 15000, tune: 'Chopin: Étude Op. 25 No. 12 (“Ocean”)' },
 ];
 /** Tier index (0-7) for a score in this game. */
 export function tierIndex(score: number): number {
@@ -58,6 +58,9 @@ const TWINKLE: [number, number, number][] = [
 /** Maple Leaf Rag (Joplin, 1899), from the MIDI file he sent: [16th, length in 16ths, note]. The opening strain (from
  *  the pickup). */
 const MLR_OPEN: [number, number, number][] = [[0,2.0,39],[0,2.0,51],[2,2.0,44],[2,2.0,56],[3,1.0,68],[4,1.0,63],[4,1.0,75],[4,2.0,51],[4,2.0,56],[4,2.0,60],[5,1.0,68],[6,1.0,72],[6,2.0,51],[6,2.0,56],[6,2.0,60],[7,1.0,63],[7,1.0,75],[8,2.0,45],[8,2.0,57],[9,1.0,67],[10,1.0,63],[10,1.0,75],[10,2.0,46],[10,2.0,58],[11,1.0,67],[12,1.0,70],[12,2.0,51],[12,2.0,55],[12,2.0,61],[13,1.0,63],[13,1.0,75],[14,2.0,51],[14,2.0,55],[14,2.0,61],[16,2.0,39],[16,2.0,51],[18,2.0,44],[18,2.0,56],[19,1.0,68],[20,1.0,63],[20,1.0,75],[20,2.0,51],[20,2.0,56],[20,2.0,60],[21,1.0,68],[22,1.0,72],[22,2.0,51],[22,2.0,56],[22,2.0,60],[23,1.0,63],[23,1.0,75],[24,2.0,45],[24,2.0,57],[25,1.0,67],[26,1.0,63],[26,1.0,75],[26,2.0,46],[26,2.0,58],[27,1.0,67],[28,1.0,70],[28,2.0,51],[28,2.0,55],[28,2.0,61],[29,1.0,63],[29,1.0,75],[30,2.0,51],[30,2.0,55],[30,2.0,61],[32,2.0,39],[32,2.0,51]];
+/** Chopin, Étude Op. 25 No. 12 ("Ocean"), the first 4 bars, from the MIDI file he sent: [16th, note]. Both hands
+ *  sweep up and down the keyboard in C minor, every 16th note at 152 BPM. */
+const OCEAN: [number, number][] = [[0,36],[0,51],[1,43],[1,55],[2,48],[2,63],[3,48],[3,63],[4,55],[4,67],[5,60],[5,75],[6,60],[6,75],[7,67],[7,79],[8,72],[8,87],[9,67],[9,79],[10,60],[10,75],[11,60],[11,75],[12,55],[12,67],[13,48],[13,63],[14,48],[14,63],[15,43],[15,55],[16,36],[16,50],[17,41],[17,56],[18,48],[18,62],[19,48],[19,62],[20,53],[20,68],[21,60],[21,74],[22,60],[22,74],[23,65],[23,80],[24,72],[24,86],[25,65],[25,80],[26,60],[26,74],[27,60],[27,74],[28,53],[28,68],[29,48],[29,62],[30,48],[30,62],[31,41],[31,56],[32,36],[32,53],[33,44],[33,60],[34,48],[34,65],[35,48],[35,65],[36,56],[36,72],[37,60],[37,77],[38,60],[38,77],[39,68],[39,84],[40,72],[40,89],[41,68],[41,84],[42,60],[42,77],[43,60],[43,77],[44,56],[44,72],[45,48],[45,65],[46,48],[46,65],[47,44],[47,60],[48,36],[48,51],[49,43],[49,55],[50,48],[50,63],[51,48],[51,63],[52,55],[52,67],[53,60],[53,75],[54,60],[54,75],[55,67],[55,79],[56,72],[56,87],[57,67],[57,79],[58,60],[58,75],[59,60],[59,75],[60,55],[60,67],[61,48],[61,63],[62,48],[62,63],[63,43],[63,55]];
 
 /** The notes for a tier. Random parts (the crash, the wobble) change each time. */
 export function tuneFor(tier: number): Tune {
@@ -125,23 +128,11 @@ export function tuneFor(tier: number): Tune {
       // Maple Leaf Rag, the opening strain (the real notes, from his MIDI file). Beats = 16th notes, at 110 BPM.
       return { bpm: 440, notes: MLR_OPEN.map(([t, d, m]) => [t, d * 0.95, m, m < 60 ? 0.5 : 0.64] as TuneNote) };
     default: {
-      // Chopin, Ballade No. 1 in G minor, a near version of the coda's storm: a G minor sweep up over pounding
-      // octaves, a chromatic run crashing down in octaves in both hands, then hammered chords.
-      const notes: TuneNote[] = [];
-      const up = [55, 58, 62, 67, 70, 74, 79, 82, 86, 91];
-      up.forEach((m, i) => notes.push([i * 0.25, 0.3, m, 0.5 + i * 0.02]));
-      [0, 1].forEach((t) => notes.push([t, 0.9, 31, 0.6], [t, 0.9, 43, 0.6]));
-      const down = [91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55];
-      down.forEach((m, i) => {
-        const t = 2.5 + i * 0.125;
-        // Loud but not peaking: up to 4 notes at once, all through the run (his note on the smash).
-        const v = Math.min(0.7, 0.5 + i * 0.006);
-        notes.push([t, 0.16, m, v], [t, 0.16, m - 12, v], [t, 0.16, m - 24, v * 0.9]);
-      });
-      notes.push(...chord(7.5, 0.7, [31, 43, 67, 70, 74, 79], 0.62), ...chord(8.25, 0.7, [38, 50, 66, 69, 72, 78], 0.58));
-      notes.push(...chord(9, 0.7, [31, 43, 67, 70, 74, 79], 0.62), ...chord(9.75, 0.7, [38, 50, 66, 69, 72, 78], 0.58));
-      notes.push(...chord(10.5, 3, [31, 43, 55, 67, 70, 74, 79, 86], 0.6));
-      return { bpm: 120, notes };
+      // Chopin's "Ocean" Étude, bars 1-4 (his pick for 🤯). Each note rings on a little (like the pedal), louder
+      // toward the top of each wave; it lands on the low C that starts bar 5. Beats = 16th notes.
+      const notes: TuneNote[] = OCEAN.map(([t, m]) => [t, 3, m, 0.4 + ((m - 36) / 51) * 0.22] as TuneNote);
+      notes.push([64, 6, 36, 0.55]);
+      return { bpm: 608, notes };
     }
   }
 }

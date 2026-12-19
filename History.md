@@ -1119,3 +1119,6 @@ About page; no composition rubric):
   and named on the piano (Skip greyed out), then the next chord comes; no points for that one.
 - 🤯 back to the Chopin (his call, after hearing the Maple Leaf Rag run): the same near version as before (the coda's
   descending storm, softened so it doesn't peak). A MIDI file of the Ballade would let it use the real notes.
+- 🤯 is now Chopin's Étude Op. 25 No. 12 ("Ocean"), bars 1-4, real notes from the MIDI file he sent (both hands'
+  C minor waves, 16ths at 152 BPM). Notes ring on a little (like the pedal), louder at the top of each wave, and it lands
+  on the low C that starts bar 5. Replaces the from-memory Ballade.
