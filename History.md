@@ -1117,3 +1117,5 @@ About page; no composition rubric):
   replaces the Chopin (it was from memory). Notes stored as [16th, length, note] in `scoreTune.ts`.
 - Speed Round (his call): a wrong chord no longer only costs time. Play stops for 2 seconds with the right chord lit
   and named on the piano (Skip greyed out), then the next chord comes; no points for that one.
+- 🤯 back to the Chopin (his call, after hearing the Maple Leaf Rag run): the same near version as before (the coda's
+  descending storm, softened so it doesn't peak). A MIDI file of the Ballade would let it use the real notes.
