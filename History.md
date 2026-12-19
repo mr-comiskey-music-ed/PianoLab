@@ -1122,3 +1122,14 @@ About page; no composition rubric):
 - 🤯 is now Chopin's Étude Op. 25 No. 12 ("Ocean"), bars 1-4, real notes from the MIDI file he sent (both hands'
   C minor waves, 16ths at 152 BPM). Notes ring on a little (like the pedal), louder at the top of each wave, and it lands
   on the low C that starts bar 5. Replaces the from-memory Ballade.
+
+## Games round 7: stray drums, quick taps, Chopin notes
+- Chopin "Ocean": each note now a 16th long, as in his file (ringing on sounded key-bashy, his note).
+- Stray drum hits at level changes (his report): the groove lines up hits 0.8 s ahead (LOOKAHEAD, for slow
+  Chromebooks), but a new groove opened the gate after 0.35 s, so the old run's lined-up hits came through. The gate now
+  opens only after the last thing the old run lined up (`lastSched`); the count-in clicks don't use the gate. A level
+  (and a falling-game stretch) also ends just before the bar line, so the old downbeat neither sounds nor gets cut off.
+  Browser check logging every hit: before, a hi-hat came through 0.47 s into the next count-in; now none.
+- Quick taps (his report: fast chords didn't count): a chord was only judged once its keys stayed down 90 ms. Now a
+  chord whose keys go down together and come up sooner is judged on the keys it had (`chordWatcher` peak), everywhere
+  chords are played. Smooth Mover's "hold it" judging still needs the hold. 50 ms taps in Chord Rush all counted.

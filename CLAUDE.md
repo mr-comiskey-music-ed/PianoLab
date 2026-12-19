@@ -74,8 +74,8 @@ Drills are the means; students making music is the goal.
   shows no labels/highlights while a student works something out; only the note the app plays is lit and labelled. Never
   light up the answer when asking to identify a key. Choice-button answers don't flash the keys.
 - A chord counts in any octave or inversion, no extra notes, doubling fine (unless the level has `inv`). 7th chords need
-  all 4 notes. Chord input judges once 3+ keys (4 for 7ths, 2 for interval tries) are held steady ~90 ms; let go before
-  the next try.
+  all 4 notes. Chord input judges once 3+ keys (4 for 7ths, 2 for interval tries) are held steady ~90 ms, or on a quick
+  tap (keys let go sooner: judged on the most keys held together); let go before the next try.
 - Learn: one sentence per line on the Stage; "Show me" demos only when they teach something; `show: true` steps are show
   and tell with names on every key; leaving a step stops its demo; "↻ Try again" once done; Learn remembers progress.
 - Chord strip: Practice Room and Jam Room only (never in Learn tries or Challenges: it gives answers away). Strip chords go
@@ -124,7 +124,8 @@ Drills are the means; students making music is the goal.
   a wrong chord = a 2 s stop with the right one lit and named, then the next chord.
   The old % Speed Round `l5-speed` is kept `unlisted` (old codes); older links get `l5-speed-game` (`RETIRED`, assignment.ts).
   Game over offers the lesson's next game and plays a short tune for the score's emoji tier (`audio/scoreTune.ts`: 😬😅🙂😁🥳😎🫨🤯,
-  🫨 12k / 🤯 15k, same tiers for every game: falling-game points are scaled to match; emoji also in the level list, code panel, batch and leaderboards). `Groove.stop()` keeps its gate shut until the next groove/track/drum hit.
+  🫨 12k / 🤯 15k, same tiers for every game: falling-game points are scaled to match; emoji also in the level list, code panel, batch and leaderboards). `Groove.stop()` keeps its gate shut until the next groove/track/drum hit, and never
+  reopens it before the last run's lined-up hits (`lastSched`).
   Learn step `guide` (`GuidedFall.tsx`): guided falling chords that stop before each chord with a tip (Lesson 6).
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.

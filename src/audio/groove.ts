@@ -170,6 +170,8 @@ export class Groove {
   private running = false;
   /** Stop shut the gate; the next groove, track or drum hit opens it. */
   private closed = false;
+  /** The latest audio-clock time anything was lined up for (up to LOOKAHEAD ahead): the next run's gate opens after it. */
+  private lastSched = 0;
   /** Audio-clock time of the first downbeat, and seconds per beat. */
   private t0 = 0;
   private spb = 0.75;
@@ -204,6 +206,7 @@ export class Groove {
   }
   /** One drum hit: the kit's sample once it has loaded, else the synth drum. A closed hat chokes the open one. */
   private hit(d: Drum, time: number, vel: number) {
+    this.lastSched = Math.max(this.lastSched, time);
     const kit = this.kits.get(this.kitId);
     if (kit) {
       if (d === 'hat') kit.open.triggerRelease('C3', time);
@@ -355,6 +358,7 @@ export class Groove {
             /* a note scheduled just as the groove stops: skip it */
           }
         }
+        this.lastSched = Math.max(this.lastSched, t);
         step++;
       }
       this.timer = window.setTimeout(pump, 60);
@@ -391,8 +395,13 @@ export class Groove {
     this.closed = false;
     const g = this.gate.gain;
     g.cancelScheduledValues(0);
-    g.setValueAtTime(0, Tone.getContext().currentTime);
-    g.setValueAtTime(1, Math.max(Tone.getContext().currentTime, at - 0.03));
+    const now = Tone.getContext().currentTime;
+    g.setValueAtTime(0, now);
+    // Not before the last run's lined-up hits (up to LOOKAHEAD ahead) have passed: a new groove started straight after
+    // another (a game's next level) used to open the gate in the middle of them, and stray drum hits came through (his
+    // report). The count-in clicks don't go through the gate, and a game's first drum comes after them.
+    const leftover = this.lastSched > now ? this.lastSched + 0.25 : 0;
+    g.setValueAtTime(1, Math.max(now, at - 0.03, leftover));
   }
 
   stop() {

@@ -128,9 +128,9 @@ export function tuneFor(tier: number): Tune {
       // Maple Leaf Rag, the opening strain (the real notes, from his MIDI file). Beats = 16th notes, at 110 BPM.
       return { bpm: 440, notes: MLR_OPEN.map(([t, d, m]) => [t, d * 0.95, m, m < 60 ? 0.5 : 0.64] as TuneNote) };
     default: {
-      // Chopin's "Ocean" Étude, bars 1-4 (his pick for 🤯). Each note rings on a little (like the pedal), louder
-      // toward the top of each wave; it lands on the low C that starts bar 5. Beats = 16th notes.
-      const notes: TuneNote[] = OCEAN.map(([t, m]) => [t, 3, m, 0.4 + ((m - 36) / 51) * 0.22] as TuneNote);
+      // Chopin's "Ocean" Étude, bars 1-4 (his pick for 🤯), louder toward the top of each wave; it lands on the low C
+      // that starts bar 5. Beats = 16th notes, each one a 16th long (his note: ringing on sounded key-bashy).
+      const notes: TuneNote[] = OCEAN.map(([t, m]) => [t, 1, m, 0.4 + ((m - 36) / 51) * 0.22] as TuneNote);
       notes.push([64, 6, 36, 0.55]);
       return { bpm: 608, notes };
     }

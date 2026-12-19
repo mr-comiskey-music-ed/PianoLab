@@ -291,8 +291,10 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     }
     const t = st.turn;
     if (!t) return;
-    // Losing the last life: end a moment before the next beat 1, so its kick doesn't sound after the game ends.
-    const early = t.state === 'open' && st.lives === 1 ? ctx.engine.outputDelayMs() + 50 : 0;
+    // Losing the last life, or the level ending: stop a moment before the next beat 1, so its kick doesn't sound (or get
+    // cut off half-way) as the game ends or the next level's count-in starts.
+    const levelEnds = st.k + 1 >= PER_LEVEL;
+    const early = (t.state === 'open' && st.lives === 1) || levelEnds ? ctx.engine.outputDelayMs() + 50 : 0;
     if (now < turnEnd(t, 4 * bm) - early) return;
     if (t.state === 'open') {
       setT({ ...t, state: 'wrong' });

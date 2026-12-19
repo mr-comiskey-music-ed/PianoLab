@@ -19,6 +19,8 @@ export type JudgeReply = void | false | { after: number };
 export function chordWatcher(getHeld: () => number[], judge: (held: number[], long: boolean) => JudgeReply, minNotes: () => number = () => 3) {
   let timer: number | undefined;
   let armed = true;
+  /** The most keys held together since the last answer: a quick tap (let go before the keys settled) is judged on it. */
+  let peak: number[] = [];
   const fire = (long: boolean, same?: string) => {
     const now = [...getHeld()].sort((a, b) => a - b);
     if (!armed || now.length < minNotes()) return;
@@ -30,12 +32,23 @@ export function chordWatcher(getHeld: () => number[], judge: (held: number[], lo
       return;
     }
     armed = false;
+    peak = [];
   };
   const handle = (e: NoteEvent) => {
     window.clearTimeout(timer);
     const held = getHeld();
+    if (e.on && held.length >= peak.length) peak = [...held].sort((a, b) => a - b);
+    // A quick tap (his report: fast chords didn't count): the keys went down together and came up before they had
+    // settled. Judge the chord they made. (A judge that wants a long hold, Smooth Mover's wrong chords, won't count it.)
+    if (!e.on && armed && held.length < minNotes() && peak.length >= minNotes()) {
+      const tapped = peak;
+      peak = [];
+      const reply = judge(tapped, false);
+      if (reply === undefined) armed = false;
+    }
     if (held.length === 0) {
       armed = true;
+      peak = [];
       return;
     }
     if (!armed) return;
@@ -48,6 +61,7 @@ export function chordWatcher(getHeld: () => number[], judge: (held: number[], lo
     reset: () => {
       window.clearTimeout(timer);
       armed = getHeld().length === 0;
+      peak = [];
     },
     dispose: () => window.clearTimeout(timer),
   };

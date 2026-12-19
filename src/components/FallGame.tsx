@@ -215,7 +215,8 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
       litKey.current = keyStr;
       setLitNow(h ? new Set(h.notes) : undefined);
     }
-    if (t >= SEGMENT_BEATS * bm) startSegment(st.speed + 1);
+    // The next stretch a moment before the bar line, so the old groove's downbeat doesn't sound (or get cut off).
+    if (t >= SEGMENT_BEATS * bm - ctx.engine.outputDelayMs() - 50) startSegment(st.speed + 1);
   };
 
   const begin = () => {
