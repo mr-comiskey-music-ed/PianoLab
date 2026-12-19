@@ -69,6 +69,20 @@ export const chordName = (c: Chord) => `${c.rootName}${SUFFIX[c.quality]}`;
 /** Long name: "D minor". */
 export const chordLongName = (c: Chord) => `${c.rootName} ${QUALITY_WORD[c.quality]}`;
 
+/** The chord's notes spelled as a stack of 3rds from its root name, in `chordPcs` order: Gm = G B♭ D, F♯m = F♯ A C♯,
+ *  E♭maj7 = E♭ G B♭ D (his round: chords from flat keys show flats on the falling blocks). */
+export function spellChord(c: Chord): string[] {
+  const LETTERS = 'CDEFGAB';
+  const NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  const at = LETTERS.indexOf(c.rootName[0]);
+  return chordPcs(c).map((p, k) => {
+    const li = (at + 2 * k) % 7;
+    const off = (p - NATURAL[li] + 12) % 12;
+    const acc = off === 0 ? '' : off === 1 ? '♯' : off === 11 ? '♭' : off === 2 ? '𝄪' : off === 10 ? '𝄫' : '?';
+    return LETTERS[li] + acc;
+  });
+}
+
 export const INVERSION_NAMES = ['Root position', '1st inversion', '2nd inversion', '3rd inversion'] as const;
 
 /** A voicing (MIDI notes, low to high) of a chord in the given inversion, starting at or above `floor`. */

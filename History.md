@@ -1133,3 +1133,14 @@ About page; no composition rubric):
 - Quick taps (his report: fast chords didn't count): a chord was only judged once its keys stayed down 90 ms. Now a
   chord whose keys go down together and come up sooner is judged on the keys it had (`chordWatcher` peak), everywhere
   chords are played. Smooth Mover's "hold it" judging still needs the hold. 50 ms taps in Chord Rush all counted.
+
+## Games round 8: falling chord scores, flat spelling, Waterfall Étude
+- Falling chord games rescaled (his call): his full-effort Lesson 5 Easy run made ~5,000; chords fall at most every
+  2 beats, so chord hits now count 3x (`CHORD_SCALE`) and that run = 15,000 (🤯). Note games unchanged.
+- Chords from flat keys show flats on the falling blocks (his note): each chord's notes are spelled as a stack of
+  3rds from its root (`spellChord`: Gm = G B♭ D, E♭m = E♭ G♭ B♭, F♯m = F♯ A C♯) and drawn on the blocks
+  (`TimedHit.names`). Black Key Rush's falling blocks show the name asked for (D♭, not C♯). The chord names were
+  already spelled as written.
+- 🤯 is now Chopin's Étude Op. 10 No. 1 ("Waterfall"), the last 3 bars, from the MIDI file he sent (the C major sweep
+  up, back down, and the low C octave; lengths as in the file).
+- He asked for the full chord lists of Easy/Medium/Hard (sent in chat) to find the ones that felt too hard.

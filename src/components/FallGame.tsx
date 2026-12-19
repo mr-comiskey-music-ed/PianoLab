@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Level, Prompt } from '../types';
-import { KEY_COUNT, pc, pcOf } from '../utils/music';
-import { chordName, chordPcs, diatonic, keyById, parseChord, voicing } from '../utils/chords';
+import { KEY_COUNT, pc, pcOf, pretty } from '../utils/music';
+import { chordName, chordPcs, diatonic, keyById, parseChord, spellChord, voicing } from '../utils/chords';
 import { Groove } from '../audio/groove';
 import { BarInfo, TimedHit, Timeline, beatMs } from '../utils/patternEngine';
 import { HitResult, HitStatus, TimingJudge } from '../utils/timing';
@@ -40,9 +40,12 @@ const GAIN: Record<HitStatus, number> = { perfect: 5, good: 4, off: 2, miss: -15
 const BASE: Record<HitStatus, number> = { perfect: 30, good: 24, off: 15, miss: 0 };
 /** The streak multiplier: x1, then x2 after 8 in a row, x3 after 16, x4 after 24. */
 export const multiplier = (streak: number) => Math.min(4, 1 + Math.floor(streak / 8));
-/** `perfects`: Perfects in a row, this hit included; from the 5th on, the points double. */
-export const fallPoints = (status: HitStatus, speed: number, streak: number, perfects = 0) =>
-  Math.round(BASE[status] * (1 + 0.25 * speed)) * multiplier(streak) * (status === 'perfect' && perfects >= STREAK ? 2 : 1);
+/** Chords fall at most every 2 beats (notes every beat), so their games scored about a third as much: his Lesson 5
+ *  Easy run at full effort made ~5,000. Chord hits count 3x, so that's 15,000 (🤯) like the other games. */
+export const CHORD_SCALE = 3;
+/** `perfects`: Perfects in a row, this hit included; from the 5th on, the points double. `scale`: CHORD_SCALE for chords. */
+export const fallPoints = (status: HitStatus, speed: number, streak: number, perfects = 0, scale = 1) =>
+  Math.round(BASE[status] * (1 + 0.25 * speed)) * multiplier(streak) * (status === 'perfect' && perfects >= STREAK ? 2 : 1) * scale;
 /** Health after a hit (wrong notes count as a miss). */
 export const nextHealth = (h: number, r: Pick<HitResult, 'status' | 'notesRight'>) => Math.max(0, Math.min(HEALTH_MAX, h + GAIN[r.notesRight ? r.status : 'miss']));
 
@@ -65,14 +68,15 @@ export function buildSegment(prompts: Prompt[], every: number, tempo: number, vi
       const root = viewStart + ((c.root - pc(viewStart) + 12) % 12);
       const notes = voicing(c, 0, root);
       const d = degrees.find((x) => x.chord.root === c.root);
-      hits.push({ beat, dur: every, notes, pcs: chordPcs(c), kind: 'chord', bar: i, chordPcs: chordPcs(c) });
+      hits.push({ beat, dur: every, notes, pcs: chordPcs(c), kind: 'chord', bar: i, chordPcs: chordPcs(c), names: spellChord(c) });
       bars.push({ bar: i, beat, symbol: chordName(c), numeral: d?.numeral ?? '', color: d?.color ?? pitchColor(c.root) });
       prev = p.chord;
     } else {
       const want = pcOf(p.answer?.[0] ?? 'C') ?? 0;
       const keys = Array.from({ length: KEY_COUNT }, (_, k) => viewStart + k).filter((m) => pc(m) === want);
       const m = rand(keys);
-      hits.push({ beat, dur: every, notes: [m], pcs: [want], kind: 'note', bar: i, chordPcs: [want] });
+      // The name asked for (Black Key Rush asks for D♭ as well as C♯).
+      hits.push({ beat, dur: every, notes: [m], pcs: [want], kind: 'note', bar: i, chordPcs: [want], ...(p.text ? { name: pretty(p.text) } : {}) });
       bars.push({ bar: i, beat, symbol: p.answer?.[0] ?? '', numeral: '', color: pitchColor(m) });
       prev = p.answer?.[0];
     }
@@ -146,7 +150,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     st.health = nextHealth(st.health, r);
     if (ok) {
       st.perfects = r.status === 'perfect' ? st.perfects + 1 : 0;
-      st.score += fallPoints(r.status, st.speed, st.streak, st.perfects);
+      st.score += fallPoints(r.status, st.speed, st.streak, st.perfects, chords ? CHORD_SCALE : 1);
       st.streak += 1;
       st.right += 1;
     } else {

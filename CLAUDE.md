@@ -117,7 +117,8 @@ Drills are the means; students making music is the goal.
   (the last one answered = next level at the next bar line, `turnEnd`), fixed-size Stage boxes (nothing moves), 3 lives (+1 every 5 levels), one answer per prompt (a wrong one = a miss; Play it shows the answer), 5 right in a row x2;
   points not percent, raw always 100, pass 0 unless an assignment sets a target; out of % averages; batch leaderboards).
   `game: 'fall'` (`FallGame.tsx`, Note Rush / Chord Rush: Falling): Waterfall blocks over the same groove, 16-beat stretches
-  getting busier then faster, health meter, streak multiplier, Perfect streak (5 Perfects = x2); test hook `window.__fall`.
+  getting busier then faster, health meter, streak multiplier, Perfect streak (5 Perfects = x2), chord hits x3
+  (`CHORD_SCALE`), chord notes on blocks spelled from the root (`spellChord`); test hook `window.__fall`.
   More games (his round): Lesson 4 Black Key Rush (play/name/fall); Lessons 5 and 11 Chord Rush / 7th Rush, Play it +
   Falling at Easy/Medium/Hard (chords of the keys F G D / +B♭ E A / +E♭ A♭ D♭ B, `rush_set` in lessons.py; no Name it);
   `game: 'speed'` (`SpeedGame.tsx`): the Speed Round scored, `top` right in 60 s = 15,000 (L5 40, L11 30 per tier);

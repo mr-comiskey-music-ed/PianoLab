@@ -30,6 +30,8 @@ export interface TimedHit {
   /** A note's name when the key's own spelling would be wrong: a note outside the key leading down is a flat (E♭ into D
    * in G major), leading up a sharp. */
   name?: string;
+  /** Each note's name, same order as `notes` (a chord spelled from its root: B♭ in Gm). */
+  names?: string[];
   /** Words on each note's block, same order as `notes` (Root / 3rd / 5th in Lesson 6's guided falling chords). */
   tags?: string[];
 }

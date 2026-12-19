@@ -193,3 +193,31 @@ describe('games in Lessons 4, 5 and 11', () => {
     expect(a?.levels).toEqual(['l5-speed-game']);
   });
 });
+
+describe('round 8: chord spelling on falling blocks, chord scoring', () => {
+  it('chords are spelled from their root: flats in flat-key chords', async () => {
+    const { parseChord, spellChord } = await import('./chords');
+    const sp = (s: string) => spellChord(parseChord(s)!).join(' ');
+    expect(sp('Gm')).toBe('G B♭ D');
+    expect(sp('Cm')).toBe('C E♭ G');
+    expect(sp('Fm')).toBe('F A♭ C');
+    expect(sp('Bb')).toBe('B♭ D F');
+    expect(sp('Ebm')).toBe('E♭ G♭ B♭');
+    expect(sp('F#m')).toBe('F♯ A C♯');
+    expect(sp('D#m')).toBe('D♯ F♯ A♯');
+    expect(sp('Ebmaj7')).toBe('E♭ G B♭ D');
+    expect(sp('Bb7')).toBe('B♭ D F A♭');
+    expect(sp('C')).toBe('C E G');
+  });
+  it('the falling blocks carry those names, and Black Key Rush blocks the name asked for', () => {
+    const tl = buildSegment([{ text: 'G♭', chord: 'Gb' }], 4, 72, 48);
+    expect(tl.hits[0].names).toEqual(['G♭', 'B♭', 'D♭']);
+    const bk = buildSegment([{ text: 'D♭', answer: ['C#'] }], 4, 72, 48);
+    expect(bk.hits[0].name).toBe('D♭');
+  });
+  it('chord hits in the falling games count 3x (his 5,000 Easy run = 15,000)', async () => {
+    const { CHORD_SCALE } = await import('../components/FallGame');
+    expect(CHORD_SCALE).toBe(3);
+    expect(fallPoints('perfect', 0, 0, 0, CHORD_SCALE)).toBe(3 * fallPoints('perfect', 0, 0));
+  });
+});
