@@ -391,17 +391,33 @@ export class Groove {
   }
 
   /** Open the gate again just before the next run's first sound (anything left over from the last run stays silent). */
+  private gateRun = 0;
   private openGate(at: number) {
     this.closed = false;
     const g = this.gate.gain;
-    g.cancelScheduledValues(0);
     const now = Tone.getContext().currentTime;
+    g.cancelScheduledValues(now);
     g.setValueAtTime(0, now);
     // Not before the last run's lined-up hits (up to LOOKAHEAD ahead) have passed: a new groove started straight after
     // another (a game's next level) used to open the gate in the middle of them, and stray drum hits came through (his
     // report). The count-in clicks don't go through the gate, and a game's first drum comes after them.
     const leftover = this.lastSched > now ? this.lastSched + 0.25 : 0;
-    g.setValueAtTime(1, Math.max(now, at - 0.03, leftover));
+    const when = Math.max(now, at - 0.03, leftover);
+    g.setValueAtTime(1, when);
+    // Backup: Chrome sometimes never carries out that timed opening (a browser test caught the gate still at 0 many
+    // seconds later, the drums playing behind it: whole game speeds with no groove, his report). So a moment after it,
+    // if this run's gate should be open and isn't, open it now.
+    const run = ++this.gateRun;
+    window.setTimeout(() => {
+      if (run !== this.gateRun || this.closed) return;
+      const p = (g as unknown as { _param: AudioParam })._param;
+      if (p.value < 0.5) {
+        g.cancelScheduledValues(0);
+        g.setValueAtTime(1, Tone.getContext().currentTime);
+        const w = window as unknown as { __gateFix?: number }; // for browser tests
+        w.__gateFix = (w.__gateFix ?? 0) + 1;
+      }
+    }, (when - now) * 1000 + 120);
   }
 
   stop() {
@@ -410,8 +426,9 @@ export class Groove {
     // The gate stays shut until the next thing plays (it opens itself then). It used to open again by itself after the
     // look-ahead, and the ringing tail of drums already lined up came through: a beat played on after Stop (his report).
     const g = this.gate.gain;
-    g.cancelScheduledValues(0);
-    g.setValueAtTime(0, Tone.getContext().currentTime);
+    const now = Tone.getContext().currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(0, now);
     this.closed = true;
     try {
       this.player?.stop();

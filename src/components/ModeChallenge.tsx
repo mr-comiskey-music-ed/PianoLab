@@ -620,6 +620,23 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   const speedGame = useSpeedGame(ctx, selLevel, gameOpts);
   const game = selLevel.game === 'fall' ? fallGame : selLevel.game === 'speed' ? speedGame : promptGame;
   const isGame = selLevel.type === 'game';
+  // Space bar stops a game mid-game (his request), like the falling-notes levels. Not while typing in a text box.
+  const gameRef = useRef(game);
+  gameRef.current = game;
+  const gameOn = isGame && game.running;
+  useEffect(() => {
+    if (!gameOn) return;
+    const onDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes((t as HTMLInputElement).type)))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) gameRef.current.stop();
+    };
+    window.addEventListener('keydown', onDown, true);
+    return () => window.removeEventListener('keydown', onDown, true);
+  }, [gameOn]);
   // Leaving Challenges stops a timed level (its clicks or groove would play on, and the run would still be graded).
   useEffect(() => {
     if (!active && songRun.running) songRun.stop();

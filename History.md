@@ -1156,3 +1156,12 @@ About page; no composition rubric):
 - Chord Rush and 7th Rush tiers (and 7th Speed Rounds): G♯m and C♯m are Hard only; Fm, A♭ and D♭ join Medium
   (`TIER_MOVES`). Blurbs no longer list keys: "Chords on mostly white piano keys" / "with more black keys" / "with lots of
   black keys" (checked: about 19% / 31% / 45% of the notes are black keys).
+
+## Games round 10
+- Space bar stops any game mid-game (Play it / Name it, Falling, Speed Round), like the falling-notes levels
+  (`ModeChallenge.tsx`; not while typing in a text box).
+- Groove silent at some game speeds (his report, 7th Rush Falling): a browser test found the drums playing but the
+  groove's gate still shut. Chrome sometimes never carries out the gate's timed opening (`openGate` in `groove.ts`). Now a
+  backup timer opens it a moment after it should have opened, if it hasn't. In a test run of 10 speeds, 3 needed the
+  backup; before, those speeds were silent. The stray-drum protection is unchanged (the backup only acts after the
+  planned opening time).
