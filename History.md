@@ -1093,3 +1093,18 @@ About page; no composition rubric):
   so beat 1 stays predictable.
 - Drums (his call): straight grooves that hold up at any tempo, no reggaeton/hip hop/swing. Rock, House, Disco, Funk,
   Pop in turn, a new one each level (falling games: each stretch); each of the 6 games starts on a different one.
+
+## Games round 5: more lessons, scored Speed Rounds, tunes to listen to
+- He asked for the games in more lessons. Lesson 4: Black Key Rush (Play it asks for either name, e.g. "Play D♭";
+  Name it picks "C♯/D♭"; Falling). Lesson 5: Chord Rush, Lesson 11: 7th Rush, each Play it + Falling at Easy, Medium
+  and Hard (his picks: no Name it here, separate rows). The chords are the ones that belong to the keys covered (his
+  pick): Easy = keys of F, G, D; Medium adds B♭, E, A; Hard adds E♭, A♭, D♭, B (I ii iii IV V vi; 7ths: maj7, m7, m7,
+  maj7, 7, m7). 7th chords are judged on 4 keys in the games.
+- The Speed Round is now a scored game (`SpeedGame.tsx`): same chords as before in Lesson 5, 40 right in 60 s = 🤯
+  (375 points each); Lesson 11 gets Easy/Medium/Hard Speed Rounds, 30 right = 🤯 (500 each). Wrong chords cost only
+  time; Skip moves on. The old % Speed Round (`l5-speed`) is unlisted, not removed: old codes still show it, and an
+  older assignment link that asked for it opens the new one. Lesson 11's list (19 rows) still fits at 1366x768.
+- Games that aren't in the first six get their starting groove from their id.
+- The 😬 hand-smash was too loud and peaked (his test): now 3 notes a hand, about half as hard. The Chopin tune was
+  softened too (it peaked when rendered). He asked to hear all 8 tunes without playing: sent as MP3s rendered from
+  MIDI (FluidSynth, General MIDI piano) in chat.

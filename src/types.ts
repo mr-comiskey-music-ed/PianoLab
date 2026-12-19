@@ -136,8 +136,11 @@ export interface Level {
   unlisted?: boolean;
   /** Songs: how hard, 1-3 stars (the song list and "a song of your choice" assignments). */
   stars?: number;
-  /** game: play = the name shows, play it; name = a key or triad lights up, tap its name; fall = falling blocks (FallGame.tsx). */
-  game?: 'play' | 'name' | 'fall';
+  /** game: play = the name shows, play it; name = a key or triad lights up, tap its name; fall = falling blocks (FallGame.tsx);
+   *  speed = the scored Speed Round (SpeedGame.tsx: as many chords as you can in `seconds`). */
+  game?: 'play' | 'name' | 'fall' | 'speed';
+  /** game 'speed': this many right answers = 15,000 points (🤯). */
+  top?: number;
   /** smooth: the first chord's keys, e.g. ["C4","E4","G4"]. */
   start?: string[];
   prompts: Prompt[];

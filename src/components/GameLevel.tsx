@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Level, Prompt } from '../types';
 import { KEY_COUNT, letterOf, pc, pcOf, pretty } from '../utils/music';
-import { chordLongName, chordName, detectChord, matchesChord, parseChord, voicing } from '../utils/chords';
+import { chordLongName, chordName, chordPcs, detectChord, matchesChord, parseChord, voicing } from '../utils/chords';
 import { GROOVES, Groove, GrooveStyle } from '../audio/groove';
 import { beatMs } from '../utils/patternEngine';
 import { points } from '../utils/grading';
@@ -45,8 +45,13 @@ const GOT_MS = 800;
  *  Each level (or falling-game stretch) moves on to the next one; each game starts on a different one. */
 export const GAME_GROOVES = ['rock', 'house', 'disco', 'funk', 'pop'];
 const GAME_ORDER = ['l1-game-play', 'l1-game-name', 'l1-game-fall', 'l2-game-play', 'l2-game-name', 'l2-game-fall'];
+/** Where a game starts in the list: its place above, or (later games) a number made from its id. */
+const grooveStart = (levelId: string) => {
+  const i = GAME_ORDER.indexOf(levelId);
+  return i >= 0 ? i : [...levelId].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+};
 export function gameDrums(levelId: string, n: number): GrooveStyle {
-  const id = GAME_GROOVES[(Math.max(0, GAME_ORDER.indexOf(levelId)) + n) % GAME_GROOVES.length];
+  const id = GAME_GROOVES[(grooveStart(levelId) + n) % GAME_GROOVES.length];
   return { ...(GROOVES.find((g) => g.id === id) ?? GROOVES[0]), bass: [] };
 }
 /** Load every kit the games use (only once a game starts). */
@@ -144,7 +149,7 @@ export const HighLine: React.FC<{ score: number; high: number }> = ({ score, hig
 
 export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: number; onFinish: (g: GameOver) => void; next?: NextGame }) {
   // The falling-blocks games (game: 'fall') have their own hook (FallGame.tsx).
-  const isGame = level.type === 'game' && level.game !== 'fall';
+  const isGame = level.type === 'game' && level.game !== 'fall' && level.game !== 'speed';
   const name = level.game === 'name';
   const chords = level.prompts.some((p) => p.chord);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -353,6 +358,10 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     if (!t || !c) return;
     const got = detectChord(held);
     answer(matchesChord(held, c), got ? `That’s ${got.symbol} (${got.longName}), not ${answerName(t.prompt)}.` : `Those keys aren’t ${answerName(t.prompt)}.`);
+  }, () => {
+    // Triads are judged on 3 keys, 7th chords (Lesson 11) on 4.
+    const c = parseChord(g.current.turn?.prompt.chord ?? '');
+    return c ? Math.max(3, chordPcs(c).length) : 3;
   });
 
   const tap = (choice: string) => {
@@ -497,7 +506,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 }
 
 /** The game over screen (both kinds of game): the score, the high score, and the target if an assignment set one. */
-export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame; engine: ModeCtx['engine'] }> = ({ phone, level, over, highScore, onAgain, what = 'right', next, engine }) => {
+export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame; engine: ModeCtx['engine']; summary?: string }> = ({ phone, level, over, highScore, onAgain, what = 'right', next, engine, summary }) => {
   const target = level.target;
   const tier = tierIndex(over.score);
   // The score's tune plays once the groove has gone quiet; leaving the screen (or Play again) stops it.
@@ -532,7 +541,7 @@ export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: Game
           {over.best ? '★ New high score!' : `High score: ${points(Math.max(highScore, over.score))}`}
         </div>
         <div className="text-[15px] text-line2">
-          You reached level {over.level} with {over.right} {what}.
+          {summary ?? `You reached level ${over.level} with ${over.right} ${what}.`}
           {target ? (over.score >= target ? ` Target ${points(target)} reached ✓` : ` Target: ${points(target)}. Keep going!`) : ''}
         </div>
         <div className="text-[13px] text-line2/80">Your best score goes in your code on the Grade Report.</div>

@@ -587,6 +587,63 @@ L2['levels'] += [
                build(CMAJ, text='{}')),
 ]
 
+# ---------------- Games for Lessons 4, 5 and 11 (his round) ----------------
+# Lesson 4: Note Rush on the black keys. Play it / Falling ask for either name (C♯ or D♭); Name it picks both names.
+BLACK_ASK = [(x, n) for x in BL for n in (fx(x), fx(FL[x]))]
+L4['levels'] += [
+    game_level('l4-game-play', 'Black Key Rush: Play it', 'A black-key name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!', 'play', 'c',
+               [{'text': f'Play {n}', 'answer': [x]} for x, n in BLACK_ASK]),
+    game_level('l4-game-name', 'Black Key Rush: Name it', 'A black piano key lights up on beat 1. Name it before the next one comes on beat 1, 2 bars later!', 'name', 'off',
+               [{'text': 'Which black key?', 'show': x, 'answer': [BC[x]]} for x in BL], choices=BLACK_CHOICES),
+    game_level('l4-game-fall', 'Black Key Rush: Falling', 'Black-key notes fall onto the line with the beat. Play each one as it lands!', 'fall', 'c',
+               [{'text': n, 'answer': [x]} for x, n in BLACK_ASK]),
+]
+
+# Lessons 5 and 11: Chord Rush in Easy / Medium / Hard (his call): the chords that belong to the keys covered.
+# Easy = the keys of F, G and D; Medium adds B♭, E and A; Hard adds E♭, A♭, D♭ and B. No Name it here (his call).
+MAJOR_KEYS = {  # I ii iii IV V vi (vii° left out: these lessons are major and minor chords and 7ths)
+    'F': ['F', 'Gm', 'Am', 'Bb', 'C', 'Dm'], 'G': ['G', 'Am', 'Bm', 'C', 'D', 'Em'], 'D': ['D', 'Em', 'F#m', 'G', 'A', 'Bm'],
+    'Bb': ['Bb', 'Cm', 'Dm', 'Eb', 'F', 'Gm'], 'E': ['E', 'F#m', 'G#m', 'A', 'B', 'C#m'], 'A': ['A', 'Bm', 'C#m', 'D', 'E', 'F#m'],
+    'Eb': ['Eb', 'Fm', 'Gm', 'Ab', 'Bb', 'Cm'], 'Ab': ['Ab', 'Bbm', 'Cm', 'Db', 'Eb', 'Fm'], 'Db': ['Db', 'Ebm', 'Fm', 'Gb', 'Ab', 'Bbm'],
+    'B': ['B', 'C#m', 'D#m', 'E', 'F#', 'G#m'],
+}
+SEVENTH = ['maj7', 'm7', 'm7', 'maj7', '7', 'm7']  # the 7th on each of I ii iii IV V vi
+TIERS = [('easy', 'Easy', ['F', 'G', 'D']), ('med', 'Medium', ['F', 'G', 'D', 'Bb', 'E', 'A']),
+         ('hard', 'Hard', ['F', 'G', 'D', 'Bb', 'E', 'A', 'Eb', 'Ab', 'Db', 'B'])]
+def tier_chords(keys, sevenths=False):
+    out = []
+    for k in keys:
+        for c, q in zip(MAJOR_KEYS[k], SEVENTH):
+            name = (c[:-1] if c.endswith('m') else c) + q if sevenths else c
+            if name not in out:
+                out.append(name)
+    return out
+def rush_set(pre, what, sevenths):
+    out = []
+    for tid, tname, keys in TIERS:
+        ch = tier_chords(keys, sevenths)
+        ks = ', '.join(fx(k) for k in keys)
+        out += [
+            game_level(f'{pre}-game-{tid}-play', f'{what}: Play it · {tname}', f'Chords from the keys of {ks}. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!', 'play', 'c',
+                       build(ch, text='{}')),
+            game_level(f'{pre}-game-{tid}-fall', f'{what}: Falling · {tname}', f'Chords from the keys of {ks} fall onto the line with the beat. Play each one as it lands!', 'fall', 'c',
+                       build(ch, text='{}')),
+        ]
+    return out
+# The Speed Round becomes a scored game (his call): `top` right answers in 60 seconds = 🤯 (15,000 points).
+# The old % Speed Round (l5-speed) stays in the data, unlisted, so old codes still show it.
+for v in L5['levels']:
+    if v['id'] == 'l5-speed':
+        v['unlisted'] = True
+speed_game = lambda id, title, blurb, chords, top: game_level(id, title, blurb, 'speed', 'c', [{'text': sym(c), 'chord': c} for c in chords], seconds=60, top=top)
+L5['levels'] += rush_set('l5', 'Chord Rush', False) + [
+    speed_game('l5-speed-game', 'Speed Round', 'Play as many major and minor chords as you can in 60 seconds. Skip one if you get stuck.', SPEED, 40),
+]
+L8['levels'] += rush_set('l8', '7th Rush', True) + [
+    speed_game(f'l8-speed-{tid}', f'Speed Round · {tname}', f'Play as many 7th chords from the keys of {", ".join(fx(k) for k in keys)} as you can in 60 seconds. Skip one if you get stuck.', tier_chords(keys, True), 30)
+    for tid, tname, keys in TIERS
+]
+
 d['lessons'] += [L2, L3, L4, L5, L6, LR, LB, LM, L7, L8]
 d['songs'] = SONGS
 # Level ids must be unique (they live in codes).

@@ -9,6 +9,7 @@ import { TimingSummary } from '../utils/timing';
 import { loadBest, loadHighScores, saveBest, saveHighScore } from '../utils/autosave';
 import { useGameLevel } from './GameLevel';
 import { useFallGame } from './FallGame';
+import { useSpeedGame } from './SpeedGame';
 import { KeyMark } from './Piano';
 import { LABEL_ORDER, Labels, ModeCtx, ModeParts } from './modeTypes';
 import { useChordWatcher, useNoteListener } from './chordInput';
@@ -616,7 +617,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   // can't be skipped); each one only listens when its kind of game is picked.
   const promptGame = useGameLevel(ctx, selLevel, gameOpts);
   const fallGame = useFallGame(ctx, selLevel, gameOpts);
-  const game = selLevel.game === 'fall' ? fallGame : promptGame;
+  const speedGame = useSpeedGame(ctx, selLevel, gameOpts);
+  const game = selLevel.game === 'fall' ? fallGame : selLevel.game === 'speed' ? speedGame : promptGame;
   const isGame = selLevel.type === 'game';
   // Leaving Challenges stops a timed level (its clicks or groove would play on, and the run would still be graded).
   useEffect(() => {

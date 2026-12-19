@@ -2391,6 +2391,207 @@
             "G♯/A♭",
             "A♯/B♭"
           ]
+        },
+        {
+          "id": "l4-game-play",
+          "title": "Black Key Rush: Play it",
+          "blurb": "A black-key name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Play C♯",
+              "answer": [
+                "C#"
+              ]
+            },
+            {
+              "text": "Play D♭",
+              "answer": [
+                "C#"
+              ]
+            },
+            {
+              "text": "Play D♯",
+              "answer": [
+                "D#"
+              ]
+            },
+            {
+              "text": "Play E♭",
+              "answer": [
+                "D#"
+              ]
+            },
+            {
+              "text": "Play F♯",
+              "answer": [
+                "F#"
+              ]
+            },
+            {
+              "text": "Play G♭",
+              "answer": [
+                "F#"
+              ]
+            },
+            {
+              "text": "Play G♯",
+              "answer": [
+                "G#"
+              ]
+            },
+            {
+              "text": "Play A♭",
+              "answer": [
+                "G#"
+              ]
+            },
+            {
+              "text": "Play A♯",
+              "answer": [
+                "A#"
+              ]
+            },
+            {
+              "text": "Play B♭",
+              "answer": [
+                "A#"
+              ]
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l4-game-name",
+          "title": "Black Key Rush: Name it",
+          "blurb": "A black piano key lights up on beat 1. Name it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "off",
+          "prompts": [
+            {
+              "text": "Which black key?",
+              "show": "C#",
+              "answer": [
+                "C♯/D♭"
+              ]
+            },
+            {
+              "text": "Which black key?",
+              "show": "D#",
+              "answer": [
+                "D♯/E♭"
+              ]
+            },
+            {
+              "text": "Which black key?",
+              "show": "F#",
+              "answer": [
+                "F♯/G♭"
+              ]
+            },
+            {
+              "text": "Which black key?",
+              "show": "G#",
+              "answer": [
+                "G♯/A♭"
+              ]
+            },
+            {
+              "text": "Which black key?",
+              "show": "A#",
+              "answer": [
+                "A♯/B♭"
+              ]
+            }
+          ],
+          "game": "name",
+          "section": "Games",
+          "choices": [
+            "C♯/D♭",
+            "D♯/E♭",
+            "F♯/G♭",
+            "G♯/A♭",
+            "A♯/B♭"
+          ]
+        },
+        {
+          "id": "l4-game-fall",
+          "title": "Black Key Rush: Falling",
+          "blurb": "Black-key notes fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "C♯",
+              "answer": [
+                "C#"
+              ]
+            },
+            {
+              "text": "D♭",
+              "answer": [
+                "C#"
+              ]
+            },
+            {
+              "text": "D♯",
+              "answer": [
+                "D#"
+              ]
+            },
+            {
+              "text": "E♭",
+              "answer": [
+                "D#"
+              ]
+            },
+            {
+              "text": "F♯",
+              "answer": [
+                "F#"
+              ]
+            },
+            {
+              "text": "G♭",
+              "answer": [
+                "F#"
+              ]
+            },
+            {
+              "text": "G♯",
+              "answer": [
+                "G#"
+              ]
+            },
+            {
+              "text": "A♭",
+              "answer": [
+                "G#"
+              ]
+            },
+            {
+              "text": "A♯",
+              "answer": [
+                "A#"
+              ]
+            },
+            {
+              "text": "B♭",
+              "answer": [
+                "A#"
+              ]
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
         }
       ]
     },
@@ -3364,7 +3565,613 @@
             }
           ],
           "seconds": 60,
-          "target": 12
+          "target": 12,
+          "unlisted": true
+        },
+        {
+          "id": "l5-game-easy-play",
+          "title": "Chord Rush: Play it · Easy",
+          "blurb": "Chords from the keys of F, G, D. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l5-game-easy-fall",
+          "title": "Chord Rush: Falling · Easy",
+          "blurb": "Chords from the keys of F, G, D fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
+        },
+        {
+          "id": "l5-game-med-play",
+          "title": "Chord Rush: Play it · Medium",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            },
+            {
+              "text": "Cm",
+              "chord": "Cm"
+            },
+            {
+              "text": "E♭",
+              "chord": "Eb"
+            },
+            {
+              "text": "E",
+              "chord": "E"
+            },
+            {
+              "text": "G♯m",
+              "chord": "G#m"
+            },
+            {
+              "text": "B",
+              "chord": "B"
+            },
+            {
+              "text": "C♯m",
+              "chord": "C#m"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l5-game-med-fall",
+          "title": "Chord Rush: Falling · Medium",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            },
+            {
+              "text": "Cm",
+              "chord": "Cm"
+            },
+            {
+              "text": "E♭",
+              "chord": "Eb"
+            },
+            {
+              "text": "E",
+              "chord": "E"
+            },
+            {
+              "text": "G♯m",
+              "chord": "G#m"
+            },
+            {
+              "text": "B",
+              "chord": "B"
+            },
+            {
+              "text": "C♯m",
+              "chord": "C#m"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
+        },
+        {
+          "id": "l5-game-hard-play",
+          "title": "Chord Rush: Play it · Hard",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            },
+            {
+              "text": "Cm",
+              "chord": "Cm"
+            },
+            {
+              "text": "E♭",
+              "chord": "Eb"
+            },
+            {
+              "text": "E",
+              "chord": "E"
+            },
+            {
+              "text": "G♯m",
+              "chord": "G#m"
+            },
+            {
+              "text": "B",
+              "chord": "B"
+            },
+            {
+              "text": "C♯m",
+              "chord": "C#m"
+            },
+            {
+              "text": "Fm",
+              "chord": "Fm"
+            },
+            {
+              "text": "A♭",
+              "chord": "Ab"
+            },
+            {
+              "text": "B♭m",
+              "chord": "Bbm"
+            },
+            {
+              "text": "D♭",
+              "chord": "Db"
+            },
+            {
+              "text": "E♭m",
+              "chord": "Ebm"
+            },
+            {
+              "text": "G♭",
+              "chord": "Gb"
+            },
+            {
+              "text": "D♯m",
+              "chord": "D#m"
+            },
+            {
+              "text": "F♯",
+              "chord": "F#"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l5-game-hard-fall",
+          "title": "Chord Rush: Falling · Hard",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            },
+            {
+              "text": "Cm",
+              "chord": "Cm"
+            },
+            {
+              "text": "E♭",
+              "chord": "Eb"
+            },
+            {
+              "text": "E",
+              "chord": "E"
+            },
+            {
+              "text": "G♯m",
+              "chord": "G#m"
+            },
+            {
+              "text": "B",
+              "chord": "B"
+            },
+            {
+              "text": "C♯m",
+              "chord": "C#m"
+            },
+            {
+              "text": "Fm",
+              "chord": "Fm"
+            },
+            {
+              "text": "A♭",
+              "chord": "Ab"
+            },
+            {
+              "text": "B♭m",
+              "chord": "Bbm"
+            },
+            {
+              "text": "D♭",
+              "chord": "Db"
+            },
+            {
+              "text": "E♭m",
+              "chord": "Ebm"
+            },
+            {
+              "text": "G♭",
+              "chord": "Gb"
+            },
+            {
+              "text": "D♯m",
+              "chord": "D#m"
+            },
+            {
+              "text": "F♯",
+              "chord": "F#"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
+        },
+        {
+          "id": "l5-speed-game",
+          "title": "Speed Round",
+          "blurb": "Play as many major and minor chords as you can in 60 seconds. Skip one if you get stuck.",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "C",
+              "chord": "C"
+            },
+            {
+              "text": "D",
+              "chord": "D"
+            },
+            {
+              "text": "E",
+              "chord": "E"
+            },
+            {
+              "text": "F",
+              "chord": "F"
+            },
+            {
+              "text": "G",
+              "chord": "G"
+            },
+            {
+              "text": "A",
+              "chord": "A"
+            },
+            {
+              "text": "B♭",
+              "chord": "Bb"
+            },
+            {
+              "text": "E♭",
+              "chord": "Eb"
+            },
+            {
+              "text": "Cm",
+              "chord": "Cm"
+            },
+            {
+              "text": "Dm",
+              "chord": "Dm"
+            },
+            {
+              "text": "Em",
+              "chord": "Em"
+            },
+            {
+              "text": "Fm",
+              "chord": "Fm"
+            },
+            {
+              "text": "Gm",
+              "chord": "Gm"
+            },
+            {
+              "text": "Am",
+              "chord": "Am"
+            },
+            {
+              "text": "Bm",
+              "chord": "Bm"
+            },
+            {
+              "text": "F♯m",
+              "chord": "F#m"
+            }
+          ],
+          "game": "speed",
+          "section": "Games",
+          "seconds": 60,
+          "top": 40
         }
       ]
     },
@@ -8370,6 +9177,993 @@
             "bars": 8
           },
           "screen": "blocks"
+        },
+        {
+          "id": "l8-game-easy-play",
+          "title": "7th Rush: Play it · Easy",
+          "blurb": "Chords from the keys of F, G, D. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l8-game-easy-fall",
+          "title": "7th Rush: Falling · Easy",
+          "blurb": "Chords from the keys of F, G, D fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
+        },
+        {
+          "id": "l8-game-med-play",
+          "title": "7th Rush: Play it · Medium",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            },
+            {
+              "text": "Cm7",
+              "chord": "Cm7"
+            },
+            {
+              "text": "E♭maj7",
+              "chord": "Ebmaj7"
+            },
+            {
+              "text": "F7",
+              "chord": "F7"
+            },
+            {
+              "text": "Emaj7",
+              "chord": "Emaj7"
+            },
+            {
+              "text": "G♯m7",
+              "chord": "G#m7"
+            },
+            {
+              "text": "Amaj7",
+              "chord": "Amaj7"
+            },
+            {
+              "text": "B7",
+              "chord": "B7"
+            },
+            {
+              "text": "C♯m7",
+              "chord": "C#m7"
+            },
+            {
+              "text": "E7",
+              "chord": "E7"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l8-game-med-fall",
+          "title": "7th Rush: Falling · Medium",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            },
+            {
+              "text": "Cm7",
+              "chord": "Cm7"
+            },
+            {
+              "text": "E♭maj7",
+              "chord": "Ebmaj7"
+            },
+            {
+              "text": "F7",
+              "chord": "F7"
+            },
+            {
+              "text": "Emaj7",
+              "chord": "Emaj7"
+            },
+            {
+              "text": "G♯m7",
+              "chord": "G#m7"
+            },
+            {
+              "text": "Amaj7",
+              "chord": "Amaj7"
+            },
+            {
+              "text": "B7",
+              "chord": "B7"
+            },
+            {
+              "text": "C♯m7",
+              "chord": "C#m7"
+            },
+            {
+              "text": "E7",
+              "chord": "E7"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
+        },
+        {
+          "id": "l8-game-hard-play",
+          "title": "7th Rush: Play it · Hard",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B. A chord name pops up on beat 1. Play it before the next one comes on beat 1, 2 bars later!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            },
+            {
+              "text": "Cm7",
+              "chord": "Cm7"
+            },
+            {
+              "text": "E♭maj7",
+              "chord": "Ebmaj7"
+            },
+            {
+              "text": "F7",
+              "chord": "F7"
+            },
+            {
+              "text": "Emaj7",
+              "chord": "Emaj7"
+            },
+            {
+              "text": "G♯m7",
+              "chord": "G#m7"
+            },
+            {
+              "text": "Amaj7",
+              "chord": "Amaj7"
+            },
+            {
+              "text": "B7",
+              "chord": "B7"
+            },
+            {
+              "text": "C♯m7",
+              "chord": "C#m7"
+            },
+            {
+              "text": "E7",
+              "chord": "E7"
+            },
+            {
+              "text": "Fm7",
+              "chord": "Fm7"
+            },
+            {
+              "text": "A♭maj7",
+              "chord": "Abmaj7"
+            },
+            {
+              "text": "B♭7",
+              "chord": "Bb7"
+            },
+            {
+              "text": "B♭m7",
+              "chord": "Bbm7"
+            },
+            {
+              "text": "D♭maj7",
+              "chord": "Dbmaj7"
+            },
+            {
+              "text": "E♭7",
+              "chord": "Eb7"
+            },
+            {
+              "text": "E♭m7",
+              "chord": "Ebm7"
+            },
+            {
+              "text": "G♭maj7",
+              "chord": "Gbmaj7"
+            },
+            {
+              "text": "A♭7",
+              "chord": "Ab7"
+            },
+            {
+              "text": "Bmaj7",
+              "chord": "Bmaj7"
+            },
+            {
+              "text": "D♯m7",
+              "chord": "D#m7"
+            },
+            {
+              "text": "F♯7",
+              "chord": "F#7"
+            }
+          ],
+          "game": "play",
+          "section": "Games"
+        },
+        {
+          "id": "l8-game-hard-fall",
+          "title": "7th Rush: Falling · Hard",
+          "blurb": "Chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B fall onto the line with the beat. Play each one as it lands!",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            },
+            {
+              "text": "Cm7",
+              "chord": "Cm7"
+            },
+            {
+              "text": "E♭maj7",
+              "chord": "Ebmaj7"
+            },
+            {
+              "text": "F7",
+              "chord": "F7"
+            },
+            {
+              "text": "Emaj7",
+              "chord": "Emaj7"
+            },
+            {
+              "text": "G♯m7",
+              "chord": "G#m7"
+            },
+            {
+              "text": "Amaj7",
+              "chord": "Amaj7"
+            },
+            {
+              "text": "B7",
+              "chord": "B7"
+            },
+            {
+              "text": "C♯m7",
+              "chord": "C#m7"
+            },
+            {
+              "text": "E7",
+              "chord": "E7"
+            },
+            {
+              "text": "Fm7",
+              "chord": "Fm7"
+            },
+            {
+              "text": "A♭maj7",
+              "chord": "Abmaj7"
+            },
+            {
+              "text": "B♭7",
+              "chord": "Bb7"
+            },
+            {
+              "text": "B♭m7",
+              "chord": "Bbm7"
+            },
+            {
+              "text": "D♭maj7",
+              "chord": "Dbmaj7"
+            },
+            {
+              "text": "E♭7",
+              "chord": "Eb7"
+            },
+            {
+              "text": "E♭m7",
+              "chord": "Ebm7"
+            },
+            {
+              "text": "G♭maj7",
+              "chord": "Gbmaj7"
+            },
+            {
+              "text": "A♭7",
+              "chord": "Ab7"
+            },
+            {
+              "text": "Bmaj7",
+              "chord": "Bmaj7"
+            },
+            {
+              "text": "D♯m7",
+              "chord": "D#m7"
+            },
+            {
+              "text": "F♯7",
+              "chord": "F#7"
+            }
+          ],
+          "game": "fall",
+          "section": "Games"
+        },
+        {
+          "id": "l8-speed-easy",
+          "title": "Speed Round · Easy",
+          "blurb": "Play as many 7th chords from the keys of F, G, D as you can in 60 seconds. Skip one if you get stuck.",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            }
+          ],
+          "game": "speed",
+          "section": "Games",
+          "seconds": 60,
+          "top": 30
+        },
+        {
+          "id": "l8-speed-med",
+          "title": "Speed Round · Medium",
+          "blurb": "Play as many 7th chords from the keys of F, G, D, B♭, E, A as you can in 60 seconds. Skip one if you get stuck.",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            },
+            {
+              "text": "Cm7",
+              "chord": "Cm7"
+            },
+            {
+              "text": "E♭maj7",
+              "chord": "Ebmaj7"
+            },
+            {
+              "text": "F7",
+              "chord": "F7"
+            },
+            {
+              "text": "Emaj7",
+              "chord": "Emaj7"
+            },
+            {
+              "text": "G♯m7",
+              "chord": "G#m7"
+            },
+            {
+              "text": "Amaj7",
+              "chord": "Amaj7"
+            },
+            {
+              "text": "B7",
+              "chord": "B7"
+            },
+            {
+              "text": "C♯m7",
+              "chord": "C#m7"
+            },
+            {
+              "text": "E7",
+              "chord": "E7"
+            }
+          ],
+          "game": "speed",
+          "section": "Games",
+          "seconds": 60,
+          "top": 30
+        },
+        {
+          "id": "l8-speed-hard",
+          "title": "Speed Round · Hard",
+          "blurb": "Play as many 7th chords from the keys of F, G, D, B♭, E, A, E♭, A♭, D♭, B as you can in 60 seconds. Skip one if you get stuck.",
+          "type": "game",
+          "octave": "any",
+          "pass": 0,
+          "labels": "c",
+          "prompts": [
+            {
+              "text": "Fmaj7",
+              "chord": "Fmaj7"
+            },
+            {
+              "text": "Gm7",
+              "chord": "Gm7"
+            },
+            {
+              "text": "Am7",
+              "chord": "Am7"
+            },
+            {
+              "text": "B♭maj7",
+              "chord": "Bbmaj7"
+            },
+            {
+              "text": "C7",
+              "chord": "C7"
+            },
+            {
+              "text": "Dm7",
+              "chord": "Dm7"
+            },
+            {
+              "text": "Gmaj7",
+              "chord": "Gmaj7"
+            },
+            {
+              "text": "Bm7",
+              "chord": "Bm7"
+            },
+            {
+              "text": "Cmaj7",
+              "chord": "Cmaj7"
+            },
+            {
+              "text": "D7",
+              "chord": "D7"
+            },
+            {
+              "text": "Em7",
+              "chord": "Em7"
+            },
+            {
+              "text": "Dmaj7",
+              "chord": "Dmaj7"
+            },
+            {
+              "text": "F♯m7",
+              "chord": "F#m7"
+            },
+            {
+              "text": "A7",
+              "chord": "A7"
+            },
+            {
+              "text": "Cm7",
+              "chord": "Cm7"
+            },
+            {
+              "text": "E♭maj7",
+              "chord": "Ebmaj7"
+            },
+            {
+              "text": "F7",
+              "chord": "F7"
+            },
+            {
+              "text": "Emaj7",
+              "chord": "Emaj7"
+            },
+            {
+              "text": "G♯m7",
+              "chord": "G#m7"
+            },
+            {
+              "text": "Amaj7",
+              "chord": "Amaj7"
+            },
+            {
+              "text": "B7",
+              "chord": "B7"
+            },
+            {
+              "text": "C♯m7",
+              "chord": "C#m7"
+            },
+            {
+              "text": "E7",
+              "chord": "E7"
+            },
+            {
+              "text": "Fm7",
+              "chord": "Fm7"
+            },
+            {
+              "text": "A♭maj7",
+              "chord": "Abmaj7"
+            },
+            {
+              "text": "B♭7",
+              "chord": "Bb7"
+            },
+            {
+              "text": "B♭m7",
+              "chord": "Bbm7"
+            },
+            {
+              "text": "D♭maj7",
+              "chord": "Dbmaj7"
+            },
+            {
+              "text": "E♭7",
+              "chord": "Eb7"
+            },
+            {
+              "text": "E♭m7",
+              "chord": "Ebm7"
+            },
+            {
+              "text": "G♭maj7",
+              "chord": "Gbmaj7"
+            },
+            {
+              "text": "A♭7",
+              "chord": "Ab7"
+            },
+            {
+              "text": "Bmaj7",
+              "chord": "Bmaj7"
+            },
+            {
+              "text": "D♯m7",
+              "chord": "D#m7"
+            },
+            {
+              "text": "F♯7",
+              "chord": "F#7"
+            }
+          ],
+          "game": "speed",
+          "section": "Games",
+          "seconds": 60,
+          "top": 30
         }
       ]
     }

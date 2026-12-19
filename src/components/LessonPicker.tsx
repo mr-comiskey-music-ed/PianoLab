@@ -19,7 +19,7 @@ export const LessonPicker: React.FC<{ lessons: Lesson[]; current: string; learne
       {lessons.map((l) => {
         // Games without a target score are extra (for fun and reps): they don't hold back the lesson's tick.
         const all = l.levels.every((v) => {
-          if (v.type === 'game' && !v.target) return true;
+          if ((v.type === 'game' && !v.target) || v.unlisted) return true;
           const r = results.find((x) => x.levelId === v.id);
           return r && resultPassed(r, v);
         });

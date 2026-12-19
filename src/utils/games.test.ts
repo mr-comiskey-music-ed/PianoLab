@@ -151,3 +151,45 @@ describe('game grooves', () => {
     }
   });
 });
+
+describe('games in Lessons 4, 5 and 11', () => {
+  it('Black Key Rush: black keys only, both names asked', async () => {
+    const { pcOf } = await import('./music');
+    for (const id of ['l4-game-play', 'l4-game-name', 'l4-game-fall']) expect(game(id).type).toBe('game');
+    const asked = game('l4-game-play').prompts.map((p) => p.text);
+    expect(asked).toContain('Play C♯');
+    expect(asked).toContain('Play D♭');
+    for (const p of game('l4-game-fall').prompts) expect([1, 3, 6, 8, 10]).toContain(pcOf(p.answer![0]));
+  });
+  it('Chord Rush and 7th Rush: Easy ⊂ Medium ⊂ Hard, chords from the keys, every chord fits the keys on screen', async () => {
+    const { parseChord, voicing, chordPcs } = await import('./chords');
+    for (const pre of ['l5', 'l8']) {
+      const set = (t: string) => game(`${pre}-game-${t}-play`).prompts.map((p) => p.chord!);
+      const easy = set('easy'), med = set('med'), hard = set('hard');
+      for (const c of easy) expect(med).toContain(c);
+      for (const c of med) expect(hard).toContain(c);
+      expect(game(`${pre}-game-hard-fall`).prompts.map((p) => p.chord)).toEqual(hard);
+      for (const c of hard) {
+        const ch = parseChord(c);
+        expect(ch, c).not.toBeNull();
+        expect(chordPcs(ch!).length).toBe(pre === 'l8' ? 4 : 3);
+        const v = voicing(ch!, 0, 48 + ((ch!.root + 12) % 12));
+        expect(v[v.length - 1]).toBeLessThan(48 + 25);
+      }
+    }
+    expect(game('l5-game-easy-play').prompts.map((p) => p.chord)).toEqual(['F', 'Gm', 'Am', 'Bb', 'C', 'Dm', 'G', 'Bm', 'D', 'Em', 'F#m', 'A']);
+    expect(game('l8-game-easy-play').prompts.map((p) => p.chord)).toContain('C7');
+  });
+  it('Speed Rounds are scored games: 40 (Lesson 5) or 30 (Lesson 11) right = 15,000 = 🤯', async () => {
+    const { speedPoints } = await import('../components/SpeedGame');
+    const { scoreEmoji } = await import('../audio/scoreTune');
+    expect(game('l5-speed-game').game).toBe('speed');
+    expect(40 * speedPoints(game('l5-speed-game').top)).toBe(15000);
+    for (const t of ['easy', 'med', 'hard']) expect(30 * speedPoints(game(`l8-speed-${t}`).top)).toBe(15000);
+    expect(scoreEmoji(40 * speedPoints(40))).toBe('🤯');
+    // The old % Speed Round stays (old codes) but is unlisted; an old link gets the new one.
+    expect(game('l5-speed').unlisted).toBe(true);
+    const a = await decodeAssignment(await encodeAssignment({ title: 'Old', levels: ['l5-speed'] }), known);
+    expect(a?.levels).toEqual(['l5-speed-game']);
+  });
+});

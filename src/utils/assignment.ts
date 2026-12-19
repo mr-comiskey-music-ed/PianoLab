@@ -189,7 +189,8 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
   if (!json || checksum(json) !== m[2]) return null;
   try {
     const d = JSON.parse(json);
-    const levels = Array.isArray(d.v) ? (d.v as unknown[]).filter((x): x is string => typeof x === 'string' && known.includes(x)) : [];
+    // A retired level in an older link opens its replacement (the old % Speed Round -> the scored one).
+    const levels = Array.isArray(d.v) ? [...new Set((d.v as unknown[]).filter((x): x is string => typeof x === 'string' && known.includes(x)).map((x) => RETIRED[x] ?? x))] : [];
     const learn = Array.isArray(d.l) ? (d.l as unknown[]).filter((x): x is string => typeof x === 'string' && knownLessons.includes(x)) : [];
     const jam = readJam(d.j);
     const reps = readReps(d.r);
@@ -224,6 +225,9 @@ export async function decodeAssignment(text: string, known: string[], knownLesso
 const HARD: Labels[] = ['all', 'c', 'off'];
 /** The harder of two note-name settings. */
 export const harderLabels = (a: Labels, b: Labels): Labels => (HARD.indexOf(a) >= HARD.indexOf(b) ? a : b);
+
+/** Retired levels (kept unlisted so old codes still show them) and what an older assignment link gets instead. */
+export const RETIRED: Record<string, string> = { 'l5-speed': 'l5-speed-game' };
 
 /** The lessons as an assignment shows them: only lessons with assigned levels, only those levels, note names limited. */
 export function applyAssignment(lessons: Lesson[], a: Assignment | null): Lesson[] {

@@ -89,6 +89,8 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
             </div>
             {les.levels.map((l) => {
               const r = best[l.id];
+              // Retired levels (unlisted, e.g. the old % Speed Round) show only in codes that have them.
+              if (l.unlisted && !r) return null;
               if (l.type === 'game')
                 // Games: the best score (for the class leaderboard), and ✓ once an assignment's target is reached.
                 return (
@@ -569,9 +571,9 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
           const done = e.levels.filter((v) => !v.game && les.levels.some((l) => l.id === v.levelId));
           const learnedIt = e.submission.learned?.includes(les.id) || (les.id === 'lesson-1' && e.submission.learnDone);
           const avg = done.length ? Math.round(done.reduce((a, v) => a + v.grade, 0) / done.length) : null;
-          const allPassed = done.length === les.levels.filter((l) => l.type !== 'game').length && done.every((v) => v.passed);
+          const allPassed = les.levels.filter((l) => l.type !== 'game' && !l.unlisted).every((l) => done.some((v) => v.levelId === l.id && v.passed));
           return (
-            <span key={les.id} title={`Lesson ${les.number}: ${les.title}. ${done.length}/${les.levels.length} levels${learnedIt ? ', Learn finished' : ''}`} className={`h rounded px-1.5 text-[12px] ${avg === null ? 'bg-page text-muted' : allPassed ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`}>
+            <span key={les.id} title={`Lesson ${les.number}: ${les.title}. ${done.length}/${les.levels.filter((l) => !l.unlisted).length} levels${learnedIt ? ', Learn finished' : ''}`} className={`h rounded px-1.5 text-[12px] ${avg === null ? 'bg-page text-muted' : allPassed ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1'}`}>
               L{les.number}: {avg === null ? '–' : `${avg}%`}
               {learnedIt ? ' •' : ''}
             </span>
@@ -848,7 +850,8 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
         {field('Note to the class (optional)', <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="e.g. Play along with the groove and save 1 minute of your best." className={box} data-testid="assign-note" />)}
         <div className="grid gap-2 sm:grid-cols-2">
           {lessons.map((les) => {
-            const ids = les.levels.map((v) => v.id);
+            const listed = les.levels.filter((v) => !v.unlisted);
+            const ids = listed.map((v) => v.id);
             const all = ids.every((id) => picked.has(id));
             return (
               <div key={les.id} className="rounded-lg border border-line bg-page p-2">
@@ -864,7 +867,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
                     Learn
                   </label>
                 </div>
-                {les.levels.map((v) => (
+                {listed.map((v) => (
                   <div key={v.id} className="ml-5 flex flex-wrap items-center gap-x-3">
                     <label className="flex items-center gap-2 text-[13px]">
                       <input type="checkbox" checked={picked.has(v.id)} onChange={(e) => toggle([v.id], e.target.checked)} data-testid={`assign-level-${v.id}`} className="accent-brass2" />

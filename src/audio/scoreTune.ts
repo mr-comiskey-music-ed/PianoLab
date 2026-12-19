@@ -66,8 +66,9 @@ export function tuneFor(tier: number): Tune {
       for (let k = 0; k < 4; k++) {
         const low = 40 + Math.floor(r(0, 12));
         const high = 62 + Math.floor(r(0, 12));
-        const hand = (base: number) => Array.from({ length: 5 }, (_, i) => base + i + Math.floor(r(0, 2)));
-        notes.push(...chord(t, 0.6, [...hand(low), ...hand(high)], r(0.85, 1)));
+        // 3 notes a hand, played softer than they look: 10 loud notes at once peaked (his test).
+        const hand = (base: number) => Array.from({ length: 3 }, (_, i) => base + i * 2 + Math.floor(r(0, 2)));
+        notes.push(...chord(t, 0.6, [...hand(low), ...hand(high)], r(0.38, 0.48)));
         t += r(0.45, 0.8);
       }
       return { bpm: 100, notes };
@@ -152,17 +153,18 @@ export function tuneFor(tier: number): Tune {
       // octaves, a chromatic run crashing down in octaves in both hands, then hammered chords.
       const notes: TuneNote[] = [];
       const up = [55, 58, 62, 67, 70, 74, 79, 82, 86, 91];
-      up.forEach((m, i) => notes.push([i * 0.25, 0.3, m, 0.6 + i * 0.03]));
-      [0, 1].forEach((t) => notes.push([t, 0.9, 31, 0.8], [t, 0.9, 43, 0.8]));
+      up.forEach((m, i) => notes.push([i * 0.25, 0.3, m, 0.5 + i * 0.02]));
+      [0, 1].forEach((t) => notes.push([t, 0.9, 31, 0.6], [t, 0.9, 43, 0.6]));
       const down = [91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55];
       down.forEach((m, i) => {
         const t = 2.5 + i * 0.125;
-        const v = Math.min(1, 0.7 + i * 0.008);
+        // Loud but not peaking: up to 4 notes at once, all through the run (his note on the smash).
+        const v = Math.min(0.7, 0.5 + i * 0.006);
         notes.push([t, 0.16, m, v], [t, 0.16, m - 12, v], [t, 0.16, m - 24, v * 0.9]);
       });
-      notes.push(...chord(7.5, 0.7, [31, 43, 67, 70, 74, 79], 1), ...chord(8.25, 0.7, [38, 50, 66, 69, 72, 78], 0.95));
-      notes.push(...chord(9, 0.7, [31, 43, 67, 70, 74, 79], 1), ...chord(9.75, 0.7, [38, 50, 66, 69, 72, 78], 0.95));
-      notes.push(...chord(10.5, 3, [31, 43, 55, 67, 70, 74, 79, 86], 1));
+      notes.push(...chord(7.5, 0.7, [31, 43, 67, 70, 74, 79], 0.62), ...chord(8.25, 0.7, [38, 50, 66, 69, 72, 78], 0.58));
+      notes.push(...chord(9, 0.7, [31, 43, 67, 70, 74, 79], 0.62), ...chord(9.75, 0.7, [38, 50, 66, 69, 72, 78], 0.58));
+      notes.push(...chord(10.5, 3, [31, 43, 55, 67, 70, 74, 79, 86], 0.6));
       return { bpm: 120, notes };
     }
   }
