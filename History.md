@@ -1171,3 +1171,12 @@ About page; no composition rubric):
   (same id `l6-smooth`, C major chords only). New `l6-smooth-med` (chords from F, G and D major: some black keys) and
   `l6-smooth-hard` (A♭, E♭ and E major: lots of black keys), like the Chord Rush tiers.
 - "From the lit chord (…)" names the last chord as the prompt wrote it (A♭, not G♯).
+
+## Turn In and Teacher tools, same across the labs (Dec 21 2026)
+- His project-wide round: the last tab is now **Turn In** in every lab (was Grade Report). Heading "Turn in your work", name
+  box placeholder "First name and last initial"; the assignment bar's last chip says "Turn In".
+- Bring in a code stays in Teacher tools only (his call: a student restore box invites copying; autosave covers students).
+- Copy and tamper flags ⚑ in batch grading (he wanted them in every app). Before, a repeated code was quietly dropped and an
+  edited code was listed as unreadable. Now: the same code pasted more than once (with the names it sat next to), edited or
+  damaged codes (shown, flagged), work brought in from another name's code (new optional key `o`), more than one code with one
+  name, and the same recorded performance under two names. Old codes decode as before (frozen v1 test passes).

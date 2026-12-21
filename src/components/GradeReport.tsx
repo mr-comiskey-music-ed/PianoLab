@@ -23,13 +23,15 @@ export const GradeReport: React.FC<{
   steps: StepItem[];
   onGo: (s: NextStep) => void;
   onCopied: () => void;
-}> = ({ results, learned, assignment, onTeacher, onAssign, onChart, onImport, onTeacherMode, steps, onGo, onCopied }) => (
+  /** Name on a code brought in on this computer (kept in memory only). */
+  broughtIn?: string;
+}> = ({ broughtIn, results, learned, assignment, onTeacher, onAssign, onChart, onImport, onTeacherMode, steps, onGo, onCopied }) => (
   <div className="mx-auto grid w-full max-w-4xl gap-4 p-4 md:grid-cols-[minmax(0,1fr)_260px]" data-testid="grade-report">
     <section className="card p-4">
-      <h2 className="h text-[24px] text-wal3">My grade report</h2>
+      <h2 className="h text-[24px] text-wal3">Turn in your work</h2>
       <div className="mt-2">
         {assignment && steps.length > 0 && <ReportSteps steps={steps} go={onGo} />}
-        <CodePanel results={results} learned={learned} assignment={assignment} onCopied={onCopied} />
+        <CodePanel results={results} learned={learned} assignment={assignment} onCopied={onCopied} broughtIn={broughtIn} />
       </div>
       <p className="mt-3 text-[13px] text-muted">Recorded something in Sandbox? Turn it in with “Save performance” there.</p>
     </section>

@@ -546,7 +546,7 @@ export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: Game
           {summary ?? `You reached level ${over.level} with ${over.right} ${what}.`}
           {target ? (over.score >= target ? ` Target ${points(target)} reached ✓` : ` Target: ${points(target)}. Keep going!`) : ''}
         </div>
-        <div className="text-[13px] text-line2/80">Your best score goes in your code on the Grade Report.</div>
+        <div className="text-[13px] text-line2/80">Your best score goes in your code on the Turn In tab.</div>
       </Col>
       <Col phone={phone}>
         <div className="mt-1 flex flex-wrap justify-center gap-2">

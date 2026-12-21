@@ -241,8 +241,11 @@ export default function App() {
     if (snap.soundId && !assignRef.current?.sound) void pickSound(snap.soundId);
   };
 
+  // The name on a brought-in code, in memory only (never saved): a new code under another name records it (`o`).
+  const [broughtIn, setBroughtIn] = useState<string | undefined>();
   /** Teacher tools > Bring in a code: a student's last code, added to the work on this computer (nothing replaced). */
   const importCode = (sub: Submission) => {
+    if (sub.name) setBroughtIn(sub.name);
     const m = mergeWork(results, learnMap, { results: sub.results.filter((r) => levelInfo(r.levelId)), learned: sub.learned ?? [] });
     setResults(m.results);
     setLearnMap(m.learn);
@@ -580,7 +583,7 @@ export default function App() {
     // His call: Practice and the Sandbox merged into one "Practice Room" (the mode id stays 'sandbox').
     { id: 'sandbox', label: 'Practice Room' },
     { id: 'jam', label: 'Jam Room' },
-    { id: 'report', label: 'Grade Report' },
+    { id: 'report', label: 'Turn In' },
   ];
 
   const midiChip = useMemo(() => {
@@ -632,7 +635,7 @@ export default function App() {
           <div className="h text-[26px]">Turn your phone sideways to play</div>
           <div className="text-[15px] text-line2">The piano needs the whole width of the screen.</div>
           <button className="btn btn-brass" onClick={() => setMode('report')}>
-            Grade Report
+            Turn In
           </button>
         </div>
       )}
@@ -686,7 +689,7 @@ export default function App() {
               }}
               className={`h shrink-0 rounded-md ${compact ? 'px-1.5 py-0.5 text-[13px]' : 'px-3 py-1 text-[15px]'} ${mode === t.id ? 'bg-brass text-brasstext' : 'text-panel hover:bg-white/10'}`}
             >
-              {compact && t.id === 'report' ? 'Grade' : compact && t.id === 'jam' ? 'Jam' : compact && t.id === 'sandbox' ? 'Practice' : t.label}
+              {compact && t.id === 'report' ? 'Turn In' : compact && t.id === 'jam' ? 'Jam' : compact && t.id === 'sandbox' ? 'Practice' : t.label}
             </button>
           ))}
         </nav>
@@ -752,7 +755,7 @@ export default function App() {
       )}
       {mode === 'report' ? (
         <main className="min-h-0 flex-1 overflow-auto">
-          <GradeReport results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onImport={() => setModal('import')} onTeacherMode={screen === 'full' ? startTeacher : undefined} />
+          <GradeReport broughtIn={broughtIn} results={results} learned={learned} assignment={assignment} steps={stepList} onGo={goNext} onCopied={() => setCodeCopied(stepList.slice(0, -1).every((x) => x.done))} onTeacher={() => setModal('batch')} onAssign={() => setModal('assign')} onChart={() => setModal('chart')} onImport={() => setModal('import')} onTeacherMode={screen === 'full' ? startTeacher : undefined} />
         </main>
       ) : (
       <div className={`grid min-h-0 flex-1 grid-cols-1 ${phone ? '' : teacher ? 'lg:grid-cols-[minmax(0,1fr)_250px]' : 'lg:grid-cols-[260px_minmax(0,1fr)_250px]'}`}>

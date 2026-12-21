@@ -60,7 +60,7 @@ Drills are the means; students making music is the goal.
   if unavoidable; keep a decode branch for every version. `codec.test.ts` has a frozen v1 code that must keep decoding.
 - **Level ids, lesson ids, Reps drill ids and assignment-link keys are saved in codes/links. Never rename or remove one.**
   (Lesson `number` is display only: e.g. `lesson-7` shows as Lesson 10.)
-- Code keys include: `l`/`L` Learn finished, `a` assignment name, `p` performance, `j` backing segments, `r` Reps log
+- Code keys include: `o` brought in from (name on a code brought in), `l`/`L` Learn finished, `a` assignment name, `p` performance, `j` backing segments, `r` Reps log
   (last 60 days), result extras (shapes on, speed %, hand, 6th number = game score). Assignment link `?a=` keys t, v, n, b, s, l, e, w, o, m, j, h, r, g, q (game target scores).
 - Grades are percentages, no stars. First try full credit, second try half (`credit()` in `grading.ts`). Pass mark per
   level (default 80). **50% floor** on completed attempts (student sees floored; batch shows floored + raw; pass uses raw;
@@ -91,9 +91,9 @@ Drills are the means; students making music is the goal.
   Pitch colours (`utils/colors.ts`, C-B round the wheel), green/red answer boxes and Oct button lights aren't theme colours.
 - Fonts: **Barlow** (body), **Barlow Semi Condensed** (headings/numbers). Nothing else.
 - Lit keys: soft breathing glow (`.lit`), never a hard growing outline.
-- Layout: top bar with tabs Learn · Challenges · Practice Room (mode id `sandbox`) · Jam Room · Grade Report; left panel
+- Layout: top bar with tabs Learn · Challenges · Practice Room (mode id `sandbox`) · Jam Room · Turn In (mode id `report`; was Grade Report); left panel
   (lesson picker, step/level list, Note Names); centre = **the Stage** (`data-testid="stage"`) + piano; right panel (sounds +
-  Mix, metronome, credits). The piano is always the main view except on the Grade Report.
+  Mix, metronome, credits). The piano is always the main view except on the Turn In tab.
 - Everything must fit a Chromebook screen without scrolling (level lists, left panels): check when adding rows.
 - Phones (`utils/screen.ts`): 'phone' = sideways, ≤500 px tall; 'upright' asks to turn sideways. One top bar (labelled
   menu button, tabs, Oct −/+, ♪, ⋯), drawers, Stage at 80% laid out left to right (`StageRow.tsx`), `ctx.phone`.
@@ -140,13 +140,17 @@ Drills are the means; students making music is the goal.
 - Sound: default Electric Piano (`rhodes`; opens on Warm until loaded). Grand Piano, Soft Piano (`felt`), Synth Keys
   (Warm, Bright, Pad, Custom Synth), Bass (Square Bass, Analog Bass, 808). Drum kits `909`, `live`, `soft`, `trap`
   (`DRUM_KITS`). Lessons/levels can set a `sound`; the student's own sound comes back after. Metronome = wood block.
-- **Grade Report**: Get my code (`CodePanel`), "Not finished yet!" steps; **Teacher tools**: Batch grade codes (with
+- **Turn In** tab (was Grade Report; same name in every lab, Dec 2026): "Turn in your work", Your Name (placeholder "First name and
+  last initial"), the code (`CodePanel`), "Not finished yet!" steps; the assignment bar's last chip is "Turn In". Batch flags ⚑
+  (teacher only, `batch.ts` `flags`): same exact code pasted more than once, edited/damaged (`decodeSubmissionForGrading`; strict
+  decode unchanged), brought in from another name's code (code key `o`, set when the typed name differs from the code
+  brought in on this computer, kept in memory only), more than one code with one name, same recorded performance under two names; **Teacher tools**: Batch grade codes (with
   Listen), Make an assignment link (`utils/assignment.ts`: everything assignable), Bring in a code (`ImportModal`: a student's last code added to this computer's work, for moving computers), Chart a song (`ChartSong.tsx`: tap every
   beat, or every bar for songs not on a click (`bars`, `songClock`); chord timeline `ChordTimeline.tsx` (drag chords in, deleting leaves a gap, playback, own chords like G/B, Undo/Redo); 8th-note chart
   slots `[C . . Dm]`, `Verse:` labels).
 - **Assignment steps** (`utils/nextStep.ts`, `AssignmentSteps.tsx`, `utils/assignProgress.ts`): checklist bar under the
   tabs and "Next: …" buttons guide students through the assignment and on to the code.
-- **Teacher Mode** (Grade Report > Teacher tools; computers only; not saved): piano raised for a whiteboard, big readout
+- **Teacher Mode** (Turn In > Teacher tools; computers only; not saved): piano raised for a whiteboard, big readout
   under it (`TeacherBoard.tsx`, switches in the right panel), optional strip row of chords from outside the key
   (`utils/teacher.ts`). "Teacher Mode ✕" badge in the top bar.
 - Welcome walkthrough (`Welcome.tsx`, "?" reopens). Latency check (wired headphones advice).

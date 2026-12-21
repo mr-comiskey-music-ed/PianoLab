@@ -275,6 +275,9 @@ export interface Submission {
   perf?: number[];
   /** A Jam Room performance's backing (code key `j`): see BackingSeg in utils/performance.ts. */
   jam?: unknown[];
+  /** Code key `o`: the name in a code the teacher brought in (Teacher tools), when the student then typed a different
+   *  name. Shown to the teacher as a flag. */
+  broughtInFrom?: string;
 }
 
 /** SynthLab's two synth looks (only 'hardware-bench', the Modern Synth, is used here). Copied so the SynthLab panel compiles. */

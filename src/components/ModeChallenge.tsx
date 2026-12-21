@@ -840,7 +840,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
             </button>
           )}
         </div>
-        {!ctx.phone && <div className="text-[13px] text-line2">Turn your work in from the Grade Report tab.</div>}
+        {!ctx.phone && <div className="text-[13px] text-line2">Turn your work in on the Turn In tab.</div>}
         </Col>
       </StageBox>
     );

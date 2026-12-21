@@ -105,23 +105,34 @@ export async function encodeSubmission(sub: Submission): Promise<string> {
   if (sub.perf?.length) packed.p = sub.perf; // a Sandbox performance (packPerf)
   if (sub.jam?.length) packed.j = sub.jam; // its Jam Room backing (BackingSeg list)
   if (sub.reps && Object.keys(sub.reps).length) packed.r = logToCode(sub.reps); // the Reps practice log
+  if (sub.broughtInFrom?.trim()) packed.o = sub.broughtInFrom.trim().slice(0, 60); // brought in from another name's code
   const json = JSON.stringify(packed);
   return `v${FORMAT_VERSION}.${await compress(json)}.${checksum(json)}`;
 }
 
 /** Returns the student's work, or null if the code is incomplete, mistyped or edited. */
 export async function decodeSubmission(code: string): Promise<Submission | null> {
+  const r = await decodeSubmissionForGrading(code);
+  return r && !r.edited ? r.sub : null;
+}
+
+/**
+ * For the batch grader: a code that reads fine but fails its checksum (likely changed by hand) still comes back,
+ * marked `edited`, so the teacher sees it with a flag instead of losing it among the unreadable ones.
+ */
+export async function decodeSubmissionForGrading(code: string): Promise<{ sub: Submission; edited: boolean } | null> {
   const raw = extractParam(code, 'code').replace(/\s+/g, '');
   const m = raw.match(/^v(\d+)\.(.+)\.([a-z0-9]{1,8})$/);
   if (!m) return null;
   const version = Number(m[1]);
-  if (version === 1) return decodeV1(m[2], m[3]);
-  return null; // a newer version than this app knows
+  if (version !== 1) return null; // a newer version than this app knows
+  const json = await decompress(m[2]);
+  if (!json) return null;
+  const sub = decodeV1(json);
+  return sub ? { sub, edited: checksum(json) !== m[3] } : null;
 }
 
-async function decodeV1(body: string, sum: string): Promise<Submission | null> {
-  const json = await decompress(body);
-  if (!json || checksum(json) !== sum) return null;
+function decodeV1(json: string): Submission | null {
   try {
     const d = JSON.parse(json);
     if (!d || typeof d.k !== 'object' || d.k === null) return null;
@@ -146,6 +157,7 @@ async function decodeV1(body: string, sum: string): Promise<Submission | null> {
       ...(Array.isArray(d.p) ? { perf: (d.p as unknown[]).map(Number).filter(Number.isFinite) } : {}),
       ...(Array.isArray(d.j) ? { jam: d.j as unknown[] } : {}),
       ...(Array.isArray(d.r) ? { reps: logFromCode(d.r) } : {}),
+      ...(typeof d.o === 'string' && d.o.trim() ? { broughtInFrom: d.o.trim().slice(0, 60) } : {}),
     };
   } catch {
     return null;

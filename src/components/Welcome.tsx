@@ -102,7 +102,7 @@ export const Welcome: React.FC<{ phone?: boolean; onClose: () => void }> = ({ ph
       body: (
         <>
           <p className="flex flex-wrap items-center gap-1.5">
-            Go to <Chip>{phone ? 'Grade' : 'Grade Report'}</Chip>, type your name, and copy your code.
+            Go to <Chip>Turn In</Chip>, type your name, and copy your code.
           </p>
           <p>Paste the code into the assignment in Google Classroom. That's it.</p>
           <p className="text-wal1">Your name lives only inside the code. PianoLab never saves it, and your work stays on this computer until you turn it in.</p>

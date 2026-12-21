@@ -52,7 +52,7 @@ export function assignmentSteps(a: Assignment, shown: Lesson[], p: Progress): St
   if (a.jam) out.push({ mode: 'jam', label: 'the Jam Room (save your performance)', short: 'Jam Room', done: p.saved('jam') });
   if (!a.reps && !a.song && a.open === 'sandbox') out.push({ mode: 'sandbox', label: 'the Practice Room (save your recording)', short: 'Recording', done: p.saved('sandbox') });
   const rest = out.every((s) => s.done);
-  out.push({ mode: 'report', label: 'get your code on the Grade Report', short: 'Get your code', done: rest && p.codeCopied });
+  out.push({ mode: 'report', label: 'turn in your code', short: 'Turn In', done: rest && p.codeCopied });
   return out;
 }
 

@@ -15,7 +15,7 @@ describe('assignment steps', () => {
   const shown = applyAssignment(ALL_LESSONS, as);
 
   it('lesson by lesson (Learn, then Challenges), then Reps, then the Jam Room, then the code', () => {
-    expect(assignmentSteps(as, shown, none).map((s) => s.short)).toEqual(['Lesson 1 Learn', 'Lesson 1 Challenges', 'Lesson 3 Learn', 'Lesson 3 Challenges', 'Reps', 'Jam Room', 'Get your code']);
+    expect(assignmentSteps(as, shown, none).map((s) => s.short)).toEqual(['Lesson 1 Learn', 'Lesson 1 Challenges', 'Lesson 3 Learn', 'Lesson 3 Challenges', 'Reps', 'Jam Room', 'Turn In']);
   });
   it('walks forward step by step', () => {
     const learned = new Set<string>();

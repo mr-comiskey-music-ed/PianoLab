@@ -36,7 +36,7 @@ export const Shell: React.FC<{ title: string; onClose: () => void; wide?: boolea
 );
 
 // ---------------- Get my code (shown on the Grade Report tab) ----------------
-export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; assignment?: Assignment | null; /** The code was copied. */ onCopied?: () => void }> = ({ results: allResults, learned, assignment, onCopied }) => {
+export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; assignment?: Assignment | null; /** The code was copied. */ onCopied?: () => void; /** Name on a code the teacher brought in on this computer (memory only, never saved). */ broughtIn?: string }> = ({ results: allResults, learned, assignment, onCopied, broughtIn }) => {
   // With an assignment, the code (and the list) has only the assigned levels, and carries the assignment's title.
   // Songs (Practice Room) the assignment's song task accepts come along too.
   const songOk = (id: string) => !!assignment?.song && taskLevels(ALL_SONGS, assignment.song).some((l) => l.id === id);
@@ -52,9 +52,11 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
     if (!name.trim()) return setCode('');
     setCopied(false);
     // The Reps practice log rides along (days and drills, no name), so the batch grader can show the practice calendar.
-    void encodeSubmission({ name, assignment: assignment?.title ?? DEFAULT_ASSIGNMENT, timestamp: Date.now(), learnDone: learned.includes('lesson-1'), learned, results, reps: loadLog() }).then(setCode);
+    void encodeSubmission({ name, assignment: assignment?.title ?? DEFAULT_ASSIGNMENT, timestamp: Date.now(), learnDone: learned.includes('lesson-1'), learned, results, reps: loadLog(),
+      // Work brought in from another name's code: the teacher sees it flagged in batch grading.
+      broughtInFrom: broughtIn && broughtIn.trim().toLowerCase() !== name.trim().toLowerCase() ? broughtIn.trim() : undefined }).then(setCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allResults, learned, name, assignment]);
+  }, [allResults, learned, name, assignment, broughtIn]);
   const best = bestByLevel(results);
   const copy = async () => {
     try {
@@ -71,7 +73,7 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
       <p className="text-[15px] text-wal1">Type your name, then copy your code and paste it into Google Classroom to turn in your work. Your name goes inside the code only. This app never saves it.</p>
       <label className="mt-3 block text-[14px]">
         <span className="h text-wal3">Your Name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="off" data-testid="name" placeholder="Your Name" className="mt-0.5 w-full rounded-lg border border-line2 bg-white px-2 py-1.5 text-[15px]" />
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="off" data-testid="name" placeholder="First name and last initial" className="mt-0.5 w-full rounded-lg border border-line2 bg-white px-2 py-1.5 text-[15px]" />
       </label>
       {/* The code right under the name (his call: no scrolling down to find it), then the levels it holds. */}
       <textarea ref={ref} readOnly value={code} rows={3} placeholder="Your code shows up here once you type your name." data-testid="code" className="mt-2 w-full rounded-lg border border-line2 bg-white p-2 font-mono text-[12px] break-all" onFocus={(e) => e.currentTarget.select()} />
@@ -309,7 +311,8 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
             <span className="card px-3 py-1">Read: <b>{res.entries.length}</b></span>
             <span className="card px-3 py-1">Class top: <b>{res.top ?? '–'}{res.top !== null && '%'}</b></span>
             <span className="card px-3 py-1" title="Obvious failed attempts are left out">Class average: <b>{res.average ?? '–'}{res.average !== null && '%'}</b></span>
-            {res.duplicatesRemoved > 0 && <span className="card px-3 py-1">Duplicates removed: {res.duplicatesRemoved}</span>}
+            {res.duplicatesRemoved > 0 && <span className="card px-3 py-1" title="Each code is listed once; the student is flagged ⚑">Same code pasted again: {res.duplicatesRemoved}</span>}
+            {res.entries.some((x) => x.flags.length) && <span className="card px-3 py-1" title="Worth a look: open a row to see why" data-testid="batch-flag-count">⚑ Worth a look: <b>{res.entries.filter((x) => x.flags.length).length}</b></span>}
           </div>
           {res.unreadable.length > 0 && <p className="mt-2 text-[14px] text-bad">Couldn’t read: {res.unreadable.join(', ')}</p>}
           <Leaderboards entries={res.entries} />
@@ -558,7 +561,14 @@ const Row: React.FC<{ e: BatchEntry; open: boolean; toggle: () => void; playing:
   <div className={`rounded-lg border bg-panel ${playing ? 'border-brass2 ring-1 ring-brass' : 'border-line'}`}>
     <button className="flex w-full items-center gap-3 px-3 py-2 text-left" onClick={toggle}>
       <span className="flex w-40 flex-col">
-        <span className="h truncate text-[14px] text-wal3">{e.label || `Student ${e.id}`}</span>
+        <span className="h truncate text-[14px] text-wal3">
+          {e.label || `Student ${e.id}`}
+          {e.flags.length > 0 && (
+            <span className="ml-1 text-bad" title={e.flags.join('\n')} data-testid="batch-flag">
+              ⚑{e.flags.length > 1 ? e.flags.length : ''}
+            </span>
+          )}
+        </span>
         {e.submission.assignment !== DEFAULT_ASSIGNMENT && (
           <span className="truncate text-[11px] text-muted" data-testid="batch-assignment" title={`Assignment: ${e.submission.assignment}`}>
             {e.submission.assignment}
