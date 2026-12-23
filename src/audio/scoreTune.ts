@@ -62,6 +62,14 @@ const MLR_OPEN: [number, number, number][] = [[0,2.0,39],[0,2.0,51],[2,2.0,44],[
  *  A C major arpeggio sweeping up over 4 octaves, back down, and the low C octave. 176 BPM, lengths as in the file. */
 const WATERFALL: [number, number, number][] = [[0,32,24],[0,32,36],[1,15,43],[2,14,52],[3,2,55],[4,12,60],[5,11,55],[6,10,64],[7,2,67],[8,8,72],[9,7,67],[10,6,76],[11,2,79],[12,4,84],[13,3,79],[14,2,88],[15,1,91],[16,16,96],[17,15,91],[18,14,88],[19,2,79],[20,12,84],[21,11,79],[22,10,76],[23,2,67],[24,8,72],[25,7,67],[26,6,64],[27,2,55],[28,4,60],[29,3,55],[30,2,52],[31,1,43],[32,16,24],[32,16,36]];
 
+/** A passed Challenge level (his round after the design look-through: passing should feel like a win, like game over).
+ *  A quick run up C E G to the high C; 100% lands on a full chord as well. */
+export function passTune(perfect: boolean): Tune {
+  const notes: TuneNote[] = [...run(0, 0.5, [C4, E4, G4], 0.6), [1.5, perfect ? 1 : 2, C5, 0.7]];
+  if (perfect) notes.push(...chord(2.5, 2.5, [C4, G4, C5, E5], 0.5));
+  return { bpm: 160, notes };
+}
+
 /** The notes for a tier. Random parts (the crash, the wobble) change each time. */
 export function tuneFor(tier: number): Tune {
   const r = (a: number, b: number) => a + Math.random() * (b - a);

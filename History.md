@@ -1180,3 +1180,36 @@ About page; no composition rubric):
   edited code was listed as unreadable. Now: the same code pasted more than once (with the names it sat next to), edited or
   damaged codes (shown, flagged), work brought in from another name's code (new optional key `o`), more than one code with one
   name, and the same recorded performance under two names. Old codes decode as before (frozen v1 test passes).
+
+## Design look-through round 1: student mistakes, level rows, Reps (Dec 23 2026)
+- He asked for a design look-through (an /impeccable critique: 25/40, 28 findings). His pick for the first round: the
+  "student mistakes" group, all of it, plus the level-row clean-up and Reps.
+- **Leave this level?** (`LeaveAsk.tsx`): mid-Challenge (answers given, or a timed level / game playing), clicking another
+  level, lesson or the assignment bar asks first on the Stage: "Leave this level? Your answers so far won't count."
+  [Keep going] [Leave level] ("game" for games; Esc = Keep going). A tab change only asks for timed levels and games (an
+  untimed level's answers are still there on coming back). ModeParts `busy` / `busyGame` / `asking`; App `guard()`.
+  Phones: the level drawer closes so the question can be seen. Before, the run just ended without a word.
+- **Wrong-answer tips** (`utils/tips.ts`, tested): Find It says what was played and where the asked-for note sits ("That
+  is E. C is the white piano key just left of the 2 black keys."; same letter, wrong octave on exact levels says so).
+  Choice buttons: a tip about the pick, never the lit answer (Name It: where the picked note sits; chords: the pick's
+  notes; numerals: the pick's chord in C; inversions: which lowest note means what; 7th kinds: the recipe; major/minor:
+  bright vs darker). A question's own `tip` still wins. Before, these said only "Not quite. Try again."
+- A wrong choice stays marked ✕ in the red answer-box colours until the next question (`.wrong-pick`), so students see
+  which one they picked. Keys still never flash for choice answers.
+- **Chord games say the chord**: "Play C" in Chord Rush / 7th Rush Play it and the Speed Rounds has "C major chord"
+  under it (Note Rush's "Play F" means one note; Chord Rush's means the chord).
+- **Passing feels like a win**: on a pass, the main button is "Next level ›" (or the assignment's "Next: … ›") and Try
+  again is the plain one; not passed keeps Try again first. A pass plays a short tune (`passTune` in `scoreTune.ts`: C E G
+  up to high C; 100% adds a chord), stopped if the student clicks on within 2.5 s.
+- **Level rows** (his call): the pass mark is said once at the top ("Lesson 1 · Challenges · 80% to pass") when every
+  graded level shares it; a row only shows its own if it differs. The games sit under their own names instead of
+  "Games" (his idea): "Note Rush", "Chord Rush", "Black Key Rush", "7th Rush", with rows "Play it", "Name it", "Falling",
+  "Play it · Easy"… (the full title in the row's tooltip). Titles with no colon (Speed Round) stay whole under the heading
+  before them. Display only: level titles, ids and codes are unchanged. Lesson 11's 19 rows still fit 1366x768.
+- **Reps opens on one exercise card** (his call, named by him): "Your exercise" (or "Set by your teacher"), its name,
+  goal and backing, and a **Change Exercise** button ("make it easier or harder") that opens the settings; "Done
+  changing" closes them. While they're open the card shortens and the Today box hides, so the panel fits a Chromebook
+  even with all 12 keys picked.
+- Checked in the browser at 1366x768 and 844x390: tips, ✕ marks, Leave asks (row, lesson, tab during a game, Esc), result
+  buttons, the chord line, the level lists of Lessons 1, 2, 5, 6, 7 and 11 (no scrolling), Reps open and closed.
+  Not checked: a real MIDI keyboard, how the pass tune sounds on his Chromebook.

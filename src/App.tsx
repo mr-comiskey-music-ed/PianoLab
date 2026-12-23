@@ -21,6 +21,7 @@ import { passed, resultPassed } from './utils/grading';
 import { dayTotals, goalById, loadLog as loadRepsLog, mergeLog, today as repsToday } from './utils/reps';
 import { GradeReport } from './components/GradeReport';
 import { LessonPicker } from './components/LessonPicker';
+import { LeaveAsk } from './components/LeaveAsk';
 import { ChordStrip } from './components/ChordStrip';
 import { INVERSION_NAMES, detectChord, keyById } from './utils/chords';
 import { respell, stripEntry, stripSlotVoicing, teacherNumeral } from './utils/teacher';
@@ -482,6 +483,21 @@ export default function App() {
   const jam = useJam(ctx, mode === 'jam');
   const parts = mode === 'learn' ? learn : mode === 'sandbox' ? (repsOn ? reps : songsOn ? songs : sandbox) : mode === 'jam' ? jam : challenge;
   silenceRef.current = parts.silence;
+  // Mid-Challenge: ask "Leave this level?" before a lesson or tab change ends it (his round after the design
+  // look-through). A tab change keeps an untimed level's answers (it's still there on coming back), so it only asks for
+  // timed levels and games.
+  const [leaveAsk, setLeaveAsk] = useState<(() => void) | null>(null);
+  const guard = (go: () => void, lessonChange: boolean) => {
+    const b = mode === 'challenge' ? challenge.busy : undefined;
+    if (b === 'timed' || (b === 'run' && lessonChange)) {
+      setDrawer(null);
+      setLeaveAsk(() => go);
+    } else go();
+  };
+  useEffect(() => {
+    if (parts.asking) setDrawer(null);
+  }, [parts.asking]);
+  const goNextAsk = (s: NextStep) => guard(() => goNext(s), !!s.lessonId && s.lessonId !== lesson.id);
 
   // A lesson, step or level can want its own sound (Bass lines: Analog Bass, the 808). Switch to it when it comes up, and
   // back to the student's own sound when it's gone (if a bass sound is still on). An assignment's fixed sound always wins.
@@ -684,8 +700,11 @@ export default function App() {
                   setNavHint(false);
                   return;
                 }
-                setMode(t.id as Mode);
-                setDrawer(null);
+                if (t.id === mode) return;
+                guard(() => {
+                  setMode(t.id as Mode);
+                  setDrawer(null);
+                }, false);
               }}
               className={`h shrink-0 rounded-md ${compact ? 'px-1.5 py-0.5 text-[13px]' : 'px-3 py-1 text-[15px]'} ${mode === t.id ? 'bg-brass text-brasstext' : 'text-panel hover:bg-white/10'}`}
             >
@@ -740,9 +759,9 @@ export default function App() {
       {assignment && (
         <div className={`flex items-center gap-x-3 gap-y-0.5 border-b border-brass2 bg-tint px-3 py-1 text-[13px] text-wal3 ${compact ? 'overflow-hidden whitespace-nowrap' : 'flex-wrap'}`} data-testid="assignment-banner">
           <span className="h text-[14px]">Assignment: {assignment.title}</span>
-          <StepChips steps={stepList} next={nextNow} go={goNext} compact={compact} />
+          <StepChips steps={stepList} next={nextNow} go={goNextAsk} compact={compact} />
           {nextNow && !isHere(nextNow, mode, lesson.id, repsOn, songsOn) && (
-            <button className="btn btn-brass shrink-0 px-2 py-0.5 text-[13px]" onClick={() => goNext(nextNow)} data-testid="assignment-next">
+            <button className="btn btn-brass shrink-0 px-2 py-0.5 text-[13px]" onClick={() => goNextAsk(nextNow)} data-testid="assignment-next">
               {nextNow.mode === 'report' ? 'All done: get your code ›' : `Next: ${nextNow.label} ›`}
             </button>
           )}
@@ -791,7 +810,7 @@ export default function App() {
             </div>
           )}
           {(mode === 'learn' || mode === 'challenge') && (
-            <LessonPicker lessons={lessons} current={lesson.id} learned={learned} results={results} onPick={setLessonId} />
+            <LessonPicker lessons={lessons} current={lesson.id} learned={learned} results={results} onPick={(id) => guard(() => setLessonId(id), id !== lesson.id)} />
           )}
           {parts.left}
           <div className="mt-3 border-t border-line pt-2" data-testid="left-bottom">
@@ -845,6 +864,18 @@ export default function App() {
             <div className={`h-full w-full ${phone ? 'phone-stage' : ''}`}>
             <div className="stage relative h-full w-full rounded-sm" data-testid="stage">
               {parts.stage}
+              {leaveAsk && (
+                <LeaveAsk
+                  game={!!challenge.busyGame}
+                  phone={phone}
+                  onStay={() => setLeaveAsk(null)}
+                  onLeave={() => {
+                    const go = leaveAsk;
+                    setLeaveAsk(null);
+                    go();
+                  }}
+                />
+              )}
             </div>
             </div>
           </div>

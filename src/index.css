@@ -131,6 +131,8 @@ textarea, input { user-select: text; -webkit-user-select: text; }
 .btn:hover:not(:disabled) { background: var(--color-hover); }
 .btn-brass { background: var(--color-brass); color: var(--color-brasstext); border-color: var(--color-brass2); }
 .btn-brass:hover:not(:disabled) { background: color-mix(in srgb, var(--color-brass) 88%, white); }
+/* A choice picked wrong (Challenges): the red answer-box colours, marked ✕, kept until the next question. */
+.btn.wrong-pick, .btn.wrong-pick:disabled { background: #f0c4bf; color: #7a2420; border-color: #c9625b; opacity: 1; cursor: default; }
 .btn-dark { background: var(--color-wal3); color: var(--color-panel); border-color: var(--color-ebony); }
 .btn-dark:hover:not(:disabled) { background: var(--color-wal1); }
 .card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 12px; }

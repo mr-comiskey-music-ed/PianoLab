@@ -77,6 +77,8 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       : DEFAULT_DRILL,
   );
   const [rotate, setRotate] = useState(true);
+  /** The exercise's settings are open ("Change Exercise"). Closed to start: the card says what the exercise is. */
+  const [editing, setEditing] = useState(false);
   const [log, setLog] = useState<RepsLog>(() => loadLog());
   const [last, setLast] = useState<SetDone | null>(null);
   // Note names start hidden (his call); students can still show them.
@@ -263,14 +265,46 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
   const lab = 'h w-16 shrink-0 text-[11px] uppercase text-muted';
   const seg = (on: boolean) => `btn flex-1 px-1 py-1 text-[13px] ${on ? 'btn-brass' : ''}`;
 
+  const grooveLabel = groove ? `${GROOVES.find((x) => x.id === groove)?.name ?? groove} groove` : 'Clicks';
   const left = (
     <div className="flex flex-col gap-2" data-testid="reps-panel">
-      <p className="text-[14px] leading-snug text-wal1">A loop is clean at {CLEAN_PCT}% or better.</p>
-      {locked && (
-        <div className="rounded-md border border-brass2 bg-tint px-2 py-1 text-[13px] text-wal3" data-testid="reps-locked">
-          Set by your teacher: {drillName(drill)} · {goal.label}
+      {/* The exercise on one card; its settings open with "Change Exercise" (his round after the design look-through:
+          nine settings before Start was a lot). */}
+      <div className="rounded-lg border border-line bg-panel px-2.5 py-2" data-testid="reps-card">
+        <div className="h text-[12px] uppercase tracking-wide text-muted">{locked ? 'Set by your teacher' : 'Your exercise'}</div>
+        <div className="h text-[17px] leading-tight text-wal3" data-testid="reps-card-name">
+          {drillName(drill)}
         </div>
-      )}
+        {!editing && (
+          // (While the settings are open they show these, so the card stays short and the panel fits.)
+          <>
+            <div className="text-[13px] leading-snug text-wal2">
+              Goal: {goal.label} · {grooveLabel}
+            </div>
+            <div className="text-[13px] leading-snug text-wal1">A loop is clean at {CLEAN_PCT}% or better.</div>
+          </>
+        )}
+        <button
+          className="btn mt-1.5 flex w-full flex-col items-center px-2 py-1 leading-tight"
+          aria-expanded={editing}
+          data-testid="reps-change"
+          onClick={(e) => {
+            setEditing((x) => !x);
+            e.currentTarget.blur(); // the typing keyboard goes back to the piano
+          }}
+        >
+          {editing ? (
+            <span className="text-[14px]">Done changing</span>
+          ) : (
+            <>
+              <span className="text-[14px]">Change Exercise</span>
+              <span className="text-[12px] font-normal text-muted">make it easier or harder</span>
+            </>
+          )}
+        </button>
+      </div>
+      {editing && (
+      <>
       <div className="flex gap-1" role="radiogroup" aria-label="What to practise">
         {(['chords', 'scale'] as const).map((k) => (
           <button
@@ -410,6 +444,11 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
         </select>
       </label>
 
+      </>
+      )}
+
+      {/* (Hidden while changing the exercise, so the panel still fits a Chromebook screen.) */}
+      {!editing && (
       <div className="mt-1 rounded-lg border border-line bg-panel p-2" data-testid="reps-log">
         <div className="flex items-baseline justify-between">
           <span className="h text-[13px] uppercase tracking-wide text-muted">Today</span>
@@ -456,6 +495,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 

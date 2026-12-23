@@ -82,6 +82,9 @@ Drills are the means; students making music is the goal.
   straight to the sound engine, never count, never recorded.
 - Wording: "piano key" wherever "key" could mean a musical key. Name boxes say "Your Name".
 - Challenge feedback: green box when right, red box with a tip when wrong ("That is C (C major), not C♯m (C♯ minor)").
+  Find It and choice tips come from `utils/tips.ts` (never name the lit answer); a wrong choice stays marked ✕ (`.wrong-pick`).
+  A pass plays `passTune` and makes Next the main button. Mid-level, leaving (level, lesson, assignment bar; tabs only for
+  timed levels/games) asks "Leave this level?" on the Stage (`LeaveAsk.tsx`, ModeParts `busy`).
 - Question order: shuffled, never the same question twice in a row (`shuffleNoRepeats`); same-question levels keep order.
 
 ## Design
@@ -112,7 +115,7 @@ Drills are the means; students making music is the goal.
 - Level types: findIt, nameIt, buildIt, nameChord, halfStep, earCheck, smooth, quiz, scale, echo, speed, play (timed,
   `PlayLevel.tsx` + `Waterfall.tsx`: Falling Note Blocks / Chord Names Only, count-in, optional groove, chord shapes
   helper), song (YouTube, `SongLevel.tsx`), play with `midiTrack` (MIDI band), game (`GameLevel.tsx`: Note Rush /
-  Chord Rush in Lessons 1-2, `game` play/name; a prompt on beat 1 every 2 bars over a drums-only groove (`gameDrums`: rock,
+  Chord Rush in Lessons 1-2, `game` play/name; listed under their own names as headings ("Note Rush": Play it / Name it / Falling), the pass mark said once at the top of the level list; a prompt on beat 1 every 2 bars over a drums-only groove (`gameDrums`: rock,
   house, disco, funk, pop in turn, a new one each level/stretch, each game starting on its own), a Level (faster) every 4 prompts
   (the last one answered = next level at the next bar line, `turnEnd`), fixed-size Stage boxes (nothing moves), 3 lives (+1 every 5 levels), one answer per prompt (a wrong one = a miss; Play it shows the answer), 5 right in a row x2;
   points not percent, raw always 100, pass 0 unless an assignment sets a target; out of % averages; batch leaderboards).
@@ -134,7 +137,7 @@ Drills are the means; students making music is the goal.
   Waterfall moves a whole part by octaves as one piece (`timelineShift`); keys lit with the same shift.
 - **Practice Room**: Free play · Reps · Songs. Free play (records, piano roll, Save performance = code/link/.mid, MIDI import with falling notes,
   Speed/Mute/Track) or **Reps** (`utils/reps.ts`, `ModeReps.tsx`: timed chord-loop/scale drills, clean loops toward a set
-  goal, school-week day boxes, step-ups).
+  goal, school-week day boxes, step-ups; opens on one exercise card, settings behind "Change Exercise").
 - **Jam Room** (`ModeJam.tsx`, `audio/groove.ts`): backing = Groove (many styles incl. Custom pattern grid), Tracks (audio
   or MIDI), YouTube (+ optional chord sheet); Key + Scale, Melody mode, Key lock; saves performances with their backing.
 - Sound: default Electric Piano (`rhodes`; opens on Warm until loaded). Grand Piano, Soft Piano (`felt`), Synth Keys

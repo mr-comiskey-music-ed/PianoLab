@@ -1,9 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { choiceTip, findTip } from '../utils/tips';
+import { LeaveAsk } from './LeaveAsk';
 import { EchoHelp, Level, Prompt } from '../types';
 import { KEY_COUNT, isBlack, letterOf, parseNote, pc, pcOf, pretty } from '../utils/music';
 import { Chord, chordLongName, chordName, chordPcs, detectChord, keyById, matchesChord, pcName, moveDistance, moveSizes, parseChord, smoothestVoicing, voicing } from '../utils/chords';
 import { accuracy, better, credit, floored, passed, points, resultPassed } from '../utils/grading';
-import { scoreEmoji } from '../audio/scoreTune';
+import { passTune, playTune, scoreEmoji } from '../audio/scoreTune';
 import { shuffleNoRepeats } from '../utils/shuffle';
 import { TimingSummary } from '../utils/timing';
 import { loadBest, loadHighScores, saveBest, saveHighScore } from '../utils/autosave';
@@ -165,6 +167,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   const [ready, setReady] = useState(true);
   /** Ear Check: after a right answer, the chord is shown and played again before the next question. */
   const [reveal, setReveal] = useState<number[] | null>(null);
+  /** Choice buttons picked wrong on question `idx` (a new run starts again from -1). */
+  const [wrongPicks, setWrongPicks] = useState<{ idx: number; picks: string[] }>({ idx: -1, picks: [] });
   const busy = useRef(false);
   const [marks, setMarks] = useState<Map<number, KeyMark>>(new Map());
   // Echo: the help setting per level (Watch & Play / Hint / Ear only), keys lit while the app plays, what's been played
@@ -297,6 +301,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     setScaleGot(0);
     setFinished(null);
     setMsg('');
+    setWrongPicks({ idx: -1, picks: [] });
     // Never the same question twice in a row (and not a repeat of the one that ended the last try).
     // `count` (his call for the 7th chord levels): every question once, plus random extra reps up to that many.
     let pool = level.prompts;
@@ -482,7 +487,9 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
           return;
         }
         const ok = r.level.octave === 'exact' ? midi === parseNote(p.exact ?? '') : answers.includes(pc(midi));
-        answer(ok, [midi]);
+        // Wrong: what was played and where the asked-for note sits (like Learn's tips).
+        const sameLetter = answers.includes(pc(midi));
+        answer(ok, [midi], sameLetter ? 'Right note, wrong octave: play the one asked for.' : findTip(midi, p.answer?.[0] ?? ''));
       } else if (r.level.type === 'halfStep') {
         const from = litKey(viewRef.current, p.show ?? 'C', r.idx, p.step ?? 1);
         if (from === null) return;
@@ -637,6 +644,17 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     window.addEventListener('keydown', onDown, true);
     return () => window.removeEventListener('keydown', onDown, true);
   }, [gameOn]);
+  // A pass gets a short tune (his round: passing should feel like a win). Clicking on stops it.
+  useEffect(() => {
+    if (!finished || !finished.level.pass || !passed(finished.raw, finished.level)) return;
+    const t0 = performance.now();
+    const stop = playTune(ctx.engine, passTune(finished.raw >= 100));
+    // (Only while it plays: stopping lets go of every key, and the tune is about 2 seconds.)
+    return () => {
+      if (performance.now() - t0 < 2500) stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
   // Leaving Challenges stops a timed level (its clicks or groove would play on, and the run would still be graded).
   useEffect(() => {
     if (!active && songRun.running) songRun.stop();
@@ -678,47 +696,88 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
   if (isPlay && !finished) lit = play.lit;
   if (isSong && !finished && songRun.lit) lit = songRun.lit;
   if (isGame) lit = game.lit;
+  // Mid-level (answers given, or a timed level / game playing), switching level, lesson or tab asks first (LeaveAsk).
+  const timedOn = play.running || songRun.running || game.running;
+  const runOn = timedOn || (!!run && (run.idx > 0 || run.misses > 0 || run.level.type === 'speed'));
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  /** End whatever is going on (nothing is graded) and open level `id`. */
+  const openLevel = (id: string) => {
+    if (play.running) play.stop();
+    if (songRun.running) songRun.stop();
+    if (game.running) game.stop();
+    setSelected(id);
+    stopEcho();
+    setRunNow(null);
+    setFinished(null);
+    setMsg('');
+  };
+  const pickLevel = (id: string) => {
+    if (!runOn) return openLevel(id);
+    // The level that's going on: nothing to ask, keep going.
+    if (id === selected || `${id}-piano` === selected) return;
+    setLeaveTo(id);
+  };
+
+  // The level list (his round after the design look-through): the pass mark said once at the top when every level shares
+  // it, and the games grouped under their own names ("Note Rush", "Chord Rush"…) with short row names ("Play it").
+  const listed = levels.filter((l) => !l.unlisted);
+  const graded = listed.filter((l) => l.type !== 'game');
+  const common = graded.length && graded.every((l) => l.pass && l.pass === graded[0].pass) ? graded[0].pass : 0;
+  let family = '';
+  const rows = listed.map((l, k) => {
+    let head: string | null = null;
+    let label = l.title;
+    if (l.type === 'game') {
+      // "Chord Rush: Play it · Easy" -> heading "Chord Rush", row "Play it · Easy". A title with no colon ("Speed Round")
+      // stays whole, under the heading before it.
+      const cut = l.title.indexOf(': ');
+      if (cut > 0) {
+        label = l.title.slice(cut + 2);
+        if (l.title.slice(0, cut) !== family) head = family = l.title.slice(0, cut);
+      } else if (!family) head = family = 'Games';
+    } else {
+      family = '';
+      if (l.section && l.section !== listed[k - 1]?.section) head = l.section;
+    }
+    return { l, head, label, n: k + 1 };
+  });
+  const sections = rows.some((x) => x.head);
   const left = (
     <div className="flex flex-col gap-2">
       <div>
-        <div className="h text-[11px] uppercase text-muted">Lesson {ctx.lesson.number} · Challenges</div>
+        <div className="h text-[11px] uppercase text-muted" data-testid="challenges-head">
+          Lesson {ctx.lesson.number} · Challenges{common ? ` · ${common}% to pass` : ''}
+        </div>
         <h2 className="h text-[19px] leading-tight text-wal3">{ctx.lesson.title}</h2>
       </div>
-      <div className={`flex flex-col ${levels.some((v) => v.section) ? "gap-px" : "gap-0.5"}`}>
-        {levels.map((l, k) => {
-          if (l.unlisted) return null;
+      <div className={`flex flex-col ${sections ? 'gap-px' : 'gap-0.5'}`}>
+        {rows.map(({ l, head, label, n }, k) => {
           const r = bestResult(l.id);
-          // With section headings (Chord rhythms) the rows get a little slimmer so the list still fits a Chromebook.
-          const sections = levels.some((v) => v.section);
           const sel = l.id === selected || `${l.id}-piano` === selected;
-          const head = l.section && l.section !== levels[k - 1]?.section ? l.section : null;
+          // A row's own pass mark only when it differs from the one at the top.
+          const mark = l.type === 'game' ? (l.target ? `${points(l.target)} to pass` : '') : !l.pass ? 'no pass mark' : l.pass !== common ? `${l.pass}% to pass` : '';
           return (
             <Fragment key={l.id}>
-            {head && <div className={`h text-[10px] uppercase leading-none text-muted ${k ? 'mt-[3px]' : ''}`} data-testid="level-section">{head}</div>}
+            {head && <div className={`h text-[11px] uppercase leading-none tracking-wide text-muted ${k ? 'mt-[3px]' : ''}`} data-testid="level-section">{head}</div>}
             <button
               data-testid={`level-${l.id}`}
-              onClick={() => {
-                setSelected(l.id);
-                stopEcho();
-                setRunNow(null);
-                setFinished(null);
-                setMsg('');
-              }}
+              title={label !== l.title ? l.title : undefined}
+              onClick={() => pickLevel(l.id)}
               className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 ${sections ? 'py-px' : 'py-[3px]'} text-left ${sel ? 'border-brass2 bg-tint' : 'border-line bg-panel hover:bg-hover'}`}
             >
               {/* One line per level ("1 · Name C, F and G"), so a lesson with 6 levels still fits a Chromebook screen. */}
               <span className="min-w-0 text-[14px] font-semibold leading-tight text-wal3">
-                <span className="h mr-1 text-[12px] text-muted">{levels.filter((v, j) => j <= k && !v.unlisted).length} ·</span>
-                {l.title}
+                <span className="h mr-1 text-[12px] text-muted">{n} ·</span>
+                {label}
               </span>
               {l.type === 'game' ? (
                 // Games: the high score (this browser's, or the best in this work), and the target if an assignment set one.
-                <span className={`h shrink-0 ${r || highs[l.id] ? 'text-[13px]' : 'text-[11px]'} ${r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}`} data-testid="game-row-score">
-                  {r || highs[l.id] ? `${r && l.target && resultPassed(r, l) ? '✓ ' : ''}${scoreEmoji(Math.max(r?.score ?? 0, highs[l.id] ?? 0))} ${points(Math.max(r?.score ?? 0, highs[l.id] ?? 0))}` : l.target ? `${points(l.target)} to pass` : 'game'}
+                <span className={`h shrink-0 ${r || highs[l.id] ? 'text-[13px]' : 'text-[12px]'} ${r && l.target && resultPassed(r, l) ? 'text-good' : 'text-muted'}`} data-testid="game-row-score">
+                  {r || highs[l.id] ? `${r && l.target && resultPassed(r, l) ? '✓ ' : ''}${scoreEmoji(Math.max(r?.score ?? 0, highs[l.id] ?? 0))} ${points(Math.max(r?.score ?? 0, highs[l.id] ?? 0))}` : mark}
                 </span>
               ) : (
-              <span className={`h shrink-0 ${r ? 'text-[13px]' : 'text-[11px]'} ${r && passed(r.raw, l) ? 'text-good' : 'text-muted'}`}>
-                {r ? `${passed(r.raw, l) ? '✓ ' : ''}${floored(r.raw)}%` : l.pass ? `${l.pass}% to pass` : 'no pass mark'}
+              <span className={`h shrink-0 ${r ? 'text-[13px]' : 'text-[12px]'} ${r && passed(r.raw, l) ? 'text-good' : 'text-muted'}`}>
+                {r ? `${passed(r.raw, l) ? '✓ ' : ''}${floored(r.raw)}%` : mark}
               </span>
               )}
             </button>
@@ -729,6 +788,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     </div>
   );
 
+  // The wrong choices picked on the question showing now.
+  const picked = (l: string) => !!run && wrongPicks.idx === run.idx && wrongPicks.picks.includes(l);
   const choices = run ? (run.prompts[run.idx]?.choices ?? run.level.choices ?? (run.level.type === 'nameIt' ? ALL_LETTERS : [])) : [];
   let stage;
   if (finished) {
@@ -737,6 +798,13 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     // An assignment's next part once this lesson's assigned levels are passed (another lesson's levels, Reps, the code...).
     const after = ctx.next();
     const toNext = after && !(after.mode === 'challenge' && after.lessonId === ctx.lesson.id) ? after : null;
+    // The next listed level (unlisted ones, like the Songs' piano twins, are skipped).
+    const nextLevel = levels.slice(li + 1).find((l) => !l.unlisted);
+    const goNextLevel = () => {
+      if (!nextLevel) return;
+      setSelected(nextLevel.id);
+      setFinished(null);
+    };
     stage = (
       <StageBox phone={ctx.phone} className="pop gap-2" testid="result">
         <Col phone={ctx.phone}>
@@ -819,23 +887,28 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         <div className="text-[14px] text-line2">Your best on this device: {floored(finished.best)}%</div>
         </Col>
         <Col phone={ctx.phone}>
+        {/* One main button: passed = on to what's next (the assignment's next part, or the next level); not yet = Try again. */}
         <div className={`mt-1 flex gap-2 ${ctx.phone ? 'flex-col' : ''}`}>
-          <button className="btn btn-brass" onClick={() => (finished.level.type === 'play' || finished.level.type === 'song' ? setFinished(null) : start(finished.level.id))} data-testid="try-again">
+          {toNext && ok && (
+            <button className="btn btn-brass" onClick={() => ctx.goNext(toNext)} data-testid="result-next-step">
+              {toNext.mode === 'report' ? 'All done: get your code ›' : `Next: ${toNext.label} ›`}
+            </button>
+          )}
+          {nextLevel && ok && !toNext && (
+            <button className="btn btn-brass" onClick={goNextLevel} data-testid="result-next-level">
+              Next level ›
+            </button>
+          )}
+          <button className={`btn ${ok ? 'btn-dark' : 'btn-brass'}`} onClick={() => (finished.level.type === 'play' || finished.level.type === 'song' ? setFinished(null) : start(finished.level.id))} data-testid="try-again">
             Try again
           </button>
-          {li < levels.length - 1 && (
-            <button
-              className="btn"
-              onClick={() => {
-                setSelected(levels[li + 1].id);
-                setFinished(null);
-              }}
-            >
+          {nextLevel && !(ok && !toNext) && (
+            <button className="btn btn-dark" onClick={goNextLevel} data-testid="result-next-level">
               Next level
             </button>
           )}
-          {toNext && (
-            <button className="btn btn-brass" onClick={() => ctx.goNext(toNext)} data-testid="result-next-step">
+          {toNext && !ok && (
+            <button className="btn btn-dark" onClick={() => ctx.goNext(toNext)} data-testid="result-next-step">
               {toNext.mode === 'report' ? 'All done: get your code ›' : `Next: ${toNext.label} ›`}
             </button>
           )}
@@ -932,10 +1005,17 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
               <button
                 key={l}
                 data-testid={`choice-${l}`}
-                disabled={!ready || !!reveal}
-                className="btn btn-brass min-w-[52px] text-[20px] disabled:opacity-50"
-                onClick={() => answer((prompt.answer ?? [prompt.show ?? '']).includes(l), [], prompt.tip ? `Not quite. ${prompt.tip}` : undefined)}
+                disabled={!ready || !!reveal || picked(l)}
+                className={`btn min-w-[52px] text-[20px] ${picked(l) ? 'wrong-pick' : 'btn-brass disabled:opacity-50'}`}
+                onClick={() => {
+                  const right = (prompt.answer ?? [prompt.show ?? '']).includes(l);
+                  // A wrong pick stays marked (✕) until the next question, so it's clear which one was picked.
+                  if (!right && !busy.current) setWrongPicks((w) => ({ idx: run.idx, picks: [...(w.idx === run.idx ? w.picks : []), l] }));
+                  answer(right, [], choiceTip({ type: run.level.type, text: prompt.text, chord: prompt.chord, tip: prompt.tip }, l));
+                }}
+                aria-label={picked(l) ? `${pretty(l)} (wrong)` : undefined}
               >
+                {picked(l) && <span aria-hidden="true" className="mr-1 text-[16px]">✕</span>}
                 {pretty(l)}
               </button>
             ))}
@@ -1065,9 +1145,30 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
       </div>
     );
 
+  if (leaveTo)
+    stage = (
+      <div className="relative h-full w-full">
+        {stage}
+        <LeaveAsk
+          game={isGame}
+          phone={ctx.phone}
+          onStay={() => setLeaveTo(null)}
+          onLeave={() => {
+            const id = leaveTo;
+            setLeaveTo(null);
+            openLevel(id);
+          }}
+        />
+      </div>
+    );
+
   return {
     left,
     stage,
+    // Tells App to ask before a lesson or tab change ends this (a tab change only ends timed levels and games).
+    busy: runOn ? (timedOn ? 'timed' : 'run') : undefined,
+    busyGame: isGame,
+    asking: !!leaveTo,
     sound: selLevel.sound ?? ctx.lesson.sound,
     low: (selLevel.pattern?.octave ?? 0) < 0,
     wide: isSong,

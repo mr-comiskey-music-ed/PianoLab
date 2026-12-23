@@ -437,7 +437,17 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
                       ? chords
                         ? 'Which triad is lit?'
                         : 'Which note is lit?'
-                      : promptText(t.prompt)}
+                      : t.prompt.chord && parseChord(t.prompt.chord)
+                        ? (
+                            // Chord games: "Play F" could read as one note, so the kind of chord is spelled out under it.
+                            <span className="flex flex-col items-center gap-1">
+                              <span className="text-[46px] leading-none">{promptText(t.prompt)}</span>
+                              <span className="text-[16px] leading-none tracking-wide text-line2" data-testid="game-prompt-kind">
+                                {chordLongName(parseChord(t.prompt.chord)!)} chord
+                              </span>
+                            </span>
+                          )
+                        : promptText(t.prompt)}
               </div>
               {/* Time left to answer: 2 bars, emptying smoothly (one CSS animation per prompt, nothing redrawn every frame).
                   It runs out exactly when answers stop counting. */}

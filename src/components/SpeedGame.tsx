@@ -167,8 +167,10 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
         <Col phone={ctx.phone} className="min-w-[40%]">
           {/* Fixed sizes: nothing moves when the chord or the message changes. */}
           <div className="flex h-[100px] flex-col items-center justify-center gap-2">
-            <div key={`${right}-${prompt.chord}`} className="pop h flex h-[70px] items-center text-[56px] leading-none text-panel" data-testid="game-prompt">
-              {pretty(prompt.text)}
+            <div key={`${right}-${prompt.chord}`} className="pop h flex h-[70px] flex-col items-center justify-center gap-1 leading-none text-panel" data-testid="game-prompt">
+              <span className="text-[46px] leading-none">{pretty(prompt.text)}</span>
+              {/* The kind of chord, spelled out (as in Chord Rush). */}
+              {parseChord(prompt.chord ?? '') && <span className="text-[16px] leading-none tracking-wide text-line2">{chordLongName(parseChord(prompt.chord ?? '')!)} chord</span>}
             </div>
             <div className={`h-2.5 overflow-hidden rounded-full bg-wal2 ${ctx.phone ? 'w-40' : 'w-80'}`}>
               <div key={g.current.startAt} className="game-bar h-full origin-left bg-brass" style={{ animationDuration: `${seconds * 1000}ms` }} />

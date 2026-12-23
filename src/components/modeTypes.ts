@@ -110,4 +110,11 @@ export interface ModeParts {
   /** Jam Room Key lock: keys greyed out, and `silence` says which notes make no sound (and don't count). */
   dim?: Set<number>;
   silence?: (midi: number) => boolean;
+  /** Challenges, mid-level: 'run' = answers given (a lesson change would lose them), 'timed' = a timed level or game is
+   *  playing (any lesson or tab change ends it). App asks "Leave this level?" first. */
+  busy?: 'run' | 'timed';
+  /** The busy thing is a game ("Leave this game?"). */
+  busyGame?: boolean;
+  /** "Leave this level?" is showing on the Stage (phones: App closes the level drawer so it can be seen). */
+  asking?: boolean;
 }
