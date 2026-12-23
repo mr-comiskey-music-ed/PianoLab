@@ -1251,3 +1251,4 @@ His pick: all of group 5 plus the phone leftover.
 - **Phones**: Learn's Back / Next step stay pinned at the bottom of the left drawer.
 - "Recorded something in Sandbox?" on Turn In now says Practice Room.
 - Checked in the browser at 1366x768 and 844x390. Not checked: real Chromebook and MIDI keyboard.
+- Merged to main (his call, Dec 23 2026): look-through rounds 1-3.
