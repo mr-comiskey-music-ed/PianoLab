@@ -503,7 +503,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
           );
         })}
       </div>
-      <div className="flex gap-2">
+      {/* Phones: pinned to the bottom of the drawer so Back / Next are never cut off. */}
+      <div className={`flex gap-2 ${ctx.phone ? 'sticky -bottom-3 -mx-3 border-t border-line bg-page px-3 py-2' : ''}`} data-testid="learn-nav">
         <button className="btn" disabled={i === 0} onClick={() => goStep(i - 1, false)}>
           Back
         </button>

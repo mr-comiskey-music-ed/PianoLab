@@ -182,14 +182,20 @@ interface Props {
   onOpenCustom: () => void;
   /** Teacher Mode's switches go at the very top. */
   top?: React.ReactNode;
+  /** Learn and Challenges: the sound list folds to one line (sound rarely changes there; the Stage is the focus). */
+  fold?: boolean;
 }
 
 const stateText: Record<LoadState, string> = { idle: '', loading: 'loading…', ready: '', error: 'could not load' };
 const CATEGORIES = ['Grand Piano', 'Electric Piano', 'Soft Piano', 'Synth Keys', 'Bass'] as const;
 const MIX_DEFAULT = { eq: 0, comp: 0, len: 1.8, color: 0.7, wet: 0.12 };
 
-export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect, soundLocked, metro, onMetro, onOpenCustom, top }) => {
+export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect, soundLocked, metro, onMetro, onOpenCustom, top, fold }) => {
   const [mixOpen, setMixOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const showList = !fold || listOpen;
+  const current = SOUNDS.find((x) => x.id === soundId);
+  const curState = states[soundId] ?? 'idle';
   const [mix, setMix] = useState(MIX_DEFAULT);
 
   const applyMix = (next: typeof mix) => {
@@ -209,8 +215,8 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
             onClick={() => setMixOpen((v) => !v)}
             data-testid="mix-button"
             aria-expanded={mixOpen}
-            aria-label="Mix (tone, squash, reverb)"
-            title="Mix: tone, squash, reverb"
+            aria-label="Effects (tone, squash, reverb)"
+            title="Effects: tone, squash, reverb"
             className={`flex h-7 w-7 items-center justify-center rounded-md border ${mixOpen ? 'border-brass3 bg-brassfill text-brasstext' : 'border-transparent text-muted hover:border-line2 hover:bg-panel'}`}
           >
             <FadersIcon />
@@ -219,15 +225,30 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
         {mixOpen && (
           // Floats over the sound list instead of pushing it down.
           <div className="card absolute inset-x-0 top-8 z-20 flex flex-col gap-2 p-3 shadow-lg" data-testid="mix-panel">
+            <div className="h text-[13px] text-wal3">Effects</div>
             <Slider label="Tone (EQ)" def={MIX_DEFAULT.eq} value={mix.eq} min={-1} max={1} step={0.05} left="Darker" right="Brighter" onChange={(v) => applyMix({ ...mix, eq: v })} />
             <Slider label="Squash (compressor)" def={MIX_DEFAULT.comp} value={mix.comp} min={0} max={1} step={0.05} left="Off" right="Squashed" onChange={(v) => applyMix({ ...mix, comp: v })} />
             <div className="h text-[12px] text-brass3">Reverb</div>
             <Slider label="Length" def={MIX_DEFAULT.len} value={mix.len} min={0.3} max={6} step={0.1} onChange={(v) => applyMix({ ...mix, len: v })} />
             <Slider label="Color" def={MIX_DEFAULT.color} value={mix.color} min={0} max={1} step={0.05} left="Dark" right="Bright" onChange={(v) => applyMix({ ...mix, color: v })} />
-            <Slider label="Mix" def={MIX_DEFAULT.wet} value={mix.wet} min={0} max={1} step={0.02} onChange={(v) => applyMix({ ...mix, wet: v })} />
+            <Slider label="Amount" def={MIX_DEFAULT.wet} value={mix.wet} min={0} max={1} step={0.02} onChange={(v) => applyMix({ ...mix, wet: v })} />
           </div>
         )}
-        {CATEGORIES.map((cat) => (
+        {fold && (
+          <button
+            onClick={() => setListOpen((v) => !v)}
+            aria-expanded={listOpen}
+            data-testid="sound-fold"
+            className="flex w-full items-center justify-between rounded-lg border border-brass2 bg-tint px-2 py-1.5 text-left text-[14px] hover:bg-hover"
+          >
+            <span className="font-semibold text-wal3">{current?.label ?? 'Sound'}</span>
+            <span className="text-[12px] text-muted">
+              {curState === 'loading' ? 'loading… ' : curState === 'error' ? 'could not load ' : ''}
+              {listOpen ? 'Hide ▴' : soundLocked ? '' : 'Change ▾'}
+            </span>
+          </button>
+        )}
+        {showList && CATEGORIES.map((cat) => (
           <div key={cat} className="mb-1.5">
             {/* A category with one sound of the same name (Grand Piano, Soft Piano) doesn't need a heading. */}
             {!(SOUNDS.filter((s) => s.category === cat).length === 1 && SOUNDS.find((s) => s.category === cat)?.label === cat) && (
@@ -241,7 +262,11 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
                   key={s.id}
                   data-testid={`sound-${s.id}`}
                   disabled={soundLocked && !sel}
-                  onClick={() => (s.id === 'custom' ? onOpenCustom() : onSelect(s.id))}
+                  onClick={() => {
+                    if (s.id === 'custom') onOpenCustom();
+                    else onSelect(s.id);
+                    setListOpen(false);
+                  }}
                   className={`mt-0.5 flex w-full items-center justify-between rounded-lg border px-2 py-1.5 text-left text-[14px] ${sel ? 'border-brass2 bg-tint' : 'border-line bg-panel hover:bg-hover'} disabled:opacity-45 disabled:hover:bg-panel`}
                   title={s.note}
                 >

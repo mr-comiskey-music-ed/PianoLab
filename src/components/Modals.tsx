@@ -58,6 +58,12 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allResults, learned, name, assignment, broughtIn]);
   const best = bestByLevel(results);
+  // A summary at the top, and lessons with nothing done yet on one line each (the list was ~100 rows of dashes).
+  const allLevels = shownLessons.flatMap((les) => les.levels);
+  const nPassed = allLevels.filter((l) => l.type !== 'game' && best[l.id] && passed(best[l.id].raw, l)).length;
+  const nGames = allLevels.filter((l) => l.type === 'game' && best[l.id]).length;
+  const nLearn = shownLessons.filter((les) => learned.includes(les.id)).length;
+  const touched = (les: (typeof shownLessons)[number]) => !!assignment || learned.includes(les.id) || les.levels.some((l) => best[l.id]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
@@ -81,7 +87,19 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
         {copied ? 'Copied ✓' : 'Copy code'}
       </button>
       <div className="mt-3 flex flex-col gap-2 rounded-lg border border-line bg-page p-2 text-[14px]" data-testid="report-levels">
-        {shownLessons.map((les) => (
+        <div className="h text-[15px] text-wal3" data-testid="report-summary">
+          {nLearn} Learn finished · {nPassed} level{nPassed === 1 ? '' : 's'} passed · {nGames} game{nGames === 1 ? '' : 's'} played
+          {songResults.length ? ` · ${songResults.length} song${songResults.length === 1 ? '' : 's'}` : ''}
+        </div>
+        {shownLessons.map((les) =>
+          !touched(les) ? (
+            <div key={les.id} className="flex justify-between text-muted" data-testid="report-untouched">
+              <span>
+                Lesson {les.number}: {les.title}
+              </span>
+              <span className="text-[13px]">not started</span>
+            </div>
+          ) : (
           <div key={les.id}>
             <div className="flex justify-between">
               <span className="h text-wal3">
@@ -109,7 +127,8 @@ export const CodePanel: React.FC<{ results: LevelResult[]; learned: string[]; as
               );
             })}
           </div>
-        ))}
+          ),
+        )}
         {songResults.length > 0 && (
           <div data-testid="report-songs">
             <div className="h text-wal3">Songs (Practice Room)</div>

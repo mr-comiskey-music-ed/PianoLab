@@ -1238,3 +1238,16 @@ chose: bigger chord strip numbers and Reps calendar; the small capital labels, "
 - Checked in the browser at 1366x768 and 844x390: colours, the Learn red box, locked steps, lesson name tips, game rules
   and the stopped line (Note Rush and Falling, also via Space), Health label, Reps panel fits (723/723), assignment footer
   in view, batch example. Not checked: real MIDI keyboard, a screen reader.
+
+## Design look-through round 3: layout (Dec 23 2026)
+His pick: all of group 5 plus the phone leftover.
+- **Sound panel folds in Learn and Challenges** (`RightPanel` `fold`): one line "Electric Piano · Change ▾" plus the
+  metronome; Change opens the full list, picking a sound folds it again. Practice Room and Jam Room show the full list.
+- **Effects**: the right panel's faders button is "Effects" (was a second "Mix", next to the Jam Room's own Mix); its
+  reverb "Mix" slider is "Amount".
+- **Turn In**: a summary line ("2 Learn finished · 5 levels passed · 1 game played · 1 song") and lessons with nothing
+  done on one line each ("not started"). With an assignment every lesson shows in full. The code is unchanged.
+- **Song stars**: "Difficulty: ★☆☆ easy · ★★★ hard" above the song list, so the stars don't read as earned.
+- **Phones**: Learn's Back / Next step stay pinned at the bottom of the left drawer.
+- "Recorded something in Sandbox?" on Turn In now says Practice Room.
+- Checked in the browser at 1366x768 and 844x390. Not checked: real Chromebook and MIDI keyboard.

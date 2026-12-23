@@ -965,6 +965,7 @@ export default function App() {
             states={states}
             onSelect={pickSound}
             soundLocked={!!assignment?.sound}
+            fold={mode === 'learn' || mode === 'challenge'}
             metro={metro}
             onMetro={onMetro}
             onOpenCustom={() => {

@@ -62,7 +62,13 @@ export function useSongs(ctx: ModeCtx, active: boolean): ModeParts {
 
   const left = (
     <div className="flex flex-col gap-1" data-testid="songs-list">
-      <div className="h text-[11px] uppercase text-muted">Songs</div>
+      {/* The stars say how hard a song is, not a score earned (design look-through): said once at the top. */}
+      <div className="flex items-baseline justify-between">
+        <span className="h text-[11px] uppercase text-muted">Songs</span>
+        <span className="text-[12px] text-muted" data-testid="songs-stars-key">
+          Difficulty: <span className="text-brass2">★☆☆</span> easy · <span className="text-brass2">★★★</span> hard
+        </span>
+      </div>
       {task && <div className="rounded-md bg-tint2 px-2 py-1 text-[13px] text-wal2" data-testid="songs-task">{taskText(ALL_SONGS, task)}</div>}
       {list.map((s) => {
         const on = songOf(level.id) === s.id;
@@ -85,12 +91,12 @@ export function useSongs(ctx: ModeCtx, active: boolean): ModeParts {
               Key: {keyById(s.song?.key ?? 'C').label}
             </div>
             <div className="flex flex-wrap gap-x-2 text-[12px] text-wal2">
-              <span title="How hard the chords are">
+              <span title="Difficulty of the chords">
                 Chords <span className="text-brass2">{stars(s.stars)}</span>
                 {b !== undefined ? ` ${floored(b)}%${passed(b, s) ? ' ✓' : ''}` : ''}
               </span>
               {piano && (
-                <span title="How hard the piano part is">
+                <span title="Difficulty of the piano part">
                   Piano <span className="text-brass2">{stars(piano.stars)}</span>
                   {bp !== undefined ? ` ${floored(bp)}%` : ''}
                 </span>

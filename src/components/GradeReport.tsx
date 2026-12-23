@@ -33,7 +33,7 @@ export const GradeReport: React.FC<{
         {assignment && steps.length > 0 && <ReportSteps steps={steps} go={onGo} />}
         <CodePanel results={results} learned={learned} assignment={assignment} onCopied={onCopied} broughtIn={broughtIn} />
       </div>
-      <p className="mt-3 text-[13px] text-muted">Recorded something in Sandbox? Turn it in with “Save performance” there.</p>
+      <p className="mt-3 text-[13px] text-muted">Recorded something in the Practice Room? Turn it in with “Save performance” there.</p>
     </section>
     <TeacherTools onTeacher={onTeacher} onAssign={onAssign} onChart={onChart} onImport={onImport} onTeacherMode={onTeacherMode} />
   </div>

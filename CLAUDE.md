@@ -99,7 +99,7 @@ Drills are the means; students making music is the goal.
 - Lit keys: soft breathing glow (`.lit`), never a hard growing outline.
 - Layout: top bar with tabs Learn · Challenges · Practice Room (mode id `sandbox`) · Jam Room · Turn In (mode id `report`; was Grade Report); left panel
   (lesson picker, step/level list, Note Names); centre = **the Stage** (`data-testid="stage"`) + piano; right panel (sounds +
-  Mix, metronome, credits). The piano is always the main view except on the Turn In tab.
+  Effects, metronome, credits; in Learn/Challenges the sound list folds to one line, `fold`). The piano is always the main view except on the Turn In tab.
 - Everything must fit a Chromebook screen without scrolling (level lists, left panels): check when adding rows.
 - Phones (`utils/screen.ts`): 'phone' = sideways, ≤500 px tall; 'upright' asks to turn sideways. One top bar (labelled
   menu button, tabs, Oct −/+, ♪, ⋯), drawers, Stage at 80% laid out left to right (`StageRow.tsx`), `ctx.phone`.
