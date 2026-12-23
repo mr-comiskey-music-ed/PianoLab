@@ -1213,3 +1213,28 @@ About page; no composition rubric):
 - Checked in the browser at 1366x768 and 844x390: tips, ✕ marks, Leave asks (row, lesson, tab during a game, Esc), result
   buttons, the chord line, the level lists of Lessons 1, 2, 5, 6, 7 and 11 (no scrolling), Reps open and closed.
   Not checked: a real MIDI keyboard, how the pass tune sounds on his Chromebook.
+
+## Design look-through round 2: easier to read, games, Learn, teacher tools (Dec 23 2026)
+He picked groups 1-4 of what was left from the look-through. He saw the small text marked on screenshots first and
+chose: bigger chord strip numbers and Reps calendar; the small capital labels, "Edit ›" and black-key names stay small.
+- **Easier to read**: buttons and the active tab with light text on the accent now use a darker fill (`brassfill`,
+  #a35a2f in Slate & Rust, about 4.9:1; Lane Tech keeps its gold, already 8.4:1). Thin accent things (dots, bars, rings)
+  keep `brass`. Chord strip text picks dark or light by real contrast (`textOn` in colors.ts: the pink B° chord now has
+  dark text), numbers 1-7 are 11 px and clearer. Reps calendar letters and colour key are 12 px. Screen readers hear the
+  Challenge, Learn and game messages and prompts (`aria-live`).
+- **Wording**: "Sandbox" left the teacher tools (Practice Room); "Songs lesson" is "Practice Room Songs"; Lesson 1's
+  "A key lights up" / "the lit key" say "piano key" (fixed in tools/lessons.py, since Lesson 1 lives in the JSON).
+- **Games**: the rules on each game's start screen are short rows with a lead (♥ ♥ ♥ / 2 bars / ×2 / +♥; Health / Levels /
+  ×2 / ×2 again; 60 s / ✕ / 🤯) instead of one paragraph. Falling games label the bar "Health". Stopping a game (button or
+  Space) goes back to the start screen with "Stopped at level 3 with 1,200 points (not counted)." Game over never says
+  "High score: 0" (first game with 0 points says "One right answer sets your high score").
+- **Learn**: wrong tries use the red box like Challenges (green = right); gentle notes ("that's the same C again") keep
+  the quiet tint. The Stage's "Next step ›" is the one main button (the left panel's is plain now). Steps not reached yet
+  have a dashed edge and stay readable (they were faded to 45%). Lesson numbers show the lesson's name (and "Learn
+  finished" / "Challenges passed ✓") on hover or keyboard focus.
+- **Teacher tools**: in Make an assignment link, lesson cards start folded ("▸ 8 levels", "· 2 picked"; a card with some
+  levels picked stays open), a bar at the bottom always shows "Picked: …", the link and Copy link, and "Opens on" says
+  what Automatic does. Batch grade has a one-line example under the box.
+- Checked in the browser at 1366x768 and 844x390: colours, the Learn red box, locked steps, lesson name tips, game rules
+  and the stopped line (Note Rush and Falling, also via Space), Health label, Reps panel fits (723/723), assignment footer
+  in view, batch example. Not checked: real MIDI keyboard, a screen reader.

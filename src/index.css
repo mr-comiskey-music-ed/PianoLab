@@ -21,6 +21,8 @@
   --color-brasstext: #fff6ef;
   --color-brass2: #a35a2f;
   --color-brass3: #7d4424;
+  /* Accent fills with text on them (buttons, the active tab): darker than brass so the light text reads (about 4.9:1). */
+  --color-brassfill: #a35a2f;
   --color-tint: #f5e6dc;    /* selected rows, tip cards */
   --color-tint2: #eed7c8;   /* notices on the Stage */
   --color-press: #e8b998;   /* a white key being pressed */
@@ -50,6 +52,7 @@
   --color-brasstext: #14290f;
   --color-brass2: #cf9614;
   --color-brass3: #7a5806;
+  --color-brassfill: #f2b52b;
   --color-tint: #fdf2cf;
   --color-tint2: #fae7ad;
   --color-press: #f7d36e;
@@ -74,6 +77,8 @@ body {
 }
 button { font-family: inherit; cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.45; }
+/* Learn steps not reached yet stay readable (dashed edge instead of fading). */
+button.step-chip:disabled { opacity: 1; }
 :focus-visible { outline: 2px solid var(--color-brass2); outline-offset: 2px; }
 textarea, input { user-select: text; -webkit-user-select: text; }
 
@@ -129,8 +134,8 @@ textarea, input { user-select: text; -webkit-user-select: text; }
   border: 1px solid var(--color-line2); background: var(--color-panel); color: var(--color-wal2);
 }
 .btn:hover:not(:disabled) { background: var(--color-hover); }
-.btn-brass { background: var(--color-brass); color: var(--color-brasstext); border-color: var(--color-brass2); }
-.btn-brass:hover:not(:disabled) { background: color-mix(in srgb, var(--color-brass) 88%, white); }
+.btn-brass { background: var(--color-brassfill); color: var(--color-brasstext); border-color: var(--color-brass3); }
+.btn-brass:hover:not(:disabled) { background: color-mix(in srgb, var(--color-brassfill) 90%, white); }
 /* A choice picked wrong (Challenges): the red answer-box colours, marked ✕, kept until the next question. */
 .btn.wrong-pick, .btn.wrong-pick:disabled { background: #f0c4bf; color: #7a2420; border-color: #c9625b; opacity: 1; cursor: default; }
 .btn-dark { background: var(--color-wal3); color: var(--color-panel); border-color: var(--color-ebony); }

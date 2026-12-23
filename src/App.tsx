@@ -624,7 +624,7 @@ export default function App() {
       Oct −
     </button>
     {lowHint === 'showing' && (
-      <span className={`hint-bounce absolute ${phone ? 'right-0 top-full mt-2' : 'bottom-full left-0 mb-2'} z-50 w-max max-w-[260px] rounded-lg bg-brass py-1.5 pl-2.5 pr-6 text-left text-[13px] font-semibold leading-snug text-brasstext shadow-lg`} data-testid="low-hint">
+      <span className={`hint-bounce absolute ${phone ? 'right-0 top-full mt-2' : 'bottom-full left-0 mb-2'} z-50 w-max max-w-[260px] rounded-lg bg-brassfill py-1.5 pl-2.5 pr-6 text-left text-[13px] font-semibold leading-snug text-brasstext shadow-lg`} data-testid="low-hint">
         <span className={`absolute ${phone ? '-top-1.5 right-4' : '-bottom-1.5 left-4'} h-3 w-3 rotate-45 bg-brass`} />
         <button className="absolute right-1 top-0.5 px-1 text-[17px] leading-none opacity-80 hover:opacity-100" onClick={(e) => { setLowDismissed(true); (e.currentTarget as HTMLElement).blur(); }} aria-label="Hide this tip" data-testid="low-hint-close">
           ×
@@ -675,7 +675,7 @@ export default function App() {
             </button>
             {navHint && !welcome && (mode === 'learn' || mode === 'challenge') && (
               // A first-visit hint (not saved anywhere: it shows once per visit).
-              <span className="pop absolute left-0 top-full z-50 mt-2 w-max max-w-[220px] rounded-lg bg-brass px-2.5 py-1.5 text-[13px] font-semibold text-brasstext shadow-lg" data-testid="nav-hint" onClick={() => setNavHint(false)}>
+              <span className="pop absolute left-0 top-full z-50 mt-2 w-max max-w-[220px] rounded-lg bg-brassfill px-2.5 py-1.5 text-[13px] font-semibold text-brasstext shadow-lg" data-testid="nav-hint" onClick={() => setNavHint(false)}>
                 <span className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 bg-brass" />
                 Lessons and levels are here
               </span>
@@ -706,14 +706,14 @@ export default function App() {
                   setDrawer(null);
                 }, false);
               }}
-              className={`h shrink-0 rounded-md ${compact ? 'px-1.5 py-0.5 text-[13px]' : 'px-3 py-1 text-[15px]'} ${mode === t.id ? 'bg-brass text-brasstext' : 'text-panel hover:bg-white/10'}`}
+              className={`h shrink-0 rounded-md ${compact ? 'px-1.5 py-0.5 text-[13px]' : 'px-3 py-1 text-[15px]'} ${mode === t.id ? 'bg-brassfill text-brasstext' : 'text-panel hover:bg-white/10'}`}
             >
               {compact && t.id === 'report' ? 'Turn In' : compact && t.id === 'jam' ? 'Jam' : compact && t.id === 'sandbox' ? 'Practice' : t.label}
             </button>
           ))}
         </nav>
         {teacher && (
-          <button className="h flex shrink-0 items-center gap-1.5 rounded-md bg-brass px-2.5 py-1 text-[14px] text-brasstext shadow" onClick={stopTeacher} title="Turn off Teacher Mode" data-testid="teacher-badge">
+          <button className="h flex shrink-0 items-center gap-1.5 rounded-md bg-brassfill px-2.5 py-1 text-[14px] text-brasstext shadow" onClick={stopTeacher} title="Turn off Teacher Mode" data-testid="teacher-badge">
             Teacher Mode <span aria-hidden="true">✕</span>
           </button>
         )}

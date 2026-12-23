@@ -189,7 +189,7 @@
         {
           "id": "l1-name-fc",
           "title": "Name F and C",
-          "blurb": "A key lights up. Is it C or F?",
+          "blurb": "A piano key lights up. Is it C or F?",
           "type": "nameIt",
           "octave": "any",
           "pass": 80,
@@ -199,56 +199,56 @@
           ],
           "prompts": [
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "F"
               ],
               "show": "F"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "C"
               ],
               "show": "C"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "C"
               ],
               "show": "C"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "F"
               ],
               "show": "F"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "C"
               ],
               "show": "C"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "C"
               ],
               "show": "C"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "F"
               ],
               "show": "F"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "F"
               ],
@@ -355,104 +355,104 @@
         {
           "id": "l1-name-all",
           "title": "Name all white keys",
-          "blurb": "A key lights up. Pick its name.",
+          "blurb": "A piano key lights up. Pick its name.",
           "type": "nameIt",
           "octave": "any",
           "pass": 80,
           "prompts": [
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "E"
               ],
               "show": "E"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "B"
               ],
               "show": "B"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "G"
               ],
               "show": "G"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "B"
               ],
               "show": "B"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "E"
               ],
               "show": "E"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "A"
               ],
               "show": "A"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "A"
               ],
               "show": "A"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "D"
               ],
               "show": "D"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "C"
               ],
               "show": "C"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "C"
               ],
               "show": "C"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "G"
               ],
               "show": "G"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "F"
               ],
               "show": "F"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "F"
               ],
               "show": "F"
             },
             {
-              "text": "What is the name of the lit key?",
+              "text": "What is the name of the lit piano key?",
               "answer": [
                 "D"
               ],

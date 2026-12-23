@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Level, Prompt } from '../types';
 import { KEY_COUNT, letterOf, pc, pcOf, pretty } from '../utils/music';
 import { chordLongName, chordName, chordPcs, detectChord, matchesChord, parseChord, voicing } from '../utils/chords';
@@ -156,6 +156,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
   const [lv, setLv] = useState(0);
   const [lives, setLives] = useState(LIVES);
   const [score, setScore] = useState(0);
+  const [stopped, setStopped] = useState<Stopped | null>(null);
   const [streak, setStreak] = useState(0);
   const [bonus, setBonus] = useState(false);
   const [turn, setTurn] = useState<Turn | null>(null);
@@ -193,6 +194,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
   // Another level picked: back to the start screen.
   useEffect(() => {
     stop();
+    setStopped(null);
     setPhase('idle');
     setOver(null);
     setT(null);
@@ -306,8 +308,16 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
     else newTurn(st.lv, st.k);
   };
 
+  /** Stop (the button or Space): back to the start screen, which says how far the game got (not counted). */
+  const stopNow = () => {
+    if (phase === 'count' || phase === 'run') setStopped({ level: lv + 1, score: g.current.score });
+    stop();
+    setPhase('idle');
+    setT(null);
+  };
   const begin = () => {
     stop();
+    setStopped(null);
     ctx.stopMetronome();
     void ctx.engine.unlock();
     preloadGameKits();
@@ -397,7 +407,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
       <StageBox phone={ctx.phone} className="gap-2 px-6" testid="game-run">
         <Col phone={ctx.phone}>
           <div className="flex items-center gap-4">
-            <span className="h rounded-md bg-brass px-2 text-[16px] text-brasstext" data-testid="game-level">
+            <span className="h rounded-md bg-brassfill px-2 text-[16px] text-brasstext" data-testid="game-level">
               Level {lv + 1}
             </span>
             {hearts}
@@ -457,7 +467,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
             </>
           )}
           </div>
-          <div className={`h-[28px] max-w-full truncate rounded-lg px-3 py-0.5 text-[15px] ${msg ? 'bg-[#f0c4bf] text-[#7a2420]' : 'text-transparent'}`} data-testid="game-msg">
+          <div className={`h-[28px] max-w-full truncate rounded-lg px-3 py-0.5 text-[15px] ${msg ? 'bg-[#f0c4bf] text-[#7a2420]' : 'text-transparent'}`} data-testid="game-msg" role="status" aria-live="polite">
             {msg || '.'}
           </div>
         </Col>
@@ -475,11 +485,7 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
         <Col phone={ctx.phone}>
           <button
             className="btn btn-dark px-3 py-1 text-[13px]"
-            onClick={() => {
-              stop();
-              setPhase('idle');
-              setT(null);
-            }}
+            onClick={stopNow}
             data-testid="game-stop"
           >
             Stop
@@ -495,9 +501,16 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
           <div className="h text-[30px] leading-tight text-panel">{level.blurb}</div>
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
-          <div className="text-[15px] text-line2">
-            You have 2 bars for each one. {LIVES} lives: a wrong answer or running out of time loses one. Every level is faster. {STREAK} right in a row = double points. Bonus life every {BONUS_EVERY} levels.
-          </div>
+          {/* The rules as short rows (design look-through: one dense paragraph was hard to take in). */}
+          <Rules
+            rows={[
+              ['♥ ♥ ♥', `${LIVES} lives. A wrong answer or running out of time loses one.`],
+              ['2 bars', 'for each one. Every level is a bit faster.'],
+              ['×2', `${STREAK} right in a row = double points.`],
+              ['+♥', `A bonus life every ${BONUS_EVERY} levels.`],
+            ]}
+          />
+          <StoppedLine stopped={stopped} />
           <div className="h text-[18px] text-brass" data-testid="game-best">
             {opts.highScore > 0 ? `Your high score: ${points(opts.highScore)}` : 'No high score yet'}
             {target ? ` · Target: ${points(target)}` : ''}
@@ -514,8 +527,32 @@ export function useGameLevel(ctx: ModeCtx, level: Level, opts: { highScore: numb
 
   const running = phase === 'count' || phase === 'run';
   const lit = running ? (reveal ? new Set(reveal) : turn && name && turn.keys.length && turn.state === 'open' ? new Set(turn.keys) : undefined) : undefined;
-  return { stage, lit, forceLabel: running && reveal ? new Set(reveal) : undefined, running, begin, stop: () => { stop(); setPhase('idle'); setT(null); } };
+  return { stage, lit, forceLabel: running && reveal ? new Set(reveal) : undefined, running, begin, stop: stopNow };
 }
+
+/** How far a stopped game got (shown on its start screen; it doesn't count). */
+export interface Stopped {
+  level?: number;
+  score: number;
+}
+export const StoppedLine: React.FC<{ stopped: Stopped | null }> = ({ stopped }) =>
+  stopped ? (
+    <div className="text-[15px] text-line2" data-testid="game-stopped">
+      Stopped{stopped.level ? ` at level ${stopped.level}` : ''} with {points(stopped.score)} points (not counted).
+    </div>
+  ) : null;
+
+/** A game's rules, one short row each: a bold lead, then the words. */
+export const Rules: React.FC<{ rows: [string, string][] }> = ({ rows }) => (
+  <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-2.5 gap-y-1 text-left text-[15px] leading-snug text-line2" data-testid="game-rules">
+    {rows.map(([lead, words]) => (
+      <Fragment key={lead}>
+        <span className="h whitespace-nowrap text-right text-brass">{lead}</span>
+        <span>{words}</span>
+      </Fragment>
+    ))}
+  </div>
+);
 
 /** The game over screen (both kinds of game): the score, the high score, and the target if an assignment set one. */
 export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: GameOver & { best: boolean }; highScore: number; onAgain: () => void; what?: string; next?: NextGame; engine: ModeCtx['engine']; summary?: string }> = ({ phone, level, over, highScore, onAgain, what = 'right', next, engine, summary }) => {
@@ -550,7 +587,7 @@ export const GameOverStage: React.FC<{ phone?: boolean; level: Level; over: Game
       </Col>
       <Col phone={phone}>
         <div className={`h text-[20px] ${over.best ? 'text-[#cfe3b4]' : 'text-brass'}`} data-testid="game-high">
-          {over.best ? '★ New high score!' : `High score: ${points(Math.max(highScore, over.score))}`}
+          {over.best && over.score > 0 ? '★ New high score!' : Math.max(highScore, over.score) > 0 ? `High score: ${points(Math.max(highScore, over.score))}` : 'First game! One right answer sets your high score.'}
         </div>
         <div className="text-[15px] text-line2">
           {summary ?? `You reached level ${over.level} with ${over.right} ${what}.`}

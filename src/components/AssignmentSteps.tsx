@@ -28,7 +28,7 @@ export const StepChips: React.FC<{ steps: StepItem[]; next: NextStep | null; go:
               data-done={s.done ? '1' : '0'}
               title={s.done ? `Done: ${s.label}` : `Go to ${s.label}`}
               className={`flex items-center gap-1.5 rounded-md border py-[2px] pl-1.5 pr-2 text-[13px] font-semibold leading-tight ${
-                s.done ? 'border-[#8fb46f] bg-[#dcebcc] text-[#3b5a22]' : isNext ? 'border-brass2 bg-brass text-brasstext' : 'border-line2 bg-panel text-wal2'
+                s.done ? 'border-[#8fb46f] bg-[#dcebcc] text-[#3b5a22]' : isNext ? 'border-brass2 bg-brassfill text-brasstext' : 'border-line2 bg-panel text-wal2'
               }`}
             >
               {/* A real checkbox look: empty, or ticked in green once the step is done. */}

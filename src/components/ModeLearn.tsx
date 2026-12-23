@@ -127,7 +127,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   const scaleRef = useRef<number[]>([]);
   const scaleLast = useRef(0);
   const [scaleCount, setScaleCount] = useState(0);
-  const [msg, setMsg] = useState<{ kind: 'good' | 'hint'; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ kind: 'good' | 'hint' | 'note'; text: string } | null>(null);
   /** The keys the demo is playing right now, and which demo entry that is. */
   const [demoLit, setDemoLit] = useState<Set<number> | null>(null);
   /** The progression step whose chord names are showing ("Stuck? Show the chords"); any other step hides them. */
@@ -329,7 +329,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
       if (answers.includes(pc(midi))) {
         // "In a different place" means a different key: playing the same key again doesn't count.
         if (usedKeys.current.has(midi)) {
-          setMsg({ kind: 'hint', text: `That is the same ${letter} again. Find a ${letter} in a different place on the keyboard.` });
+          setMsg({ kind: 'note', text: `That is the same ${letter} again. Find a ${letter} in a different place on the keyboard.` });
           return;
         }
         usedKeys.current.add(midi);
@@ -362,11 +362,11 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         }
         const gap = held[1] - held[0];
         if (gap !== s.tryInterval) {
-          setMsg({ kind: 'hint', text: `${gap === 12 ? 'That is the octave: good start!' : `Those are ${gap} half step${gap === 1 ? '' : 's'} apart.`} ${s.hint ?? ''} Let go and try again.` });
+          setMsg({ kind: 'note', text: `${gap === 12 ? 'That is the octave: good start!' : `Those are ${gap} half step${gap === 1 ? '' : 's'} apart.`} ${s.hint ?? ''} Let go and try again.` });
           return;
         }
         if (usedKeys.current.has(pc(held[0]))) {
-          setMsg({ kind: 'hint', text: `You already started on ${pretty(letterOf(held[0]))}. Try a different bottom note.` });
+          setMsg({ kind: 'note', text: `You already started on ${pretty(letterOf(held[0]))}. Try a different bottom note.` });
           return;
         }
         usedKeys.current.add(pc(held[0]));
@@ -386,7 +386,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         }
         const rootPc = pc(held[0]);
         if (usedKeys.current.has(rootPc)) {
-          setMsg({ kind: 'hint', text: `You already built a triad on ${pretty(letterOf(held[0]))}. Start on a different white key.` });
+          setMsg({ kind: 'note', text: `You already built a triad on ${pretty(letterOf(held[0]))}. Start on a different white key.` });
           return;
         }
         usedKeys.current.add(rootPc);
@@ -489,7 +489,9 @@ export function useLearn(ctx: ModeCtx): ModeParts {
                       key={s.id}
                       disabled={!(ctx.learnDone || k <= Math.max(i, ctx.learnMax))}
                       onClick={() => goStep(k, false)}
-                      className={`h rounded-md border px-2 py-0.5 text-[12px] ${k === i ? 'border-brass2 bg-brass text-brasstext' : reached ? 'border-line2 bg-panel text-good' : 'border-line bg-page text-muted'}`}
+                      title={`Step ${k + 1}: ${s.title}`}
+                      // Steps not reached yet: a dashed edge, but the number still readable (it was faded to 45%).
+                      className={`step-chip h rounded-md border px-2 py-0.5 text-[12px] ${k === i ? 'border-brass2 bg-brassfill text-brasstext' : reached ? 'border-line2 bg-panel text-good' : 'border-dashed border-line2 bg-page text-muted'}`}
                     >
                       {reached ? '✓ ' : ''}
                       {k + 1}
@@ -506,12 +508,12 @@ export function useLearn(ctx: ModeCtx): ModeParts {
           Back
         </button>
         {!last && (
-          <button className="btn btn-brass flex-1" disabled={!stepDone && !ctx.learnDone && i >= ctx.learnMax} onClick={() => goStep(i + 1, true)}>
+          <button className="btn flex-1" disabled={!stepDone && !ctx.learnDone && i >= ctx.learnMax} onClick={() => goStep(i + 1, true)}>
             Next step
           </button>
         )}
         {last && stepDone && (
-          <button className="btn btn-brass flex-1" onClick={endGo}>
+          <button className="btn flex-1" onClick={endGo}>
             {endLabel}
           </button>
         )}
@@ -676,8 +678,13 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         ))}
       </div>
       <div
-        className={`min-h-[28px] max-w-[640px] rounded-lg px-3 py-1 text-[16px] ${msg ? (msg.kind === 'good' ? 'bg-[#cfe3b4] text-good' : 'bg-tint2 text-wal1') : 'text-transparent'}`}
+        // The same colours as Challenges (design look-through): green = right, red = not yet (with a tip). A plain note
+        // (you played the same C again) keeps the quiet tint.
+        className={`min-h-[28px] max-w-[640px] rounded-lg px-3 py-1 text-[16px] ${msg ? (msg.kind === 'good' ? 'bg-[#cfe3b4] text-good' : msg.kind === 'hint' ? 'bg-[#f0c4bf] text-[#7a2420]' : 'bg-tint2 text-wal1') : 'text-transparent'}`}
         data-testid="learn-msg"
+        data-kind={msg?.kind}
+        role="status"
+        aria-live="polite"
       >
         {msg?.text ?? '.'}
       </div>

@@ -23,7 +23,7 @@ function markSeen() {
 }
 
 const Chip: React.FC<{ children: React.ReactNode; on?: boolean }> = ({ children, on }) => (
-  <span className={`h inline-block w-fit rounded-md px-2 py-0.5 text-[14px] ${on ? 'bg-brass text-brasstext' : 'bg-wal3 text-panel'}`}>{children}</span>
+  <span className={`h inline-block w-fit rounded-md px-2 py-0.5 text-[14px] ${on ? 'bg-brassfill text-brasstext' : 'bg-wal3 text-panel'}`}>{children}</span>
 );
 
 /** One button + sentence pair. Rows are split by a thin line and the button sits centred beside its text. */

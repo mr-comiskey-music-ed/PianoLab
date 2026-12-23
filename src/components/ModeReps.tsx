@@ -464,7 +464,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
         {/* Three school weeks, Monday to Friday (weekend practice is added to Friday). Each box: that day's clean loops. */}
         <div className="mt-1 grid grid-cols-5 gap-[3px]" data-testid="reps-days">
           {['M', 'T', 'W', 'T', 'F'].map((d, i) => (
-            <span key={i} className="h text-center text-[10px] leading-none text-muted">
+            <span key={i} className="h text-center text-[12px] leading-none text-muted">
               {d}
             </span>
           ))}
@@ -486,7 +486,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
         <div className="h mt-1 text-[13px] leading-snug text-wal3" data-testid="reps-nudge">
           {nudge(boxClean, run, bestDay, dayGoal)}
         </div>
-        <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted" title="Clean loops in a day">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] leading-tight text-muted" title="Clean loops in a day">
           {tierLabels(dayGoal).map((label, i) => (
             <span key={i} className="flex items-center gap-0.5">
               <span className={`inline-block h-2.5 w-2.5 rounded-[2px] ${TIER_BOX[i + 1]}`} />

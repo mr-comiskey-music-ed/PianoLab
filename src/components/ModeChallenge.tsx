@@ -924,7 +924,7 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         <div className="h text-[14px] tracking-wide text-brass">
           {run.level.type === 'speed' ? `${run.level.title} · ${run.count ?? 0} right` : `${run.level.title} · ${run.idx + 1} of ${run.prompts.length}`}
         </div>
-        <div className="h text-[36px] leading-tight text-panel" data-testid="prompt">
+        <div className="h text-[36px] leading-tight text-panel" data-testid="prompt" aria-live="polite">
           {prompt.text}
         </div>
         {run.level.type === 'smooth' && run.prev && (
@@ -1040,6 +1040,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
         <div
           className={`min-h-[30px] max-w-[680px] rounded-lg px-3 py-1 text-[16px] ${fb ? (fb.kind === 'good' ? 'pop bg-[#cfe3b4] text-good' : 'bg-[#f0c4bf] text-[#7a2420]') : 'text-transparent'}`}
           data-testid="challenge-msg"
+          role="status"
+          aria-live="polite"
           data-kind={fb?.kind}
         >
           {fb?.text ?? '.'}

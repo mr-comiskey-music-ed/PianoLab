@@ -11,7 +11,7 @@ import { points } from '../utils/grading';
 import { ModeCtx } from './modeTypes';
 import { Col, StageBox } from './StageRow';
 import { useChordWatcher } from './chordInput';
-import { GameOver, GameOverStage, HighLine, NextGame, answerKeys } from './GameLevel';
+import { GameOver, GameOverStage, HighLine, NextGame, Rules, Stopped, StoppedLine, answerKeys } from './GameLevel';
 
 /** How long a wrong chord stops play (the right one shows on the piano meanwhile). */
 export const WRONG_PAUSE_MS = 2000;
@@ -37,6 +37,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
   const [left, setLeft] = useState(seconds);
   const [msg, setMsg] = useState<{ text: string; good: boolean; id: number } | null>(null);
   const [over, setOver] = useState<(GameOver & { best: boolean }) | null>(null);
+  const [stopped, setStopped] = useState<Stopped | null>(null);
   /** A wrong chord: the right keys, lit and named, for the 2-second pause. */
   const [reveal, setReveal] = useState<number[] | null>(null);
   const g = useRef({ phase: 'idle' as Phase, prompt: null as Prompt | null, score: 0, right: 0, endsAt: 0, startAt: 0, paused: false });
@@ -63,6 +64,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
     stop();
     setPhase('idle');
     setOver(null);
+    setStopped(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level.id]);
 
@@ -84,8 +86,15 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
     finishRef.current(result);
   };
 
+  /** Stop (the button or Space): back to the start screen, which says the points so far (not counted). */
+  const stopNow = () => {
+    if (phase === 'run') setStopped({ score: g.current.score });
+    stop();
+    setPhase('idle');
+  };
   const begin = () => {
     stop();
+    setStopped(null);
     ctx.stopMetronome();
     void ctx.engine.unlock();
     const now = performance.now();
@@ -154,7 +163,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
       <StageBox phone={ctx.phone} className="gap-2 px-6" testid="game-run">
         <Col phone={ctx.phone}>
           <div className="flex items-center gap-4">
-            <span className="h min-w-[64px] rounded-md bg-brass px-2 text-[16px] text-brasstext" data-testid="speed-left">
+            <span className="h min-w-[64px] rounded-md bg-brassfill px-2 text-[16px] text-brasstext" data-testid="speed-left">
               {left} s
             </span>
             <span className="h text-[22px] text-panel" data-testid="game-points">
@@ -176,7 +185,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
               <div key={g.current.startAt} className="game-bar h-full origin-left bg-brass" style={{ animationDuration: `${seconds * 1000}ms` }} />
             </div>
           </div>
-          <div key={msg?.id} className={`h-[28px] max-w-full truncate rounded-lg px-3 py-0.5 text-[15px] ${msg ? (msg.good ? 'pop bg-[#cfe3b4] text-good' : 'bg-[#f0c4bf] text-[#7a2420]') : 'text-transparent'}`} data-testid="game-msg">
+          <div key={msg?.id} className={`h-[28px] max-w-full truncate rounded-lg px-3 py-0.5 text-[15px] ${msg ? (msg.good ? 'pop bg-[#cfe3b4] text-good' : 'bg-[#f0c4bf] text-[#7a2420]') : 'text-transparent'}`} data-testid="game-msg" role="status" aria-live="polite">
             {msg?.text ?? '.'}
           </div>
         </Col>
@@ -187,10 +196,7 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
             </button>
             <button
               className="btn btn-dark px-3 py-1 text-[13px]"
-              onClick={() => {
-                stop();
-                setPhase('idle');
-              }}
+              onClick={stopNow}
               data-testid="game-stop"
             >
               Stop
@@ -207,9 +213,14 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
           <div className="h text-[30px] leading-tight text-panel">{level.blurb}</div>
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
-          <div className="text-[15px] text-line2">
-            {per} points for each chord. A wrong chord stops you for 2 seconds while the right one shows. {level.top ?? 40} right in {seconds} seconds = 🤯.
-          </div>
+          <Rules
+            rows={[
+              [`${seconds} s`, `Play as many chords as you can. ${per} points each.`],
+              ['✕', 'A wrong chord stops you for 2 seconds while the right one shows.'],
+              ['🤯', `${level.top ?? 40} right = the top score.`],
+            ]}
+          />
+          <StoppedLine stopped={stopped} />
           <div className="h text-[18px] text-brass" data-testid="game-best">
             {opts.highScore > 0 ? `Your high score: ${points(opts.highScore)}` : 'No high score yet'}
             {level.target ? ` · Target: ${points(level.target)}` : ''}
@@ -226,5 +237,5 @@ export function useSpeedGame(ctx: ModeCtx, level: Level, opts: { highScore: numb
 
   const running = phase === 'run';
   const shown = running && reveal ? new Set(reveal) : undefined;
-  return { stage, lit: shown, forceLabel: shown, running, begin, stop: () => { stop(); setPhase('idle'); } };
+  return { stage, lit: shown, forceLabel: shown, running, begin, stop: stopNow };
 }

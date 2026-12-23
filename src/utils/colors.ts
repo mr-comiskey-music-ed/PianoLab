@@ -39,9 +39,19 @@ export const withAlpha = (hex: string, a: number) => {
 
 /** Dark text on light colours (yellow, lime, orange), light text on the rest. */
 export const textOn = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  const lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
-  return lum > 150 ? '#2a1e08' : '#fff8ea';
+  // Whichever of the two text colours stands out more (WCAG contrast), so names on pitch colours stay readable
+  // (the design look-through: light text on the pink B chord was only 3.3:1; dark text there is about 4.8:1).
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = (h: string) => {
+    const n = parseInt(h.slice(1), 16);
+    return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  };
+  const bg = lum(hex);
+  const ratio = (t: string) => (Math.max(bg, lum(t)) + 0.05) / (Math.min(bg, lum(t)) + 0.05);
+  return ratio('#2a1e08') >= ratio('#fff8ea') ? '#2a1e08' : '#fff8ea';
 };
 
 /** A colour from the current colour-way (index.css tokens), for canvas drawing. Falls back to the given hex. */

@@ -3,6 +3,14 @@ p = 'src/data/lessons.json'
 d = json.load(open(p))
 d['lessons'] = [l for l in d['lessons'] if l['id'] == 'lesson-1']
 L1 = d['lessons'][0]
+# Wording rule: "piano key" wherever "key" could mean a musical key (design look-through). Lesson 1's levels live in
+# the JSON itself, so the fix is made here each run (it changes nothing the second time).
+for _lv in L1['levels']:
+    if _lv.get('blurb', '').startswith('A key lights up'):
+        _lv['blurb'] = 'A piano key' + _lv['blurb'][len('A key'):]
+    for _p in _lv.get('prompts', []):
+        if _p.get('text') == 'What is the name of the lit key?':
+            _p['text'] = 'What is the name of the lit piano key?'
 L1['practice'] = 'Play anything you like. Notice the pattern of 2 and 3 black keys. Try to find every C, then every F, without looking at the labels.'
 
 def step(id, section, title, say, **kw):

@@ -302,6 +302,10 @@ export const BatchModal: React.FC<{ engine: AudioEngine; onClose: () => void }> 
   return (
     <Shell title="Teacher: batch grading" onClose={onClose} wide>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} data-testid="batch-input" placeholder="Paste codes here…" className="w-full rounded-lg border border-line2 bg-white p-2 font-mono text-[12px]" />
+      <p className="mt-1 text-[13px] text-muted" data-testid="batch-example">
+        One code per line, straight from Google Classroom. Names or other text next to a code are fine. Example:{' '}
+        <span className="font-mono text-[12px]">Maya R v1.eJx…</span>
+      </p>
       <button className="btn btn-brass mt-2" onClick={run} data-testid="batch-run">
         Check codes
       </button>
@@ -542,7 +546,7 @@ const PerfButtons: React.FC<{ e: BatchEntry; playing: boolean; onListen: () => v
       <button className={`btn px-3 py-0.5 text-[13px] ${playing ? 'btn-dark' : 'btn-brass'}`} data-testid="batch-listen" onClick={playing ? onStop : onListen}>
         {playing ? '■ Stop' : '▶ Listen'}
       </button>
-      {backing.length > 0 ? 'Jam Room' : 'Sandbox'} performance · {formatLength(perfLength(notes))}
+      {backing.length > 0 ? 'Jam Room' : 'Practice Room'} performance · {formatLength(perfLength(notes))}
       {backing.length > 0 && !video && ' · with its backing'}
       <button className="btn px-2 py-0.5 text-[12px]" onClick={() => downloadMidi(notes)}>
         .mid
@@ -709,13 +713,13 @@ const OPEN_LABEL: [OpenTab | '', string][] = [
   ['learn', 'Learn'],
   ['challenge', 'Challenges'],
   ['jam', 'Jam Room'],
-  ['sandbox', 'Sandbox'],
+  ['sandbox', 'Practice Room'],
 ];
 
 /**
  * The teacher's assignment builder (SPEC section 8, "everything is assignable"): lessons' Learn and Challenge levels,
  * the most help allowed (note names, Echo, notes on screen for timed levels), the slowest tempo, a sound, a Jam Room
- * set up ahead of time, a Sandbox recording, and a note to the class. It makes a link to post in Google Classroom.
+ * set up ahead of time, a Practice Room recording, and a note to the class. It makes a link to post in Google Classroom.
  * Students who open it see only that work, and their codes say which assignment they're for.
  */
 export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> = ({ lessons, onClose }) => {
@@ -725,6 +729,8 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   /** Games: an optional target score per game level (typed digits). */
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [learn, setLearn] = useState<Set<string>>(new Set());
+  // Lesson cards start folded (the list was a long scroll); a card with some levels picked stays open.
+  const [unfolded, setUnfolded] = useState<Set<string>>(new Set());
   const [labels, setLabels] = useState<Labels>('all');
   const [echo, setEcho] = useState<EchoHelp>('watch');
   const [screen, setScreen] = useState<ScreenHelp>('blocks');
@@ -843,18 +849,23 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
   return (
     <Shell title="Make an assignment link" onClose={onClose} wide>
       <div className="flex flex-col gap-3 text-[14px] text-wal2" data-testid="assign-modal">
-        <p className="text-wal1">Pick anything: a lesson’s Learn, Challenge levels, a Jam Room or a Sandbox recording. Students who open the link see only that work, with your limits. Their codes show the assignment’s name in the batch grader.</p>
+        <p className="text-wal1">Pick anything: a lesson’s Learn, Challenge levels, a Jam Room or a Practice Room recording. Students who open the link see only that work, with your limits. Their codes show the assignment’s name in the batch grader.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {field('Assignment name', <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} placeholder="e.g. Week 3: Pop progressions" className={box} data-testid="assign-title" />)}
           {field(
             'Opens on',
-            <select value={open} onChange={(e) => setOpen(e.target.value as OpenTab | '')} className={box} data-testid="assign-open">
-              {OPEN_LABEL.map(([v, t]) => (
-                <option key={v} value={v}>
-                  {t}
-                </option>
-              ))}
-            </select>,
+            <>
+              <select value={open} onChange={(e) => setOpen(e.target.value as OpenTab | '')} className={box} data-testid="assign-open">
+                {OPEN_LABEL.map(([v, t]) => (
+                  <option key={v} value={v}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-0.5 block text-[12px] text-muted" data-testid="assign-open-hint">
+                The tab students see first. Automatic: Challenges if you pick levels, else Learn, else the Jam Room.
+              </span>
+            </>,
           )}
         </div>
         {field('Note to the class (optional)', <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="e.g. Play along with the groove and save 1 minute of your best." className={box} data-testid="assign-note" />)}
@@ -863,6 +874,8 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
             const listed = les.levels.filter((v) => !v.unlisted);
             const ids = listed.map((v) => v.id);
             const all = ids.every((id) => picked.has(id));
+            const nPicked = ids.filter((id) => picked.has(id)).length;
+            const shown = unfolded.has(les.id) || (nPicked > 0 && !all);
             return (
               <div key={les.id} className="rounded-lg border border-line bg-page p-2">
                 <div className="flex items-center justify-between gap-2">
@@ -877,7 +890,24 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
                     Learn
                   </label>
                 </div>
-                {listed.map((v) => (
+                <button
+                  className="ml-5 mt-0.5 text-[12px] text-muted underline decoration-dotted hover:text-wal2"
+                  aria-expanded={shown}
+                  onClick={() =>
+                    setUnfolded((u) => {
+                      const n = new Set(u);
+                      if (shown) n.delete(les.id);
+                      else n.add(les.id);
+                      return n;
+                    })
+                  }
+                  data-testid={`assign-fold-${les.number}`}
+                >
+                  {shown ? '▾ Hide levels' : `▸ ${listed.length} levels`}
+                  {nPicked ? ` · ${nPicked} picked` : ''}
+                </button>
+                {shown &&
+                  listed.map((v) => (
                   <div key={v.id} className="ml-5 flex flex-wrap items-center gap-x-3">
                     <label className="flex items-center gap-2 text-[13px]">
                       <input type="checkbox" checked={picked.has(v.id)} onChange={(e) => toggle([v.id], e.target.checked)} data-testid={`assign-level-${v.id}`} className="accent-brass2" />
@@ -1225,7 +1255,22 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
             </div>
           )}
         </div>
-        <textarea ref={ref} readOnly value={link} rows={3} placeholder={ready ? '' : 'Name the assignment and pick something to assign (a Learn, a level, the Jam Room, or Opens on: Sandbox). The link shows up here.'} className="w-full rounded-lg border border-line2 bg-white p-2 font-mono text-[12px] break-all" data-testid="assign-link" onFocus={(e) => e.currentTarget.select()} />
+        {/* Always in view at the bottom (the Copy link button used to be a long scroll away). */}
+        <div className="sticky -bottom-4 -mx-4 -mb-4 flex flex-col gap-2 border-t border-line bg-panel px-4 pb-4 pt-2" data-testid="assign-footer">
+          <div className="text-[13px] text-wal1" data-testid="assign-summary">
+            {(() => {
+              const bits = [
+                picked.size ? `${picked.size} level${picked.size === 1 ? '' : 's'}` : '',
+                learn.size ? `${learn.size} Learn` : '',
+                repsOn ? 'Reps' : '',
+                songOn ? 'a song' : '',
+                jamOn ? 'the Jam Room' : '',
+              ].filter(Boolean);
+              return bits.length ? `Picked: ${bits.join(', ')}` : 'Nothing picked yet.';
+            })()}
+            {!title.trim() && ' · Give it a name at the top.'}
+          </div>
+        <textarea ref={ref} readOnly value={link} rows={2} placeholder={ready ? '' : 'Name the assignment and pick something to assign (a Learn, a level, the Jam Room, or Opens on: Practice Room). The link shows up here.'} className="w-full rounded-lg border border-line2 bg-white p-2 font-mono text-[12px] break-all" data-testid="assign-link" onFocus={(e) => e.currentTarget.select()} />
         <div className="flex gap-2">
           <button className="btn btn-brass flex-1" onClick={copy} disabled={!link} data-testid="assign-copy">
             {copied ? 'Copied ✓' : 'Copy link'}
@@ -1233,6 +1278,7 @@ export const AssignModal: React.FC<{ lessons: Lesson[]; onClose: () => void }> =
           <a className={`btn ${link ? '' : 'pointer-events-none opacity-50'}`} href={link || undefined} target="_blank" rel="noreferrer">
             Try it
           </a>
+        </div>
         </div>
       </div>
     </Shell>

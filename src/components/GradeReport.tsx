@@ -73,7 +73,7 @@ const TeacherTools: React.FC<{ onTeacher: () => void; onAssign: () => void; onCh
           <button className="btn btn-dark mt-2 w-full" onClick={onAssign} data-testid="make-assignment">
             Make an assignment link
           </button>
-          <p className="mt-3 text-[14px] text-wal1">Songs lesson: tap along with a YouTube video to find its tempo and where bar 1 starts.</p>
+          <p className="mt-3 text-[14px] text-wal1">For Practice Room Songs: tap along with a YouTube video to find its tempo and where bar 1 starts.</p>
           <button className="btn btn-dark mt-2 w-full" onClick={onChart} data-testid="chart-song-open">
             Chart a song
           </button>

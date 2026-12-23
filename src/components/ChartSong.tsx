@@ -253,7 +253,7 @@ export const ChartSongModal: React.FC<{ engine: AudioEngine; onClose: () => void
   return (
     <Shell title="Chart a song" onClose={onClose} wide>
       <div className="flex flex-col gap-3 text-[14px] text-wal2" data-testid="chart-song">
-        <p className="text-wal1">For the Songs lesson: tap along with a video to find its timing, build its chords, then copy the chart and send it in.</p>
+        <p className="text-wal1">For Practice Room Songs: tap along with a video to find its timing, build its chords, then copy the chart and send it in.</p>
         <label className="flex flex-col gap-1">
           <span className="h text-[12px] uppercase text-muted">1 · YouTube link</span>
           <input className={field} value={link} onChange={(e) => { setLink(e.target.value); clearTaps(); }} placeholder="Paste a YouTube link" data-testid="chart-link" />

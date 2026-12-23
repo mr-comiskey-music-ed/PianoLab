@@ -82,12 +82,15 @@ Drills are the means; students making music is the goal.
   straight to the sound engine, never count, never recorded.
 - Wording: "piano key" wherever "key" could mean a musical key. Name boxes say "Your Name".
 - Challenge feedback: green box when right, red box with a tip when wrong ("That is C (C major), not C♯m (C♯ minor)").
+  Learn uses the same boxes (red `hint`, quiet tint for a gentle `note`). Messages are `aria-live`.
   Find It and choice tips come from `utils/tips.ts` (never name the lit answer); a wrong choice stays marked ✕ (`.wrong-pick`).
   A pass plays `passTune` and makes Next the main button. Mid-level, leaving (level, lesson, assignment bar; tabs only for
   timed levels/games) asks "Leave this level?" on the Stage (`LeaveAsk.tsx`, ModeParts `busy`).
 - Question order: shuffled, never the same question twice in a row (`shuffleNoRepeats`); same-question levels keep order.
 
 ## Design
+- Accent fills with text on them (buttons, active tab, badges) use `bg-brassfill` (darker, readable); thin accent marks use `brass`.
+  Chord strip text colour comes from `textOn()` (picks by contrast). Locked Learn steps: `.step-chip` (dashed, not faded).
 - Tokens in `src/index.css`. **Never hard-code a theme colour**: use tokens (canvas: `themeColor()` in `colors.ts`; SVG:
   `style={{ fill: 'var(--color-…)' }}`). Default colour-way **Slate & Rust** (token names are still old walnut ones:
   `wal1-3`, `brass` = accent). **Lane Tech** colour-way via the LT button (`data-colors="lt"`, `utils/colorway.ts`).

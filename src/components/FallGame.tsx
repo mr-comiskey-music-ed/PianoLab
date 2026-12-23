@@ -12,7 +12,7 @@ import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
 import { grooveLevel } from './PlayLevel';
 import { Waterfall } from './Waterfall';
-import { GameOver, gameDrums, preloadGameKits, GameOverStage, HighLine, LEAD_S, LevelCard, NextGame, STREAK } from './GameLevel';
+import { GameOver, gameDrums, preloadGameKits, GameOverStage, HighLine, LEAD_S, LevelCard, NextGame, Rules, STREAK, Stopped, StoppedLine } from './GameLevel';
 
 /**
  * Note Rush: Falling / Chord Rush: Falling (his request: a Guitar Hero style version of the games, for reps). Notes or
@@ -111,6 +111,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
   const [pop, setPop] = useState<{ text: string; good: boolean; id: number } | null>(null);
   const [litNow, setLitNow] = useState<Set<number> | undefined>(undefined);
   const [over, setOver] = useState<(GameOver & { best: boolean }) | null>(null);
+  const [stopped, setStopped] = useState<Stopped | null>(null);
   // The game's state lives in refs (the animation loop reads them); React state changes only when something shows.
   const g = useRef({ phase: 'idle' as Phase, speed: 0, startAt: 0, score: 0, health: HEALTH_START, streak: 0, perfects: 0, right: 0, last: '' as string | undefined, timeline: null as Timeline | null });
   const judge = useRef<TimingJudge | null>(null);
@@ -141,6 +142,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     stop();
     setPhase('idle');
     setOver(null);
+    setStopped(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level.id]);
 
@@ -236,8 +238,15 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     if (t >= SEGMENT_BEATS * bm - ctx.engine.outputDelayMs() - 50) startSegment(st.speed + 1);
   };
 
+  /** Stop (the button or Space): back to the start screen, which says how far the game got (not counted). */
+  const stopNow = () => {
+    if (phase === 'count' || phase === 'run') setStopped({ level: speed + 1, score: g.current.score });
+    stop();
+    setPhase('idle');
+  };
   const begin = () => {
     stop();
+    setStopped(null);
     ctx.stopMetronome();
     void ctx.engine.unlock();
     preloadGameKits();
@@ -273,7 +282,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
         <div className="pointer-events-none absolute inset-x-0 top-2 flex items-start justify-between gap-3 px-3">
           <div className="flex flex-col gap-1 rounded-lg bg-fall/85 px-3 py-1.5">
             <div className="flex items-center gap-3">
-              <span className="h rounded-md bg-brass px-2 text-[15px] text-brasstext" data-testid="game-level">
+              <span className="h rounded-md bg-brassfill px-2 text-[15px] text-brasstext" data-testid="game-level">
                 Level {speed + 1}
               </span>
               <span className="h text-[22px] leading-none text-panel" data-testid="game-points">
@@ -286,8 +295,11 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
               )}
             </div>
             {/* Health: hits fill it, misses drain it. Only changes when a note is judged. */}
-            <div className="h-2.5 w-44 overflow-hidden rounded-full bg-wal2" aria-label={`Health ${hud.health} of ${HEALTH_MAX}`} data-testid="fall-health">
-              <div className={`h-full transition-[width] duration-200 ${hud.health <= 25 ? 'bg-[#e0796b]' : 'bg-brass'}`} style={{ width: `${(hud.health / HEALTH_MAX) * 100}%` }} />
+            <div className="flex items-center gap-2">
+              <span className="h text-[12px] uppercase tracking-wide text-line2">Health</span>
+              <div className="h-2.5 w-36 overflow-hidden rounded-full bg-wal2" aria-label={`Health ${hud.health} of ${HEALTH_MAX}`} data-testid="fall-health">
+                <div className={`h-full transition-[width] duration-200 ${hud.health <= 25 ? 'bg-[#e0796b]' : 'bg-brass'}`} style={{ width: `${(hud.health / HEALTH_MAX) * 100}%` }} />
+              </div>
             </div>
             <span className="text-[12px] text-line2">{hud.streak > 1 ? `${hud.streak} in a row` : '\u00a0'}</span>
             <HighLine score={hud.score} high={opts.highScore} />
@@ -305,10 +317,7 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
           )}
           <button
             className="btn btn-dark pointer-events-auto px-3 py-1 text-[13px]"
-            onClick={() => {
-              stop();
-              setPhase('idle');
-            }}
+            onClick={stopNow}
             data-testid="game-stop"
           >
             Stop
@@ -329,7 +338,15 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
           <div className="h text-[30px] leading-tight text-panel">{level.blurb}</div>
         </Col>
         <Col phone={ctx.phone} className="max-w-[35%]">
-          <div className="text-[15px] text-line2">Hits fill your health bar, misses drain it · every level gets busier, then faster · 8 in a row = double points · 5 Perfects in a row = a Perfect streak, double again</div>
+          <Rules
+            rows={[
+              ['Health', 'Hits fill your health bar. Misses drain it.'],
+              ['Levels', 'Every level gets busier, then faster.'],
+              ['×2', '8 in a row = double points, up to ×4.'],
+              ['×2 again', `${STREAK} Perfects in a row = a Perfect streak.`],
+            ]}
+          />
+          <StoppedLine stopped={stopped} />
           <div className="h text-[18px] text-brass" data-testid="game-best">
             {opts.highScore > 0 ? `Your high score: ${points(opts.highScore)}` : 'No high score yet'}
             {level.target ? ` · Target: ${points(level.target)}` : ''}
@@ -344,5 +361,5 @@ export function useFallGame(ctx: ModeCtx, level: Level, opts: { highScore: numbe
     );
   }
 
-  return { stage, lit: running ? litNow : undefined, forceLabel: undefined as Set<number> | undefined, running, begin, stop: () => { stop(); setPhase('idle'); } };
+  return { stage, lit: running ? litNow : undefined, forceLabel: undefined as Set<number> | undefined, running, begin, stop: stopNow };
 }

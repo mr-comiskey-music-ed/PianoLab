@@ -88,9 +88,9 @@ const ChipButton: React.FC<{
     className={`h relative flex min-w-0 flex-1 items-center rounded-md leading-tight ${compact ? 'flex-row justify-center gap-1 px-0.5 py-1' : teacher ? (faded ? 'flex-col px-1 py-0.5' : 'flex-col px-1 py-1') : big ? 'flex-col px-1 py-2' : 'flex-col px-1 py-0.5'} transition-transform ${on ? 'scale-105 ring-2 ring-panel' : faded ? 'opacity-75 hover:opacity-100' : 'opacity-90 hover:opacity-100'} ${faded ? 'border-2 border-dashed border-panel/70' : ''}`}
     style={{ background: d.color, color: textOn(d.color) }}
   >
-    {!compact && slot < 7 && <span className="absolute left-1 top-0.5 text-[9px] opacity-60">{slot + 1}</span>}
+    {!compact && slot < 7 && <span className="absolute left-1 top-0.5 text-[11px] leading-none opacity-80">{slot + 1}</span>}
     <span className={`truncate ${compact ? 'text-[14px]' : teacher ? (faded ? 'text-[19px]' : 'text-[24px]') : big ? 'text-[20px]' : 'text-[15px]'}`}>{chordName(d.chord)}</span>
-    <span className={`truncate opacity-90 ${compact ? 'text-[11px]' : teacher ? (faded ? 'text-[14px]' : 'text-[17px]') : big ? 'text-[15px]' : 'text-[12px]'}`}>{d.numeral}</span>
+    <span className={`truncate ${compact ? 'text-[11px]' : teacher ? (faded ? 'text-[14px]' : 'text-[17px]') : big ? 'text-[15px]' : 'text-[12px]'}`}>{d.numeral}</span>
   </button>
 );
 

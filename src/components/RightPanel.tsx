@@ -211,7 +211,7 @@ export const RightPanel: React.FC<Props> = ({ engine, soundId, states, onSelect,
             aria-expanded={mixOpen}
             aria-label="Mix (tone, squash, reverb)"
             title="Mix: tone, squash, reverb"
-            className={`flex h-7 w-7 items-center justify-center rounded-md border ${mixOpen ? 'border-brass3 bg-brass text-brasstext' : 'border-transparent text-muted hover:border-line2 hover:bg-panel'}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-md border ${mixOpen ? 'border-brass3 bg-brassfill text-brasstext' : 'border-transparent text-muted hover:border-line2 hover:bg-panel'}`}
           >
             <FadersIcon />
           </button>
