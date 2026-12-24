@@ -1267,3 +1267,4 @@ His notes after the look-through merge.
   (Learn: only while the falling view shows). Scales and unlabelled parts have no column.
 - **Start-screen preview** (his idea): the faded waterfall behind a timed level's start text now shows the view picked
   (Chord Names Only shows its bands), not always blocks.
+- Merged to main (his call, Dec 24 2026): F♯m / bass hint / Reps / name column round.
