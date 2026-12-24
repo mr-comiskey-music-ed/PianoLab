@@ -141,7 +141,8 @@ Drills are the means; students making music is the goal.
   Chord names on falling dashed lines sit in a name column left of the keys wherever they show (`nameColumn()`, ModeParts `gutter`).
 - **Practice Room**: Free play · Reps · Songs. Free play (records, piano roll, Save performance = code/link/.mid, MIDI import with falling notes,
   Speed/Mute/Track) or **Reps** (`utils/reps.ts`, `ModeReps.tsx`: timed chord-loop/scale drills, clean loops toward a set
-  goal, school-week day boxes, step-ups; opens on one exercise card, settings behind "Change Exercise").
+  goal, school-week day boxes, step-ups; opens on one exercise card, settings behind "Change Exercise", incl. Tempo and
+  Falling Note Blocks / Chord Names Only, kept in step with the Stage). A timed level's start screen previews the view picked.
 - **Jam Room** (`ModeJam.tsx`, `audio/groove.ts`): backing = Groove (many styles incl. Custom pattern grid), Tracks (audio
   or MIDI), YouTube (+ optional chord sheet); Key + Scale, Melody mode, Key lock; saves performances with their backing.
 - Sound: default Electric Piano (`rhodes`; opens on Warm until loaded). Grand Piano, Soft Piano (`felt`), Synth Keys
@@ -166,5 +167,6 @@ Drills are the means; students making music is the goal.
 ## Open items
 - **Song queue** (prospective songs, draft charts, his copied Chart-a-song results): Claude Doc "PianoLab song queue",
   https://claude.ai/artifact/9Xg4eTPGu1okqEp7HJ3BvZ (read it with the Claude Docs tools; add songs whose charts he pasted).
+- Bass lessons: the low-part hint tells students to press octave − on their MIDI keyboard (the on-screen Oct − only moves the view).
 - Waiting on his Chromebook tests of recent rounds; Practice Room Songs: more songs wait on his charts and MIDI files; star ratings are first guesses for him to adjust.
 - Not built: About screen with full credits; class-record backend (skipped, his call).
