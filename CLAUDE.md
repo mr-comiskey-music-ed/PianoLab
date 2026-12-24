@@ -126,7 +126,7 @@ Drills are the means; students making music is the goal.
   getting busier then faster, health meter, streak multiplier, Perfect streak (5 Perfects = x2), chord hits x3
   (`CHORD_SCALE`), chord notes on blocks spelled from the root (`spellChord`); test hook `window.__fall`.
   More games (his round): Lesson 4 Black Key Rush (play/name/fall); Lessons 5 and 11 Chord Rush / 7th Rush, Play it +
-  Falling at Easy/Medium/Hard (chords of the keys F G D / +B♭ E A / +E♭ A♭ D♭ B, G♯m C♯m moved to Hard, Fm A♭ D♭ to Medium (`TIER_MOVES`); blurbs say mostly white / more black / lots of black keys; `rush_set` in lessons.py; no Name it);
+  Falling at Easy/Medium/Hard (chords of the keys F G D minus F♯m / +B♭ E A / +E♭ A♭ D♭ B, G♯m C♯m moved to Hard, Fm A♭ D♭ to Medium (`TIER_MOVES`); blurbs say mostly white / more black / lots of black keys; `rush_set` in lessons.py; no Name it);
   `game: 'speed'` (`SpeedGame.tsx`): the Speed Round scored, `top` right in 60 s = 15,000 (L5 40, L11 30 per tier);
   a wrong chord = a 2 s stop with the right one lit and named, then the next chord.
   The old % Speed Round `l5-speed` is kept `unlisted` (old codes); older links get `l5-speed-game` (`RETIRED`, assignment.ts).
@@ -138,6 +138,7 @@ Drills are the means; students making music is the goal.
 - Theory: `utils/chords.ts` (parse, voicings, `detectChord`, numerals, `smoothestVoicing`, 7ths), `utils/scales.ts`,
   `utils/patternEngine.ts` (pattern -> timeline; textures incl. scale, arp, line notes for bass/riffs), `utils/timing.ts`.
   Waterfall moves a whole part by octaves as one piece (`timelineShift`); keys lit with the same shift.
+  Chord names on falling dashed lines sit in a name column left of the keys wherever they show (`nameColumn()`, ModeParts `gutter`).
 - **Practice Room**: Free play · Reps · Songs. Free play (records, piano roll, Save performance = code/link/.mid, MIDI import with falling notes,
   Speed/Mute/Track) or **Reps** (`utils/reps.ts`, `ModeReps.tsx`: timed chord-loop/scale drills, clean loops toward a set
   goal, school-week day boxes, step-ups; opens on one exercise card, settings behind "Change Exercise").

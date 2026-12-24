@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Waterfall } from './Waterfall';
+import { Waterfall, nameColumn } from './Waterfall';
 import { GROOVES, Groove, kickFollows, padChords } from '../audio/groove';
 import { SCHED_MS, grooveLevel } from './PlayLevel';
 import { parseChord } from '../utils/chords';
@@ -29,6 +29,8 @@ const FALLS = ['broken', 'brokenSplit', 'arpeggio', 'arp3', 'line', 'bassChord']
 
 export const RhythmBox: React.FC<{
   ctx: ModeCtx;
+  /** Tells Learn how wide the chord-name column is while the falling view shows (the piano leaves the same gap). */
+  onGutter?: (px: number) => void;
   pattern: Pattern;
   /** A try step: show ▶ Play along and call onPass when it's good enough. */
   tryIt?: boolean;
@@ -42,7 +44,7 @@ export const RhythmBox: React.FC<{
   pad?: boolean;
   /** Listen plays it at this tempo first (how it really sounds), then again at the pattern's own tempo. */
   fast?: number;
-}> = ({ ctx, pattern, tryIt, onPass, onLit, groove, grooveBass, pad, fast }) => {
+}> = ({ ctx, onGutter, pattern, tryIt, onPass, onLit, groove, grooveBass, pad, fast }) => {
   const base: Timeline = useMemo(() => buildTimeline(pattern), [pattern]);
   // The timeline playing now: the fast one during a fast Listen, otherwise the pattern's own.
   const [cur, setCur] = useState<Timeline | null>(null);
@@ -182,6 +184,11 @@ export const RhythmBox: React.FC<{
   const slotNow = phase !== 'idle' && pos >= 0 ? Math.floor(pos * 2) : -1;
   const at = (beat: number) => `${(beat / gridBeats) * 100}%`;
   const showFall = fall && phase !== 'idle';
+  const gutterNow = showFall ? nameColumn(tl) : 0;
+  useEffect(() => {
+    onGutter?.(gutterNow);
+  }, [gutterNow]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onGutter?.(0), []); // eslint-disable-line react-hooks/exhaustive-deps
   const stageEl = typeof document !== 'undefined' ? document.querySelector('[data-testid=stage]') : null;
   return (
     <div className="flex w-full max-w-[760px] flex-col items-center gap-1.5" data-testid="rhythm-box">
@@ -231,7 +238,7 @@ export const RhythmBox: React.FC<{
         createPortal(
           <div className="absolute inset-0 z-30 bg-fall" data-testid="rhythm-fall">
             <div className="absolute inset-y-0 left-[2px] right-[2px]">
-              <Waterfall timeline={tl} tempo={tl.tempo} startAt={startAt === null ? null : startAt + (phase === 'play' ? ctx.latency : 0)} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" results={hitResults} />
+              <Waterfall timeline={tl} tempo={tl.tempo} startAt={startAt === null ? null : startAt + (phase === 'play' ? ctx.latency : 0)} now={() => performance.now()} viewStart={ctx.viewStart} screen="blocks" gutter={nameColumn(tl)} results={hitResults} />
             </div>
             {counting > 0 && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

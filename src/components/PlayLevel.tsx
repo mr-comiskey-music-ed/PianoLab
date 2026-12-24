@@ -8,7 +8,7 @@ import { MidiSong, loadMidiSong, midiTimeline } from '../utils/midiSong';
 import { playMidiBand, preloadBand } from '../audio/midiBand';
 import { keyCount, pc } from '../utils/music';
 import { ModeCtx } from './modeTypes';
-import { Waterfall, timelineShift } from './Waterfall';
+import { Waterfall, nameColumn, timelineShift } from './Waterfall';
 import { MiniKeys } from './MiniKeys';
 import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
@@ -447,7 +447,7 @@ export function usePlayLevel(
         {/* While the student plays, the blocks reach the line when a press counts as on time: the latency setting is
             taken off presses, so the picture is moved the same amount (his report: the line and the grades disagreed).
             Listen first stays with the sound. */}
-        <Waterfall timeline={timeline} tempo={tempo} startAt={startAt === null ? null : startAt + (phase === 'listen' ? 0 : ctx.latency)} now={() => performance.now()} viewStart={ctx.viewStart} screen={running ? screen : 'blocks'} results={results} />
+        <Waterfall timeline={timeline} tempo={tempo} startAt={startAt === null ? null : startAt + (phase === 'listen' ? 0 : ctx.latency)} now={() => performance.now()} viewStart={ctx.viewStart} screen={screen} results={results} gutter={nameColumn(timeline)} />
       </div>
       {!running && (
         <div className="absolute inset-0 bg-fall/80">
@@ -539,5 +539,7 @@ export function usePlayLevel(
     <div className="flex h-full items-center justify-center px-6 text-center text-[18px] text-line2" data-testid="song-loading">{midiTrack ? songErr || 'Loading the song…' : 'This level has no pattern.'}</div>
   );
 
-  return { floorTempo, levelTempo, stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen, setTempo, setScreen, finishNow: () => finishRef.current() };
+  // For a settings panel outside the Stage (Reps: tempo and view sit with its other settings too).
+  const tempoStep = (dir: 1 | -1) => setTempo((t) => (dir < 0 ? Math.max(floorTempo, stepTempo(t, -1)) : Math.min(maxTempo, stepTempo(t, 1))));
+  return { gutter: nameColumn(timeline), tempoStep, maxTempo, shownScreens, allowedScreens, floorTempo, levelTempo, stage, running, lit: phase === 'listen' || screen === 'blocks' ? litNow : undefined, stop, tempo, screen, setTempo, setScreen, finishNow: () => finishRef.current() };
 }

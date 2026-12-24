@@ -128,6 +128,8 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   const scaleLast = useRef(0);
   const [scaleCount, setScaleCount] = useState(0);
   const [msg, setMsg] = useState<{ kind: 'good' | 'hint' | 'note'; text: string } | null>(null);
+  // The chord-name column while a falling view shows (the piano below leaves the same gap).
+  const [fallGutter, setFallGutter] = useState(0);
   /** The keys the demo is playing right now, and which demo entry that is. */
   const [demoLit, setDemoLit] = useState<Set<number> | null>(null);
   /** The progression step whose chord names are showing ("Stuck? Show the chords"); any other step hides them. */
@@ -576,7 +578,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         </div>
       ) : step.rhythm ? (
         // A rhythm, on a counting grid, played in time with the clicks (Chord rhythms lesson).
-        <RhythmBox ctx={ctx} pattern={step.rhythm} onLit={setDemoLit} groove={step.groove} grooveBass={step.grooveBass} pad={step.pad} fast={step.fast} />
+        <RhythmBox ctx={ctx} onGutter={setFallGutter} pattern={step.rhythm} onLit={setDemoLit} groove={step.groove} grooveBass={step.grooveBass} pad={step.pad} fast={step.fast} />
       ) : (
         fingerTags ? (
           // Major scales: the finger numbers on a hand, lighting up with the demo (his request).
@@ -636,6 +638,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         <RhythmBox
           key={`${step.id}-${redo}`}
           ctx={ctx}
+          onGutter={setFallGutter}
           pattern={step.rhythm}
           groove={step.groove}
           grooveBass={step.grooveBass}
@@ -652,6 +655,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
         <GuidedFall
           key={`${step.id}-${redo}`}
           ctx={ctx}
+          onGutter={setFallGutter}
           guide={step.guide}
           keyId={step.tryKey}
           handler={guideHandler}
@@ -713,6 +717,7 @@ export function useLearn(ctx: ModeCtx): ModeParts {
   );
 
   return {
+    gutter: fallGutter || undefined,
     left,
     stage,
     sound: step.sound ?? ctx.lesson.sound,

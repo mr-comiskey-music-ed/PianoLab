@@ -443,6 +443,39 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
           ))}
         </select>
       </label>
+      {/* Tempo and what falls, here too (his round: before, only on the Stage). The Stage's controls stay in step. */}
+      <div className="flex items-center gap-2" data-testid="reps-tempo">
+        <span className={lab}>Tempo</span>
+        <button className="btn px-2 py-0.5" disabled={play.running || play.tempo <= play.floorTempo} onClick={(e) => { play.tempoStep(-1); e.currentTarget.blur(); }} aria-label="Slower">
+          −
+        </button>
+        <span className="h flex-1 text-center text-[15px] text-wal3" data-testid="reps-tempo-value">
+          {play.tempo} BPM
+        </span>
+        <button className="btn px-2 py-0.5" disabled={play.running || play.tempo >= play.maxTempo} onClick={(e) => { play.tempoStep(1); e.currentTarget.blur(); }} aria-label="Faster">
+          +
+        </button>
+      </div>
+      {play.shownScreens.length > 1 && (
+        <div className="flex gap-1" role="radiogroup" aria-label="What falls">
+          {play.shownScreens.map((v) => (
+            <button
+              key={v}
+              role="radio"
+              aria-checked={play.screen === v}
+              disabled={play.running || !play.allowedScreens.includes(v)}
+              className={`${seg(play.screen === v)} leading-tight`}
+              onClick={(e) => {
+                play.setScreen(v);
+                e.currentTarget.blur();
+              }}
+              data-testid={`reps-screen-${v}`}
+            >
+              {v === 'blocks' ? 'Falling Note Blocks' : 'Chord Names Only'}
+            </button>
+          ))}
+        </div>
+      )}
 
       </>
       )}
@@ -545,6 +578,7 @@ export function useReps(ctx: ModeCtx, active: boolean): ModeParts {
       title: 'View:',
     },
     lit: play.lit,
+    gutter: play.gutter || undefined,
     detector: false,
     strip: false,
     navLabel: 'Reps',

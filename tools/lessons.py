@@ -642,8 +642,9 @@ def tier_chords(keys, sevenths=False):
                 out.append(name)
     return out
 # His round: G♯m and C♯m are Hard only; Fm, A♭ and D♭ come in at Medium (both Chord Rush and 7th Rush).
-TIER_MOVES = {'med': (['G#m', 'C#m'], ['Fm', 'Ab', 'Db'])}
-SEVENTH_OF = {'Fm': 'Fm7', 'Ab': 'Abmaj7', 'Db': 'Dbmaj7', 'G#m': 'G#m7', 'C#m': 'C#m7'}  # ii / IV / IV / iii / iii
+# Later round: F♯m is too tricky a shape for Easy (it comes in at Medium with the keys of E and A).
+TIER_MOVES = {'easy': (['F#m'], []), 'med': (['G#m', 'C#m'], ['Fm', 'Ab', 'Db'])}
+SEVENTH_OF = {'F#m': 'F#m7', 'Fm': 'Fm7', 'Ab': 'Abmaj7', 'Db': 'Dbmaj7', 'G#m': 'G#m7', 'C#m': 'C#m7'}  # ii / IV / IV / iii / iii
 def tier_set(tid, keys, sevenths=False):
     ch = tier_chords(keys, sevenths)
     drop, add = TIER_MOVES.get(tid, ([], []))

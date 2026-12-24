@@ -11,7 +11,7 @@ import { ModeCtx } from './modeTypes';
 import { Col, StageBox } from './StageRow';
 import { useNoteListener } from './chordInput';
 import { grooveLevel } from './PlayLevel';
-import { Waterfall } from './Waterfall';
+import { CHORD_GUTTER, Waterfall } from './Waterfall';
 import { GameOver, gameDrums, preloadGameKits, GameOverStage, HighLine, LEAD_S, LevelCard, NextGame, Rules, STREAK, Stopped, StoppedLine } from './GameLevel';
 
 /**
@@ -34,7 +34,7 @@ const COUNT_IN = 4;
 export const CHORD_STEP = 0.92;
 /** The falling chord games' name column (px) at the left of the falling blocks and the piano: the chord names ride down
  *  it on their dashed lines instead of covering the low C (his idea). */
-export const CHORD_GUTTER = 56;
+export { CHORD_GUTTER };
 export function fallSpeed(s: number, chords: boolean): { bpm: number; every: number } {
   if (chords) {
     const gap = (240 / 72) * CHORD_STEP ** s; // seconds between chords: 4 beats at 72 BPM, then shorter

@@ -184,8 +184,11 @@ describe('games in Lessons 4, 5 and 11', () => {
         expect(v[v.length - 1]).toBeLessThan(48 + 25);
       }
     }
-    expect(game('l5-game-easy-play').prompts.map((p) => p.chord)).toEqual(['F', 'Gm', 'Am', 'Bb', 'C', 'Dm', 'G', 'Bm', 'D', 'Em', 'F#m', 'A']);
+    // F♯m is too tricky a shape for Easy (his round): it comes in at Medium.
+    expect(game('l5-game-easy-play').prompts.map((p) => p.chord)).toEqual(['F', 'Gm', 'Am', 'Bb', 'C', 'Dm', 'G', 'Bm', 'D', 'Em', 'A']);
     expect(game('l8-game-easy-play').prompts.map((p) => p.chord)).toContain('C7');
+    expect(game('l8-game-easy-play').prompts.map((p) => p.chord)).not.toContain('F#m7');
+    expect(game('l5-game-med-play').prompts.map((p) => p.chord)).toContain('F#m');
   });
   it('Speed Rounds are scored games: 40 (Lesson 5) or 30 (Lesson 11) right = 15,000 = 🤯', async () => {
     const { speedPoints } = await import('../components/SpeedGame');

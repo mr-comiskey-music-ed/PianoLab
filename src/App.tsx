@@ -629,7 +629,8 @@ export default function App() {
         <button className="absolute right-1 top-0.5 px-1 text-[17px] leading-none opacity-80 hover:opacity-100" onClick={(e) => { setLowDismissed(true); (e.currentTarget as HTMLElement).blur(); }} aria-label="Hide this tip" data-testid="low-hint-close">
           ×
         </button>
-        Bass sits low: press Oct − (or your keyboard&apos;s octave − button) for a deeper sound.
+        Bass sits low: press <b>octave −</b> on your MIDI keyboard.
+        <span className="mt-0.5 block text-[12px] font-normal opacity-90">This Oct − button only moves the screen.</span>
       </span>
     )}
     </span>

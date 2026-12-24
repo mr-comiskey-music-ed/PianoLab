@@ -153,6 +153,7 @@ export function useSongs(ctx: ModeCtx, active: boolean): ModeParts {
     labels,
     labelControl: { value: labels, allowed: LABEL_ORDER.slice(LABEL_ORDER.indexOf(level.labels)), set: setLabels, locked: run.running },
     lit: !finished ? run.lit : undefined,
+    gutter: run.gutter || undefined,
     detector: false,
     strip: false,
     wide: true,

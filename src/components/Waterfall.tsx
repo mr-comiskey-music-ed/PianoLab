@@ -8,6 +8,13 @@ import { pcName } from '../utils/chords';
 import { ScreenHelp } from '../types';
 import { keyBox } from './PianoRoll';
 
+/** Width (px) of the chord-name column left of the keys (the piano below leaves the same gap). */
+export const CHORD_GUTTER = 56;
+/** The name column for a timeline whose chord changes are named on dashed lines (his call: everywhere those lines show,
+ *  the names sit in their own column instead of over the lowest keys). 0 for scales, unlabelled parts and no chords. */
+export const nameColumn = (tl: Timeline | null | undefined) =>
+  tl && !tl.scale && !tl.noLabels && tl.bars.some((b) => !!b.symbol) ? CHORD_GUTTER : 0;
+
 /** How many beats of music fit between the top of the waterfall and the hit line. */
 const BEATS_VISIBLE = 6;
 

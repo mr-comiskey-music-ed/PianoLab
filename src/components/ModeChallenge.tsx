@@ -1178,7 +1178,8 @@ export function useChallenge(ctx: ModeCtx, active = true): ModeParts {
     lit,
     // A missed Play it prompt: its answer lit with its name on the piano for a moment.
     forceLabel: isGame ? game.forceLabel : undefined,
-    gutter: isGame && selLevel.game === 'fall' && (selLevel.prompts ?? []).some((p) => p.chord) ? CHORD_GUTTER : undefined,
+    // The chord-name column left of the keys: chord falling games, and every timed level whose chords fall with names.
+    gutter: isGame && selLevel.game === 'fall' && (selLevel.prompts ?? []).some((p) => p.chord) ? CHORD_GUTTER : isPlay ? play.gutter || undefined : undefined,
     marks,
     // Smooth Mover, 2nd try on: "Keep" on the lit chord's notes that the next chord shares.
     keyText:

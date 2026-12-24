@@ -6,7 +6,7 @@ import { parseNote } from '../utils/music';
 import { Timeline, beatMs } from '../utils/patternEngine';
 import { HitResult } from '../utils/timing';
 import { ModeCtx } from './modeTypes';
-import { Waterfall } from './Waterfall';
+import { Waterfall, nameColumn } from './Waterfall';
 
 /** Slow and steady: nothing is timed, the blocks just need time to be read. */
 const TEMPO = 80;
@@ -29,6 +29,8 @@ const sentences = (text: string) =>
  */
 export const GuidedFall: React.FC<{
   ctx: ModeCtx;
+  /** Tells Learn how wide the chord-name column is while the falling view shows (the piano leaves the same gap). */
+  onGutter?: (px: number) => void;
   guide: GuideChord[];
   keyId?: string;
   handler: React.MutableRefObject<((held: number[]) => void) | null>;
@@ -36,7 +38,7 @@ export const GuidedFall: React.FC<{
   /** Root / 3rd / 5th on the falling blocks. */
   tags?: boolean;
   onPass: () => void;
-}> = ({ ctx, guide, keyId, handler, onLit, tags, onPass }) => {
+}> = ({ ctx, onGutter, guide, keyId, handler, onLit, tags, onPass }) => {
   const key = keyById(keyId ?? 'C');
   const chords = useMemo(
     () =>
@@ -151,6 +153,11 @@ export const GuidedFall: React.FC<{
 
   const stageEl = typeof document !== 'undefined' ? document.querySelector('[data-testid=stage]') : null;
   const showFall = phase === 'fall' || phase === 'wait';
+  const gutterNow = showFall ? nameColumn(timeline) : 0;
+  useEffect(() => {
+    onGutter?.(gutterNow);
+  }, [gutterNow]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onGutter?.(0), []); // eslint-disable-line react-hooks/exhaustive-deps
   const small = !!ctx.phone;
 
   return (
@@ -164,7 +171,7 @@ export const GuidedFall: React.FC<{
         createPortal(
           <div className="absolute inset-0 z-30 bg-fall" data-testid="guide-fall">
             <div className="absolute inset-y-0 left-[2px] right-[2px]">
-              <Waterfall timeline={timeline} tempo={TEMPO} startAt={0} now={now} viewStart={ctx.viewStart} screen="blocks" results={results} />
+              <Waterfall timeline={timeline} tempo={TEMPO} startAt={0} now={now} viewStart={ctx.viewStart} screen="blocks" gutter={nameColumn(timeline)} results={results} />
             </div>
             {/* The tip: what to play next and why, with the shape you have and the shape that's coming. */}
             <div className={`absolute left-3 top-2 z-10 flex flex-col gap-1.5 rounded-lg bg-fall/90 px-3 py-2 ${small ? 'max-w-[58%]' : 'max-w-[46%]'}`} data-testid="guide-card">

@@ -8,7 +8,7 @@ import { JAM_MODES, sameFamily } from './ModeJam';
 import { ModeCtx } from './modeTypes';
 import { StageBox } from './StageRow';
 import { YouTubeBox, YTControl, youTubeId } from './YouTubeBox';
-import { Waterfall, timelineShift } from './Waterfall';
+import { Waterfall, nameColumn, timelineShift } from './Waterfall';
 import { Level as LevelT } from '../types';
 import { readMidiFile } from '../utils/midiImport';
 import { PerfNote } from '../utils/performance';
@@ -485,7 +485,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     <div className="relative h-full w-full overflow-hidden" data-testid="song-run">
       {video}
       <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px] z-10">
-        <Waterfall timeline={timeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow(performance.now() - ctx.latency)) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={results} />
+        <Waterfall timeline={timeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow(performance.now() - ctx.latency)) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={results} gutter={nameColumn(timeline)} />
       </div>
       {beatNow < 0 && (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
@@ -511,7 +511,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
       {video}
       {falling && fallTimeline ? (
         <div className="pointer-events-none absolute inset-y-0 left-[2px] right-[2px] z-10">
-          <Waterfall timeline={fallTimeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow(performance.now() - ctx.latency)) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={[]} />
+          <Waterfall timeline={fallTimeline} tempo={song.bpm} startAt={0} now={() => beatAt(videoNow(performance.now() - ctx.latency)) * beatMs(song.bpm)} viewStart={ctx.viewStart} screen="blocks" results={[]} gutter={nameColumn(fallTimeline)} />
         </div>
       ) : song.part === 'melody' ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
@@ -693,5 +693,7 @@ export function useSongLevel(ctx: ModeCtx, level: Level, opts: { onFinish: (raw:
     </div>
   );
 
-  return { stage, running, lit: isPiano || falling ? lit : undefined, stop: () => { control.current?.pause(); stop(); } };
+  // The chord-name column (fixed for the song and view, so the piano doesn't jump when the song starts).
+  const gutter = isPiano ? nameColumn(timeline) : falling ? nameColumn(fallTimeline) : 0;
+  return { gutter, stage, running, lit: isPiano || falling ? lit : undefined, stop: () => { control.current?.pause(); stop(); } };
 }

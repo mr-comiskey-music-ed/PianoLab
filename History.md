@@ -1252,3 +1252,18 @@ His pick: all of group 5 plus the phone leftover.
 - "Recorded something in Sandbox?" on Turn In now says Practice Room.
 - Checked in the browser at 1366x768 and 844x390. Not checked: real Chromebook and MIDI keyboard.
 - Merged to main (his call, Dec 23 2026): look-through rounds 1-3.
+
+## Round: F♯m out of Easy, bass octave hint, Reps settings, name column everywhere (Dec 24 2026)
+His notes after the look-through merge.
+- **F♯m is not Easy**: Chord Rush / 7th Rush Easy (Lessons 5 and 11, Play it and Falling, and 7th Rush's Easy Speed
+  Round) leave out F♯m / F♯m7 (`TIER_MOVES['easy']`); they come in at Medium with the keys of E and A. Level ids unchanged.
+- **Bass octave hint** (his report: students pressed the on-screen Oct −, which only moves the picture; a MIDI keyboard
+  keeps sending the same notes): "Bass sits low: press octave − on your MIDI keyboard." with a small line "This Oct −
+  button only moves the screen."
+- **Reps**: Change Exercise now has Tempo (− / + BPM) and Falling Note Blocks / Chord Names Only too (before only on the
+  Stage; both stay in step). Panel still fits 1366x768 with every setting open.
+- **Chord-name column everywhere chord lines fall** (`nameColumn()` + `CHORD_GUTTER` in Waterfall.tsx): timed chord
+  levels in Challenges, Reps, Songs (chords falling view and piano part), and Learn's rhythm and guided falling steps
+  (Learn: only while the falling view shows). Scales and unlabelled parts have no column.
+- **Start-screen preview** (his idea): the faded waterfall behind a timed level's start text now shows the view picked
+  (Chord Names Only shows its bands), not always blocks.
